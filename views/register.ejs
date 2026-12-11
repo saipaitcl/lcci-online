@@ -12,6 +12,8 @@
     <form class="card simplecard" method="post" action="/register">
       <a href="/" class="back">‹ သင်တန်း ပြန်ရွေးရန်</a>
       <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <% var pre = form.interest && courses.find(function (c) { return c.id === form.interest; }); %>
+      <img class="authart" src="/static/img/<%= pre ? 'c/' + pre.id : 'hero' %>.svg?v=<%= v %>" alt="" width="320" height="200">
       <div>
         <h1>ကျောင်းသား စာရင်းသွင်းရန်</h1>
         <p class="muted" style="margin:2px 0 0">ကိုယ့် Password ကို ကိုယ်တိုင် သတ်မှတ်ပါ။</p>

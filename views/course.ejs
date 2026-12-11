@@ -1,9 +1,13 @@
 <%- include('partials/head', { title: c.short }) %>
 <% var inner = function () { %>
-  <div>
-    <div class="crumb"><a href="/courses">သင်တန်းများ</a> › <%= c.categoryName %></div>
-    <h1><%= c.title %></h1>
-    <p class="muted" style="margin:2px 0 0"><%= c.desc %><%= c.duration ? ' · ' + c.duration : '' %></p>
+  <div class="chero">
+    <div class="ch-text">
+      <div class="crumb"><a href="/courses">သင်တန်းများ</a> › <%= c.categoryName %></div>
+      <h1><% if (c.no) { %><span class="cno en"><%= c.no %></span><% } %><%= c.title %></h1>
+      <p class="muted" style="margin:2px 0 0"><%= c.desc %><%= c.duration ? ' · ' + c.duration : '' %></p>
+      <div class="cfacts"><span>📘 သင်ခန်းစာ <%= c.lessonCount %> ခု</span><span>📝 Quiz ပါ</span><span>📱 ဖုန်းနဲ့ လေ့လာ</span></div>
+    </div>
+    <img class="ch-art" src="/static/img/c/<%= c.id %>.svg?v=<%= v %>" alt="" width="320" height="200">
   </div>
 
   <% if (!user && c.status === 'open') { %>

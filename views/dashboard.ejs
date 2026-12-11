@@ -61,7 +61,7 @@
     <% } %>
     <% myCourses.forEach(function (mc) { %>
     <div style="margin-bottom:18px">
-      <div style="font-weight:700;font-size:17px;margin-bottom:10px"><a href="/course/<%= mc.course.id %>" style="text-decoration:none"><%= mc.course.title %></a></div>
+      <div class="mc-head"><img src="/static/img/c/<%= mc.course.id %>.svg?v=<%= v %>" alt="" width="96" height="60"><a href="/course/<%= mc.course.id %>" style="text-decoration:none;font-weight:700;font-size:17px"><%= mc.course.title %></a></div>
       <div class="grid">
         <% mc.levels.forEach(function (lv) { %>
         <a class="card level" href="/course/<%= mc.course.id %>?level=<%= lv.n %>">

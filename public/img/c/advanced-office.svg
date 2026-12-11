@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2F3F1"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>
+<rect width="320" height="200" fill="url(#g)"/>
+<circle cx="292" cy="26" r="46" fill="#0F766E" opacity=".10"/><circle cx="22" cy="186" r="38" fill="#0F766E" opacity=".10"/>
+<circle cx="40" cy="34" r="4" fill="#E8B547"/><circle cx="286" cy="164" r="5" fill="#E8B547" opacity=".8"/><path d="M262 58l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#E8B547"/>
+
+<g transform="rotate(-6 110 100)"><rect x="56" y="40" width="96" height="124" rx="8" fill="#FFFFFF" stroke="#0E2340" stroke-width="2.5"/>
+<rect x="68" y="54" width="54" height="8" rx="3" fill="#0F766E"/><rect x="68" y="70" width="70" height="4" rx="2" fill="#0E2340" opacity=".3"/><rect x="68" y="80" width="64" height="4" rx="2" fill="#0E2340" opacity=".3"/>
+<rect x="68" y="94" width="40" height="6" rx="3" fill="#0F766E" opacity=".7"/><rect x="68" y="106" width="70" height="4" rx="2" fill="#0E2340" opacity=".3"/><rect x="68" y="116" width="58" height="4" rx="2" fill="#0E2340" opacity=".3"/>
+<rect x="68" y="128" width="70" height="24" rx="3" fill="#E8B547" opacity=".35"/></g>
+<rect x="150" y="70" width="124" height="80" rx="8" fill="#0E2340"/>
+<rect x="160" y="80" width="104" height="58" rx="4" fill="#FFFFFF"/>
+<rect x="168" y="88" width="48" height="7" rx="3" fill="#0F766E"/><circle cx="246" cy="112" r="14" fill="#E8B547"/><path d="M246 98v14h14" fill="#0F766E"/>
+<rect x="168" y="102" width="56" height="4" rx="2" fill="#0E2340" opacity=".3"/><rect x="168" y="111" width="48" height="4" rx="2" fill="#0E2340" opacity=".3"/><rect x="168" y="120" width="52" height="4" rx="2" fill="#0E2340" opacity=".3"/>
+<path d="M212 150l-10 18M212 150l10 18" stroke="#0E2340" stroke-width="3" stroke-linecap="round"/>
+<g transform="translate(206 26)"><path d="M14 30a12 12 0 0 1 2-23.8A16 16 0 0 1 46 10a10 10 0 0 1 2 20Z" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/><path d="M31 25V14M26 18l5-5 5 5" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+
+</svg>

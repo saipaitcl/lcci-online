@@ -16,26 +16,33 @@
   var GEN = '<circle cx="12" cy="12" r="9"></circle>';
 %>
 <main class="pick">
-  <div class="pickhead">
-    <span class="logochip big"><img src="/static/pm-logo.png" alt="PM Computer" width="106" height="44"></span>
-    <h1>PM Training Center</h1>
-    <p class="muted">တက်နေတဲ့ (သို့) တက်ချင်တဲ့ သင်တန်းကို ရွေးပါ</p>
-  </div>
-
-  <ul class="perks" aria-label="PM Training Center">
-    <li><span class="pk" style="background:#FFF4D6;color:#8A5A00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"></circle><path d="M8.5 14L7 22l5-3 5 3-1.5-8"></path></svg></span>လက်မှတ်ရ သင်တန်း</li>
-    <li><span class="pk" style="background:#E6F0FB;color:#0B63B6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg></span>ဖုန်းနဲ့ Online လေ့လာ</li>
-    <li><span class="pk" style="background:#E3F4EA;color:#1E6B3D"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"></path></svg></span>လက်တွေ့ လုပ်ငန်းခွင်</li>
-  </ul>
+  <section class="pickhero">
+    <div class="ph-text">
+      <span class="logochip big"><img src="/static/pm-logo.png" alt="PM Computer" width="106" height="44"></span>
+      <h1>PM Training Center</h1>
+      <p class="lead">အလုပ်ရစေမယ့် ကျွမ်းကျင်မှုကို မြန်မာလို လွယ်လွယ်ကူကူ သင်ယူပါ</p>
+      <ul class="perks" aria-label="PM Training Center">
+        <li><span class="pk" style="background:#FFF4D6;color:#8A5A00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"></circle><path d="M8.5 14L7 22l5-3 5 3-1.5-8"></path></svg></span>လက်မှတ်ရ သင်တန်း</li>
+        <li><span class="pk" style="background:#E6F0FB;color:#0B63B6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg></span>ဖုန်းနဲ့ Online လေ့လာ</li>
+        <li><span class="pk" style="background:#E3F4EA;color:#1E6B3D"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"></path></svg></span>လက်တွေ့ လုပ်ငန်းခွင်</li>
+      </ul>
+      <p class="muted" style="margin:0;font-size:16px">တက်နေတဲ့ (သို့) တက်ချင်တဲ့ သင်တန်းကို အောက်မှာ ရွေးပါ 👇</p>
+    </div>
+    <img class="ph-art" src="/static/img/hero.svg?v=<%= v %>" alt="" width="480" height="340">
+  </section>
 
   <% categories.forEach(function (cat) { %>
   <section class="pickcat" aria-labelledby="pc-<%= cat.id %>">
     <h2 id="pc-<%= cat.id %>"><%= cat.name %></h2>
     <div class="picks">
       <% cat.courses.forEach(function (c) { %>
-      <a class="tile" href="/login?course=<%= c.id %>">
-        <span class="ticon" style="background:<%= COLOR[c.id] || '#0E2340' %>"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><%- ICON[c.id] || GEN %></svg></span>
-        <span class="tname"><%= c.short %></span>
+      <a class="tile art" href="/login?course=<%= c.id %>" style="--tc:<%= COLOR[c.id] || '#0E2340' %>">
+        <span class="tart"><img src="/static/img/c/<%= c.id %>.svg?v=<%= v %>" alt="" width="320" height="200" loading="lazy"></span>
+        <span class="tbody">
+          <span class="ticon sm" style="background:<%= COLOR[c.id] || '#0E2340' %>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><%- ICON[c.id] || GEN %></svg></span>
+          <span class="tname"><%= c.short %></span>
+        </span>
+        <% if (c.no) { %><span class="tno en"><%= c.no %></span><% } %>
         <% if (c.status !== 'open') { %><span class="tsoon"><%= STATUS[c.status] %></span><% } %>
       </a>
       <% }) %>

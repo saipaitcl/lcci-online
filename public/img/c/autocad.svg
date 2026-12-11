@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ECE7FB"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>
+<rect width="320" height="200" fill="url(#g)"/>
+<circle cx="292" cy="26" r="46" fill="#5B3CC4" opacity=".10"/><circle cx="22" cy="186" r="38" fill="#5B3CC4" opacity=".10"/>
+<circle cx="40" cy="34" r="4" fill="#E8B547"/><circle cx="286" cy="164" r="5" fill="#E8B547" opacity=".8"/><path d="M262 58l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#E8B547"/>
+
+<rect x="44" y="36" width="170" height="128" rx="10" fill="#1F3A8A"/>
+<g stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1"><path d="M54 36v128"/><path d="M68 36v128"/><path d="M82 36v128"/><path d="M96 36v128"/><path d="M110 36v128"/><path d="M124 36v128"/><path d="M138 36v128"/><path d="M152 36v128"/><path d="M166 36v128"/><path d="M180 36v128"/><path d="M194 36v128"/><path d="M208 36v128"/><path d="M44 46h170"/><path d="M44 60h170"/><path d="M44 74h170"/><path d="M44 88h170"/><path d="M44 102h170"/><path d="M44 116h170"/><path d="M44 130h170"/><path d="M44 144h170"/><path d="M44 158h170"/></g>
+<g fill="none" stroke="#FFFFFF" stroke-width="3"><path d="M66 60h126v86H66z"/><path d="M130 60v40M130 120v26M66 104h40M150 104h42"/></g>
+<path d="M106 104a18 18 0 0 1 18-18" fill="none" stroke="#E8B547" stroke-width="2"/><path d="M106 104v-18" stroke="#E8B547" stroke-width="2"/>
+<g stroke="#E8B547" stroke-width="1.5"><path d="M66 52h126M66 48v8M192 48v8"/></g><text x="129" y="49" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9" fill="#E8B547">12000</text>
+<text x="96" y="86" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8" fill="#FFFFFF" opacity=".8">BED 1</text><text x="164" y="132" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8" fill="#FFFFFF" opacity=".8">LIVING</text>
+<g transform="translate(236 92)"><path d="M0 14L28 0l28 14-28 14z" fill="#E8B547"/><path d="M0 14v34l28 14V28z" fill="#5B3CC4"/><path d="M56 14v34L28 62V28z" fill="#3F2A99"/></g>
+<g transform="translate(232 40)"><circle cx="12" cy="12" r="11" fill="none" stroke="#0E2340" stroke-width="2.5"/><path d="M12 1v22M1 12h22" stroke="#0E2340" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#5B3CC4"/></g>
+
+</svg>

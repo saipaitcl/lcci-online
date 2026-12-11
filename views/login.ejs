@@ -9,7 +9,10 @@
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
       <span class="logochip big"><img src="/static/pm-logo.png" alt="PM Computer" width="106" height="44"></span>
       <% if (chosen) { %>
+        <img class="authart" src="/static/img/c/<%= chosen.id %>.svg?v=<%= v %>" alt="" width="320" height="200">
         <div class="chosen"><%= chosen.title %></div>
+      <% } else { %>
+        <img class="authart" src="/static/img/hero.svg?v=<%= v %>" alt="" width="480" height="340">
       <% } %>
       <h1 style="font-size:26px">Login ဝင်ပါ</h1>
       <p class="muted" style="margin:0">ဖုန်းနံပါတ် (သို့) ID နဲ့ Password</p>

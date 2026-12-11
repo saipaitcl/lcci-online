@@ -270,3 +270,45 @@ a.ccard:hover { border-color: var(--gold); color: var(--ink); }
 .hit.bad { background: rgba(180,35,24,.92); }
 .hit .n { font-size: 34px; font-weight: 800; color: #fff; line-height: 1.3; }
 .hit .t { font-size: 18px; color: #fff; opacity: .95; }
+
+/* ===== Illustrations ===== */
+.pick { max-width: 1040px; }
+.pickhero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; background: linear-gradient(135deg, #FFFFFF 0%, #EEF3FA 100%); border: 1px solid var(--line); border-radius: 28px; padding: 28px 32px; }
+.ph-text { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.ph-text h1 { font-size: 34px; margin: 0; }
+.ph-text .lead { font-size: 19px; line-height: 1.7; margin: 0; color: var(--ink); font-weight: 600; }
+.ph-text .perks { justify-content: flex-start; }
+.ph-art { width: 100%; height: auto; max-width: 460px; justify-self: center; }
+@media (max-width: 760px) { .pickhero { grid-template-columns: 1fr; padding: 22px 18px; text-align: center; } .ph-text { align-items: center; } .ph-text .perks { justify-content: center; } .ph-art { max-width: 320px; order: -1; } .ph-text h1 { font-size: 28px; } }
+
+.picks { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.tile.art { padding: 0; overflow: hidden; gap: 0; justify-content: flex-start; align-items: stretch; min-height: 0; border-radius: 20px; }
+.tile.art .tart { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 3px solid var(--tc); }
+.tile.art .tart img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease; }
+.tile.art:hover .tart img { transform: scale(1.05); }
+.tile.art .tbody { display: flex; align-items: center; gap: 10px; padding: 12px 14px 14px; text-align: left; }
+.tile.art .tname { font-weight: 700; font-size: 16px; line-height: 1.35; }
+.ticon.sm { width: 36px; height: 36px; border-radius: 11px; flex: none; box-shadow: none; }
+.tile.art:hover .ticon.sm { transform: none; }
+.tno { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,.92); color: var(--navy); font-weight: 700; font-size: 13px; padding: 3px 9px; border-radius: 999px; box-shadow: 0 2px 6px rgba(14,35,64,.12); }
+@media (max-width: 420px) { .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tile.art .tbody { padding: 10px; gap: 8px; } .tile.art .tname { font-size: 14px; } .ticon.sm { width: 30px; height: 30px; } }
+@media (prefers-reduced-motion: reduce) { .tile.art .tart img { transition: none; } .tile.art:hover .tart img { transform: none; } }
+
+.chero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px 24px; }
+.chero h1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cno { background: var(--gold); color: var(--navy); font-size: 15px; padding: 3px 10px; border-radius: 999px; }
+.ch-art { width: 100%; height: auto; border-radius: 16px; }
+.cfacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cfacts span { font-size: 14px; font-weight: 600; background: #EEF2F7; padding: 5px 12px; border-radius: 999px; }
+@media (max-width: 760px) { .chero { grid-template-columns: 1fr; } .ch-art { order: -1; max-width: 360px; justify-self: center; } }
+
+.ccard { overflow: hidden; }
+.cc-art { width: calc(100% + 44px); max-width: none; margin: -22px -22px 6px; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block; border-bottom: 1px solid var(--line); }
+.hero2 { position: relative; overflow: hidden; }
+.h2-art { position: absolute; right: 2%; top: 50%; transform: translateY(-50%); width: min(40vw, 420px); height: auto; opacity: .95; pointer-events: none; }
+@media (max-width: 900px) { .h2-art { display: none; } }
+
+.authart { width: 100%; max-width: 300px; height: auto; border-radius: 16px; align-self: center; }
+.mc-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.mc-head img { width: 96px; height: 60px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); }
+@media (min-width: 901px) { .hero2 .in > * { max-width: 560px; } }
