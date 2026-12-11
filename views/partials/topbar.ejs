@@ -1,0 +1,12 @@
+<header class="topbar">
+  <a href="/" class="brand" style="padding:0;text-decoration:none;color:inherit"><span class="logochip"><img src="/static/pm-logo.png" alt="PM Computer" width="72" height="30"></span><span class="en">PM Training Center</span></a>
+  <nav class="topnav" aria-label="Site">
+    <a href="/courses">သင်တန်းများ</a>
+    <% if (user) { %>
+      <a class="btn small" href="<%= user.role === 'student' ? '/dashboard' : (user.role === 'teacher' ? '/staff/batches' : '/admin') %>">ကျွန်ုပ်၏ စာမျက်နှာ</a>
+    <% } else { %>
+      <a href="/login">Login</a>
+      <a class="btn small gold" href="/register">စာရင်းသွင်းရန်</a>
+    <% } %>
+  </nav>
+</header>

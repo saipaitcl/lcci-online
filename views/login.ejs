@@ -1,11 +1,11 @@
 <%- include('partials/head', { title: 'Login' }) %>
 <div class="login">
   <div class="hero">
-    <div class="brand" style="padding:0;position:relative;z-index:1"><span class="logochip big"><img src="/static/pm-logo.png" alt="PM Computer" width="106" height="44"></span><span class="en">PM Computer Training Center</span></div>
+    <a href="/" class="brand" style="padding:0;position:relative;z-index:1;color:#fff;text-decoration:none"><span class="logochip big"><img src="/static/pm-logo.png" alt="PM Computer" width="106" height="44"></span><span class="en">PM Computer Training Center</span></a>
     <div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:16px">
-      <div class="big">LCCI</div>
-      <div class="en" style="font-size:22px;color:#C9D6E8">Online Learning · Level 1 – 3</div>
-      <p style="margin:0;font-size:20px;line-height:1.8;max-width:440px">စာရင်းကိုင်ကို မြန်မာလို ရှင်းရှင်းလင်းလင်း၊ နေ့တိုင်း နည်းနည်းချင်း လေ့လာပါ။</p>
+      <div class="big" style="font-size:64px">Training<br>Center</div>
+      <div class="en" style="font-size:20px;color:#C9D6E8">Accounting · Office / Computer · Technical · Creative</div>
+      <p style="margin:0;font-size:20px;line-height:1.8;max-width:440px">အလုပ်ရစေမယ့် ကျွမ်းကျင်မှုကို မြန်မာလို ရှင်းရှင်းလင်းလင်း လေ့လာပါ။</p>
     </div>
     <div class="ticks">
       <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8B547" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg>သင်ခန်းစာတိုင်းမှာ ဥပမာ နဲ့ လေ့ကျင့်ခန်း</div>
@@ -18,7 +18,7 @@
       <input type="hidden" name="_csrf" value="<%= csrf %>">
       <div>
         <h1>ကျောင်းသား Login</h1>
-        <p class="muted" style="margin:2px 0 0">သင်တန်းကျောင်းက ပေးထားတဲ့ ကျောင်းသား ID နဲ့ ဝင်ပါ။</p>
+        <p class="muted" style="margin:2px 0 0">ဖုန်းနံပါတ် (သို့) ကျောင်းသား ID နဲ့ ဝင်ပါ။ <a href="/courses">သင်တန်းများ ကြည့်ရန်</a></p>
       </div>
       <% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
       <div class="field">

@@ -1,7 +1,9 @@
 // Training center: batches, class sessions, QR check-in, ratings, KPI, finance, staff accounts.
 const QRCode = require('qrcode');
 
-module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, needRole, randomPassword, normPhone, ROLE_LABEL, TZ }) {
+module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, needRole, randomPassword, normPhone, ROLE_LABEL, TZ, catalog }) {
+  const batchCourses = catalog.courses.filter((c) => c.status !== 'later' || c.levels.length);
+  const courseName = (id) => (catalog.courseById[id] ? catalog.courseById[id].short : id);
   const MANAGE = ['admin', 'manager', 'academic'];          // create batches / sessions
   const MONEY_ALL = ['admin', 'manager'];                   // expenses, teacher pay, summary
   const MONEY_FEES = ['admin', 'manager', 'frontdesk'];     // student fees
@@ -70,7 +72,7 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
           WHERE ($1::int IS NULL OR b.teacher_id = $1)
           ORDER BY b.active DESC, b.id DESC`, [mine ? req.session.user.id : null]);
       res.render('staff/batches', {
-        batches: rows, teachers: await staffList(['teacher', 'academic', 'manager']),
+        batches: rows, teachers: await staffList(['teacher', 'academic', 'manager']), courses: batchCourses, courseName,
         canManage: isRole(req, MANAGE), flash: takeFlash(req), active: 'batches'
       });
     } catch (e) { next(e); }
@@ -81,9 +83,9 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
       const b = req.body;
       if (!String(b.name || '').trim()) { flash(req, 'error', 'အတန်းအမည် ထည့်ပါ။'); return res.redirect('/staff/batches'); }
       const { rows } = await db.query(
-        `INSERT INTO batches (name, level, teacher_id, start_date, schedule, room, monthly_fee, rate_per_session)
-         VALUES ($1, $2, $3, NULLIF($4, '')::date, $5, $6, $7, $8) RETURNING id`,
-        [b.name.trim(), int(b.level, 1), int(b.teacher_id) || null, b.start_date || '', b.schedule || '', b.room || '', int(b.monthly_fee), int(b.rate_per_session)]);
+        `INSERT INTO batches (name, level, teacher_id, start_date, schedule, room, monthly_fee, rate_per_session, course_id)
+         VALUES ($1, $2, $3, NULLIF($4, '')::date, $5, $6, $7, $8, $9) RETURNING id`,
+        [b.name.trim(), int(b.level, 1), int(b.teacher_id) || null, b.start_date || '', b.schedule || '', b.room || '', int(b.monthly_fee), int(b.rate_per_session), catalog.courseById[b.course_id] ? b.course_id : 'lcci']);
       flash(req, 'ok', 'အတန်းအသစ် ဖွင့်ပြီးပါပြီ — ကျောင်းသားထည့်ပြီး အချိန်ဇယား ထည့်ပါ။');
       res.redirect(`/staff/batches/${rows[0].id}`);
     } catch (e) { next(e); }
@@ -112,7 +114,7 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
           ORDER BY name`, [b.id])).rows;
       res.render('staff/batch', {
         b, students, sessions, held, candidates,
-        teachers: await staffList(['teacher', 'academic', 'manager']),
+        teachers: await staffList(['teacher', 'academic', 'manager']), courses: batchCourses, courseName,
         canManage: isRole(req, MANAGE), canEnroll: !isRole(req, ['teacher']),
         flash: takeFlash(req), now: new Date(), active: 'batches'
       });
@@ -124,9 +126,9 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
       const b = req.body;
       await db.query(
         `UPDATE batches SET name = $2, level = $3, teacher_id = $4, start_date = NULLIF($5, '')::date, schedule = $6,
-                room = $7, monthly_fee = $8, rate_per_session = $9, active = $10 WHERE id = $1`,
+                room = $7, monthly_fee = $8, rate_per_session = $9, active = $10, course_id = $11 WHERE id = $1`,
         [req.params.id, String(b.name || '').trim() || 'Batch', int(b.level, 1), int(b.teacher_id) || null, b.start_date || '',
-          b.schedule || '', b.room || '', int(b.monthly_fee), int(b.rate_per_session), b.active === 'on']);
+          b.schedule || '', b.room || '', int(b.monthly_fee), int(b.rate_per_session), b.active === 'on', catalog.courseById[b.course_id] ? b.course_id : 'lcci']);
       flash(req, 'ok', 'အတန်း အချက်အလက် သိမ်းပြီးပါပြီ။');
       res.redirect(`/staff/batches/${req.params.id}`);
     } catch (e) { next(e); }

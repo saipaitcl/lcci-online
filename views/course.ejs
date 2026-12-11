@@ -1,41 +1,64 @@
-<%- include('partials/head', { title: 'သင်ရိုးညွှန်းတမ်း' }) %>
-<div class="app">
-<%- include('partials/side') %>
-<main class="main"><div class="wrap">
-
+<%- include('partials/head', { title: c.short }) %>
+<% var inner = function () { %>
   <div>
-    <h1>LCCI သင်ရိုးညွှန်းတမ်း</h1>
-    <p class="muted" style="margin:2px 0 0">သင်ခန်းစာတိုင်းကို «ဘာလဲ → ဘာကြောင့်လဲ → ဘယ်လိုလုပ်လဲ → စမ်းကြည့်» အဆင့် ၄ ဆင့်နဲ့ ရှင်းပြထားပါတယ်။</p>
+    <div class="crumb"><a href="/courses">သင်တန်းများ</a> › <%= c.categoryName %></div>
+    <h1><%= c.title %></h1>
+    <p class="muted" style="margin:2px 0 0"><%= c.desc %><%= c.duration ? ' · ' + c.duration : '' %></p>
   </div>
 
+  <% if (!user && c.status === 'open') { %>
+  <div class="card note" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+    <div>ဒီသင်တန်း တက်ချင်ရင် စာရင်းသွင်းပါ — ဆရာ/ဆရာမ အတည်ပြုပြီးတာနဲ့ စလေ့လာနိုင်ပါပြီ။</div>
+    <a class="btn gold" href="/register?course=<%= c.id %>">စာရင်းသွင်းရန်</a>
+  </div>
+  <% } %>
+
+  <% if (!lv) { %>
+  <div class="card"><h2>မကြာမီ ဖွင့်ပါမယ်</h2><p class="muted" style="margin:4px 0 0">သင်ရိုးကို ပြင်ဆင်နေပါတယ်။ စုံစမ်းရန် <%= schoolPhone %></p></div>
+  <% } else { %>
+
+  <% if (levels.length > 1) { %>
   <nav class="tabs" aria-label="Level">
     <% levels.forEach(function (l) { %>
-    <a href="/course?level=<%= l.n %>" class="<%= l.n === lv.n ? 'on' : '' %>" <%- l.n === lv.n ? 'aria-current="page"' : '' %>>Level <%= l.n %></a>
+    <a href="/course/<%= c.id %>?level=<%= l.n %>" class="<%= l.n === lv.n ? 'on' : '' %>" <%- l.n === lv.n ? 'aria-current="page"' : '' %>>Level <%= l.n %></a>
     <% }) %>
   </nav>
+  <% } %>
 
   <div class="card" style="display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between">
     <div><div class="en" style="font-size:22px;font-weight:700"><%= lv.name %></div><div class="muted"><%= lv.desc %></div></div>
-    <div class="muted" style="font-weight:700"><%= lv.count %> / <%= lv.total %> ပြီးပြီ</div>
+    <% if (user) { %><div class="muted" style="font-weight:700"><%= lv.count %> / <%= lv.total %> ပြီးပြီ</div><% } %>
   </div>
+
+  <p class="muted" style="margin:0">သင်ခန်းစာတိုင်းကို «ဘာလဲ → ဘာကြောင့်လဲ → ဘယ်လိုလုပ်လဲ → စမ်းကြည့်» အဆင့် ၄ ဆင့်နဲ့ ရှင်းပြထားပါတယ်။</p>
 
   <ol class="lessons">
     <% lessons.forEach(function (ls) {
-         var label = { done: 'ပြီးပြီ', now: 'နောက်တစ်ခု', open: ls.content ? 'ဖွင့်ထားသည်' : 'မကြာမီ', locked: 'မဖွင့်ရသေး' }[ls.state]; %>
+         var label = { done: 'ပြီးပြီ', now: 'နောက်တစ်ခု', open: ls.content ? (user ? 'ဖွင့်ထားသည်' : 'Login ဝင်ပြီး လေ့လာ') : 'မကြာမီ', locked: 'မဖွင့်ရသေး' }[ls.state];
+         var link = user && ls.state !== 'locked'; %>
     <li>
-      <% if (ls.state === 'locked') { %><div class="row"><% } else { %><a href="/lesson/<%= ls.id %>" class="<%= ls.state %>"><% } %>
+      <% if (link) { %><a href="/lesson/<%= ls.id %>" class="<%= ls.state %>"><% } else { %><div class="row"><% } %>
         <div class="num <%= ls.state %>"><%= ls.n %></div>
         <div class="txt">
           <div class="tt"><%= ls.title %> <span class="en">· <%= ls.en %></span></div>
           <div class="muted" style="font-size:15px"><%= ls.simple %></div>
         </div>
         <span class="pill <%= ls.state %>"><%= label %></span>
-      <% if (ls.state === 'locked') { %></div><% } else { %></a><% } %>
+      <% if (link) { %></a><% } else { %></div><% } %>
     </li>
     <% }) %>
   </ol>
+  <% } %>
+<% }; %>
 
-</div></main>
+<% if (user) { %>
+<div class="app">
+<%- include('partials/side') %>
+<main class="main"><div class="wrap"><% inner(); %></div></main>
 </div>
+<% } else { %>
+<%- include('partials/topbar') %>
+<main class="pubmain"><% inner(); %></main>
+<% } %>
 </body>
 </html>

@@ -10,7 +10,7 @@
      cap: '<path d="M3 7l9-4 9 4-9 4z"></path><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"></path>'
    }; %>
 <nav class="side" aria-label="Main">
-  <div class="brand"><span class="logochip"><img src="/static/pm-logo.png" alt="PM Computer" width="72" height="30"></span><span class="en">LCCI Online</span></div>
+  <div class="brand"><span class="logochip"><img src="/static/pm-logo.png" alt="PM Computer" width="72" height="30"></span><span class="en">PM Training Center</span></div>
   <div class="nav">
     <% if (staffRole) { %>
       <%- item('/staff/batches', 'batches', r === 'teacher' ? 'ကျွန်ုပ်၏ အတန်းများ' : 'အတန်းများ', I.cal) %>
@@ -18,10 +18,10 @@
       <% if (r !== 'frontdesk') { %><%- item('/staff/kpi', 'kpi', r === 'teacher' ? 'ကျွန်ုပ်၏ KPI' : 'ဆရာ KPI', I.chart) %><% } %>
       <% if (['admin','manager','frontdesk'].includes(r)) { %><%- item('/staff/finance', 'finance', 'ငွေကြေး', I.money) %><% } %>
       <% if (['admin','manager'].includes(r)) { %><%- item('/staff/people', 'people', 'ဝန်ထမ်းများ', I.cap) %><% } %>
-      <%- item('/course', 'course', 'သင်ခန်းစာများ', I.book) %>
+      <%- item('/courses', 'course', 'သင်တန်းများ', I.book) %>
     <% } else { %>
       <%- item('/dashboard', 'dashboard', 'ပင်မစာမျက်နှာ', I.home) %>
-      <%- item('/course', 'course', 'သင်ရိုးညွှန်းတမ်း', I.book) %>
+      <%- item('/courses', 'course', 'သင်တန်းများ', I.book) %>
     <% } %>
   </div>
   <div class="bottom nav">

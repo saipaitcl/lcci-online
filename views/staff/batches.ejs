@@ -22,6 +22,7 @@
         <a href="/staff/batches/<%= b.id %>" style="font-size:18px;font-weight:700;text-decoration:none"><%= b.name %></a>
         <span class="pill <%= b.active ? 'done' : 'locked' %>"><%= b.active ? 'ဖွင့်ထား' : 'ပိတ်ပြီး' %></span>
       </div>
+      <div style="font-size:14px;font-weight:700;color:var(--gold-text)"><%= courseName(b.course_id) %></div>
       <div class="muted" style="font-size:15px">ဆရာ — <%= b.teacher_name || '—' %> · ကျောင်းသား <%= b.students %> ဦး</div>
       <div class="muted" style="font-size:15px"><%= b.schedule || '' %> <%= b.room ? '· ' + b.room : '' %></div>
       <div style="font-size:15px">နောက်အတန်း — <b><%= fmt.dt(b.next_at) %></b></div>
@@ -39,6 +40,7 @@
   <h2 style="font-size:19px">အတန်းအသစ် ဖွင့်ရန်</h2>
   <form class="card row-form" method="post" action="/staff/batches">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field" style="flex-basis:220px"><label for="bc">သင်တန်း</label><select id="bc" name="course_id"><% courses.forEach(function (c) { %><option value="<%= c.id %>"><%= c.title %></option><% }) %></select></div>
     <div class="field" style="flex-basis:260px"><label for="bn">အတန်းအမည်</label><input id="bn" name="name" placeholder="LCCI Level 1 — Batch 1" required></div>
     <div class="field" style="flex:0 1 110px"><label for="bl">Level</label><select id="bl" name="level"><option>1</option><option>2</option><option>3</option></select></div>
     <div class="field"><label for="bt">ဆရာ/ဆရာမ</label><select id="bt" name="teacher_id"><option value="">— ရွေးပါ —</option><% teachers.forEach(function (t) { %><option value="<%= t.id %>"><%= t.name %></option><% }) %></select></div>

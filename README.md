@@ -1,4 +1,4 @@
-# LCCI Online — PM Computer Training Center
+# PM Training Center — Online (LCCI, Computer, Excel, Laptop Repair …)
 
 ကျောင်းသား login ဝင်ပြီး LCCI Level 1–3 သင်ခန်းစာများ လေ့လာနိုင်တဲ့ website။
 
@@ -136,3 +136,8 @@ session ကို PostgreSQL မှာ သိမ်းခြင်း · quiz �
 
 ## Update တင်နည်း (Claude)
 Code ကို GitHub `saipaitcl/lcci-online` (main) ကို push → Hostinger မှာ `lcci-online` project ကို restart → app က GitHub ကနေ နောက်ဆုံး code ကို ဆွဲပြီး စတင်။
+
+
+## သင်တန်းအုပ်စုများ (content/catalog.js)
+Accounting (LCCI, ACCA) · Office / Computer (Computer Basic, Excel for Business) · Technical (Laptop / PC Repair) · Creative (Graphic Design, Digital Marketing, 3D Printing — နောက်ပိုင်း)
+သင်တန်းအသစ်/အခြေအနေ ပြောင်းရန် `content/catalog.js` ကို ပြင်ပါ (status: open / soon / later)။ Home page (`/`) မှာ အလိုအလျောက် ပေါ်ပါမယ်။

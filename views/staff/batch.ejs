@@ -4,7 +4,7 @@
 <main class="main"><div class="wrap">
 
   <div>
-    <div class="crumb"><a href="/staff/batches">အတန်းများ</a> ›</div>
+    <div class="crumb"><a href="/staff/batches">အတန်းများ</a> › <%= courseName(b.course_id) %></div>
     <h1><%= b.name %></h1>
     <p class="muted" style="margin:2px 0 0">ဆရာ — <%= b.teacher_name || '—' %> · <%= b.schedule || '' %> <%= b.room ? '· ' + b.room : '' %> · လစဉ် <%= fmt.thb(b.monthly_fee) %></p>
   </div>
@@ -98,6 +98,7 @@
   <details class="card"><summary style="font-weight:700;cursor:pointer">အတန်း အချက်အလက် ပြင်ရန်</summary>
     <form class="row-form" method="post" action="/staff/batches/<%= b.id %>/edit" style="margin-top:16px">
       <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field" style="flex-basis:220px"><label for="ec">သင်တန်း</label><select id="ec" name="course_id"><% courses.forEach(function (c) { %><option value="<%= c.id %>" <%= b.course_id === c.id ? 'selected' : '' %>><%= c.title %></option><% }) %></select></div>
       <div class="field" style="flex-basis:260px"><label for="en">အမည်</label><input id="en" name="name" value="<%= b.name %>"></div>
       <div class="field" style="flex:0 1 110px"><label for="el">Level</label><select id="el" name="level"><% [1,2,3].forEach(function (l) { %><option <%= b.level === l ? 'selected' : '' %>><%= l %></option><% }) %></select></div>
       <div class="field"><label for="et">ဆရာ/ဆရာမ</label><select id="et" name="teacher_id"><option value="">—</option><% teachers.forEach(function (t) { %><option value="<%= t.id %>" <%= b.teacher_id === t.id ? 'selected' : '' %>><%= t.name %></option><% }) %></select></div>

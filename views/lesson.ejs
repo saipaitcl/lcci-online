@@ -5,7 +5,7 @@
 <% var c = lesson.content; %>
 
   <div style="display:flex;flex-direction:column;gap:10px">
-    <div class="crumb"><a href="/course?level=<%= lesson.level %>">Level <%= lesson.level %></a> › သင်ခန်းစာ <%= lesson.index + 1 %> / <%= lv.lessons.length %> <% if (done) { %><span class="pill done" style="margin-left:8px">ပြီးပြီ</span><% } %></div>
+    <div class="crumb"><a href="/course/<%= crs.id %>?level=<%= lesson.level %>"><%= crs.short %><%= crs.levels.length > 1 ? ' · Level ' + lesson.level : '' %></a> › သင်ခန်းစာ <%= lesson.index + 1 %> / <%= lv.lessons.length %> <% if (done) { %><span class="pill done" style="margin-left:8px">ပြီးပြီ</span><% } %></div>
     <h1><%= lesson.title %> <span class="en muted" style="font-size:24px;font-weight:600">(<%= lesson.en %>)</span></h1>
     <% if (c) { %>
     <div class="muted" style="font-size:15px">ကြာချိန် <%= lesson.minutes %> မိနစ် · မေးခွန်း <%= c.quiz.length %> ခု</div>

@@ -128,3 +128,7 @@ CREATE TABLE IF NOT EXISTS teacher_payouts (
   paid_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (teacher_id, for_month)
 );
+
+-- ===== PM Training Center: several programs =====
+ALTER TABLE users   ADD COLUMN IF NOT EXISTS interest TEXT;                          -- course chosen at sign-up
+ALTER TABLE batches ADD COLUMN IF NOT EXISTS course_id TEXT NOT NULL DEFAULT 'lcci'; -- see content/catalog.js

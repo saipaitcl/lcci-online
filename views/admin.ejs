@@ -15,11 +15,11 @@
   <div class="card" style="border-color:#E8B547;display:flex;flex-direction:column;gap:12px">
     <h2 style="font-size:19px">အတည်ပြုရန် စောင့်နေသူ <%= pending.length %> ဦး</h2>
     <div class="tablewrap"><table class="list">
-      <thead><tr><th scope="col">ID</th><th scope="col">အမည်</th><th scope="col">ဖုန်း</th><th scope="col">စာရင်းသွင်းချိန်</th><th scope="col"></th></tr></thead>
+      <thead><tr><th scope="col">ID</th><th scope="col">အမည်</th><th scope="col">ဖုန်း</th><th scope="col">သင်တန်း</th><th scope="col">စာရင်းသွင်းချိန်</th><th scope="col"></th></tr></thead>
       <tbody>
       <% pending.forEach(function (s) { %>
       <tr>
-        <td class="en"><%= s.student_code %></td><td><%= s.name %></td><td><%= s.phone %></td>
+        <td class="en"><%= s.student_code %></td><td><%= s.name %></td><td><%= s.phone %></td><td><%= courseTitle(s.interest) || '—' %></td>
         <td class="muted"><%= new Date(s.created_at).toLocaleString('en-GB', { timeZone: 'Asia/Yangon' }) %></td>
         <td style="white-space:nowrap">
           <form method="post" action="/admin/students/<%= s.id %>/approve"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn small" type="submit">အတည်ပြုမည်</button></form>
