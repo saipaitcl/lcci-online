@@ -15,6 +15,7 @@
     <% if (staffRole) { %>
       <%- item('/staff/batches', 'batches', r === 'teacher' ? 'ကျွန်ုပ်၏ အတန်းများ' : 'အတန်းများ', I.cal) %>
       <%- item('/admin', 'admin', 'ကျောင်းသားများ', I.users) %>
+      <%- item('/staff/usage', 'usage', 'လေ့လာချိန်', '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>') %>
       <% if (r !== 'frontdesk') { %><%- item('/staff/kpi', 'kpi', r === 'teacher' ? 'ကျွန်ုပ်၏ KPI' : 'ဆရာ KPI', I.chart) %><% } %>
       <% if (['admin','manager','frontdesk'].includes(r)) { %><%- item('/staff/finance', 'finance', 'ငွေကြေး', I.money) %><% } %>
       <% if (['admin','manager'].includes(r)) { %><%- item('/staff/people', 'people', 'ဝန်ထမ်းများ', I.cap) %><% } %>

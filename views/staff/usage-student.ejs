@@ -1,0 +1,46 @@
+<%- include('../partials/head', { title: st.name + ' — လေ့လာချိန်' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+  <div>
+    <div class="crumb"><a href="/staff/usage">လေ့လာချိန်</a> ›</div>
+    <h1><%= st.name %> <span class="en muted" style="font-size:18px"><%= st.student_code %></span></h1>
+    <p class="muted" style="margin:2px 0 0"><%= st.phone || '' %> · နောက်ဆုံး — <%= fmt.ago(st.last_seen_at) %></p>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v" style="font-size:24px"><%= fmt.dur(totals.week_secs) %></div><div class="l">ဒီတစ်ပတ် (၇ ရက်)</div></div>
+    <div class="stat"><div class="v"><%= totals.days30 %></div><div class="l">၃၀ ရက်အတွင်း လေ့လာခဲ့သည့် ရက်</div></div>
+    <div class="stat"><div class="v" style="font-size:24px"><%= fmt.dur(totals.all_secs) %></div><div class="l">စုစုပေါင်း</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="font-size:18px">၃၀ ရက် နေ့စဉ်</h2>
+      <div class="hbars days" role="img" aria-label="Study time per day, last 30 days">
+        <% daily.forEach(function (d, i) { %><div title="<%= d.date %> — <%= fmt.dur(d.secs) %>"><span class="b <%= d.secs ? '' : 'zero' %>" style="height:<%= d.pct || 3 %>%"></span><i><%= i % 5 === 0 || i === daily.length - 1 ? d.label : '' %></i></div><% }) %>
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="font-size:18px">ဘယ်အချိန် လေ့လာလဲ</h2>
+      <% if (peak.length) { %><div class="muted" style="font-size:15px">အများဆုံး — <% peak.forEach(function (p, i) { %><b style="color:var(--ink)"><%= p.label %></b><%= i < peak.length - 1 ? ' · ' : '' %><% }) %></div><% } %>
+      <div class="hbars" role="img" aria-label="Study time by hour of day">
+        <% hourArr.forEach(function (x) { %><div title="<%= x.label %> — <%= fmt.dur(x.secs) %>"><span class="b <%= x.secs ? '' : 'zero' %>" style="height:<%= x.pct || 3 %>%"></span><i><%= x.h % 3 === 0 ? x.label : '' %></i></div><% }) %>
+      </div>
+    </div>
+  </div>
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr><th scope="col">သင်ခန်းစာ</th><th scope="col">သင်တန်း</th><th scope="col">ကြာချိန်</th><th scope="col">Quiz</th><th scope="col">နောက်ဆုံး ဖွင့်</th></tr></thead>
+      <tbody>
+      <% if (!lessons.length) { %><tr><td colspan="5" class="muted">သင်ခန်းစာ မဖွင့်ရသေးပါ။</td></tr><% } %>
+      <% lessons.forEach(function (l) { %>
+      <tr><td><%= l.title %></td><td style="font-size:14px"><%= l.course %></td><td><%= fmt.dur(l.secs) %></td>
+        <td><% if (l.completed_at) { %><span class="pill done"><%= l.quiz_total ? l.quiz_score + '/' + l.quiz_total : 'ပြီး' %></span><% } else { %><span class="muted">—</span><% } %></td>
+        <td style="font-size:14px"><%= fmt.d(l.last_day) %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div></main>
+</div>
+</body>
+</html>

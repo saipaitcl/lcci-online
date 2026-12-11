@@ -144,3 +144,16 @@ CREATE TABLE IF NOT EXISTS face_profiles (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 ALTER TABLE attendance ADD COLUMN IF NOT EXISTS method TEXT;
+
+-- ===== Study time (heartbeat every 30 s while a student is actively on the site) =====
+-- day / hour are Asia/Yangon local time
+CREATE TABLE IF NOT EXISTS study_time (
+  user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day       DATE NOT NULL,
+  hour      SMALLINT NOT NULL,
+  lesson_id TEXT NOT NULL DEFAULT '',
+  seconds   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day, hour, lesson_id)
+);
+CREATE INDEX IF NOT EXISTS study_time_day ON study_time (day);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;

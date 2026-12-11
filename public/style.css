@@ -312,3 +312,21 @@ a.ccard:hover { border-color: var(--gold); color: var(--ink); }
 .mc-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .mc-head img { width: 96px; height: 60px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); }
 @media (min-width: 901px) { .hero2 .in > * { max-width: 560px; } }
+
+/* ===== Study time report ===== */
+.ufilter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ufilter select { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); padding: 0 12px; font: inherit; background: #fff; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.seg button { border: 0; background: none; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; }
+.seg button.on { background: var(--navy); color: #fff; }
+.hbars { display: flex; align-items: flex-end; gap: 3px; height: 150px; padding-bottom: 20px; }
+.hbars > div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; min-width: 0; }
+.hbars .b { width: 100%; max-width: 22px; background: var(--navy); border-radius: 5px 5px 2px 2px; }
+.hbars .b.zero { background: #E6EBF2; }
+.hbars i { position: absolute; bottom: -20px; font-style: normal; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.hbars.days .b { background: #1E7A46; }
+.hbars.days .b.zero { background: #E6EBF2; }
+.spark { display: flex; align-items: flex-end; gap: 2px; height: 28px; width: 112px; }
+.spark span { flex: 1; background: #1E7A46; border-radius: 2px; min-width: 2px; }
+.spark span.z { background: #E6EBF2; }
+tr.idle td { background: #FFFBEF; }

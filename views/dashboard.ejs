@@ -79,10 +79,10 @@
 
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
     <div class="card" style="display:flex;flex-direction:column;gap:14px">
-      <h2 style="font-size:18px">ဒီတစ်ပတ် လေ့လာမှု</h2>
-      <div class="week" role="img" aria-label="Lessons opened in the last 7 days">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h2 style="font-size:18px">ဒီတစ်ပတ် လေ့လာချိန်</h2><b style="font-size:18px"><%= fmt.dur(weekMin * 60) %></b></div>
+      <div class="week" role="img" aria-label="Study minutes in the last 7 days">
         <% week.forEach(function (d) { %>
-        <div><span class="b <%= d.views ? '' : 'zero' %>" style="height:<%= d.h %>%"></span><%= d.label %></div>
+        <div title="<%= d.min %> မိနစ်"><span class="b <%= d.views ? '' : 'zero' %>" style="height:<%= d.h %>%"></span><%= d.label %></div>
         <% }) %>
       </div>
       <div class="muted" style="font-size:14px">နေ့စဉ် ၁၅ မိနစ် လေ့လာရင် Level တစ်ခုကို ၂ လအတွင်း ပြီးနိုင်ပါတယ်။</div>

@@ -9,5 +9,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;600;700;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css?v=<%= v %>">
 <meta name="csrf" content="<%= csrf %>">
+<% if (user && user.role === 'student') { %><script defer src="/static/track.js?v=<%= v %>"></script><% } %>
 </head>
 <body>

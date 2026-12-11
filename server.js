@@ -74,7 +74,13 @@ app.locals.fmt = {
   d: (d) => (d ? new Date(d).toLocaleDateString('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' }) : '—'),
   time: (d) => (d ? new Date(d).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }) : '—'),
   thb: (n) => '฿' + Number(n || 0).toLocaleString('en-US'),
-  pct: (n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : Math.round(n) + '%')
+  pct: (n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : Math.round(n) + '%'),
+  // seconds → "1 နာရီ 25 မိနစ်"
+  dur: (sec) => { const m = Math.round((sec || 0) / 60); if (!m) return '0 မိနစ်'; const h = Math.floor(m / 60); return (h ? h + ' နာရီ ' : '') + (m % 60 ? (m % 60) + ' မိနစ်' : '').trim(); },
+  // time since → "5 မိနစ်အကြာ"
+  ago: (d) => { if (!d) return 'မဝင်ဖူးသေး'; const m = Math.floor((Date.now() - new Date(d).getTime()) / 60000);
+    if (m < 2) return 'ယခု online'; if (m < 60) return m + ' မိနစ်အကြာ'; const h = Math.floor(m / 60); if (h < 24) return h + ' နာရီအကြာ';
+    const dd = Math.floor(h / 24); return dd + ' ရက်အကြာ'; }
 };
 
 // ---------- helpers ----------
@@ -239,12 +245,13 @@ app.get('/dashboard', needLogin, async (req, res, next) => {
       cont = pool.find((l) => l.content) || pool[0] || null;
     }
     const act = (await db.query(
-      `SELECT d::date AS day, COALESCE(a.views, 0) AS views
-         FROM generate_series(CURRENT_DATE - 6, CURRENT_DATE, '1 day') d
-         LEFT JOIN activity a ON a.day = d::date AND a.user_id = $1 ORDER BY d`, [uid])).rows;
-    const max = Math.max(1, ...act.map((a) => a.views));
+      `SELECT d::date AS day, COALESCE(SUM(t.seconds), 0)::int AS secs
+         FROM generate_series((now() AT TIME ZONE '${TZ}')::date - 6, (now() AT TIME ZONE '${TZ}')::date, '1 day') d
+         LEFT JOIN study_time t ON t.day = d::date AND t.user_id = $1 GROUP BY d ORDER BY d`, [uid])).rows;
+    const max = Math.max(60, ...act.map((a) => a.secs));
     const dayNames = ['နွေ', 'တ', 'အ', 'ဗ', 'ကြ', 'သော', 'စ'];
-    const week = act.map((a) => ({ label: dayNames[new Date(a.day).getDay()], h: Math.max(6, Math.round((a.views / max) * 100)), views: a.views }));
+    const week = act.map((a) => ({ label: dayNames[new Date(a.day + 'T00:00:00').getDay()], h: Math.max(6, Math.round((a.secs / max) * 100)), views: a.secs, min: Math.round(a.secs / 60) }));
+    const weekMin = week.reduce((t, d) => t + d.min, 0);
     // classes the student attended that ended in the last 14 days and are not rated yet
     const toRate = (await db.query(
       `SELECT s.id, s.starts_at, s.topic, b.name AS batch
@@ -264,7 +271,7 @@ app.get('/dashboard', needLogin, async (req, res, next) => {
         WHERE e.user_id = $1 AND e.active AND b.active ORDER BY b.id`, [uid])).rows;
     const face = (await db.query('SELECT created_at, consent_by FROM face_profiles WHERE user_id = $1', [uid])).rows[0] || null;
     const flash = req.session.flash; delete req.session.flash;
-    res.render('dashboard', { myCourses, cont, week, toRate, myBatches, face, flash, categories: catalog.categories, active: 'dashboard' });
+    res.render('dashboard', { myCourses, cont, week, weekMin, toRate, myBatches, face, flash, categories: catalog.categories, active: 'dashboard' });
   } catch (e) { next(e); }
 });
 
@@ -406,6 +413,7 @@ app.post('/admin/students/:id/toggle', needLogin, needStaff, async (req, res, ne
 // ---------- training center: batches, QR check-in, KPI, finance, staff ----------
 require('./routes/staff')(app, { db, bcrypt, crypto, needLogin, needStaff, needRole, randomPassword, normPhone, ROLE_LABEL, TZ, catalog });
 require('./routes/face')(app, { db, needLogin, needStaff, TZ });
+require('./routes/usage')(app, { db, needLogin, needStaff, TZ, catalog });
 app.get('/admin/teachers', (req, res) => res.redirect('/staff/people'));
 
 // ---------- errors ----------
