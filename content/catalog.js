@@ -13,82 +13,130 @@ const outline = (prefix, rows, minutes = 20) =>
 
 const categories = [
   {
-    id: 'accounting', name: 'စာရင်းကိုင် (Accounting)', en: 'Accounting',
-    desc: 'နိုင်ငံတကာ အသိအမှတ်ပြု လက်မှတ် — အလုပ်အကိုင်နဲ့ တိုက်ရိုက်ဆိုင်',
-    courses: [
-      {
-        id: 'lcci', title: 'LCCI Accounting & Book-keeping', short: 'LCCI', status: 'open',
-        desc: 'Level 1 → 2 → 3 — စာရင်း အခြေခံကနေ ကုမ္ပဏီစာရင်းအထိ', duration: 'Level တစ်ခု ~ ၃ လ',
-        levels: lcciLevels
-      },
-      {
-        id: 'acca', title: 'ACCA', short: 'ACCA', status: 'later',
-        desc: 'LCCI ပြီးသူများအတွက် နောက်တစ်ဆင့် — Professional Accountant', duration: '',
-        levels: []
-      }
-    ]
-  },
-  {
-    id: 'office', name: 'Office / Computer', en: 'Office & Computer',
+    id: 'computer', name: 'Computer & Office', en: 'Computer & Office',
     desc: 'လုပ်ငန်းခွင်တိုင်းမှာ လိုအပ်တဲ့ ကွန်ပျူတာ အသုံးချ ကျွမ်းကျင်မှု',
     courses: [
       {
-        id: 'computer-basic', title: 'Computer Basic', short: 'Computer Basic', status: 'open',
-        desc: 'ကွန်ပျူတာ လုံးဝမသုံးဖူးသူကနေ နေ့စဉ်အသုံးချနိုင်သူအထိ', duration: '~ ၁ လ',
-        levels: [{ n: 1, name: 'Computer Basic', desc: 'Windows၊ ဖိုင်၊ Internet၊ Word', lessons: outline('cb', [
-          ['ကွန်ပျူတာ အစိတ်အပိုင်းများ', 'Hardware Basics', 'CPU၊ RAM၊ SSD ဆိုတာ ဘာလဲ — ဘာအလုပ် လုပ်လဲ'],
-          ['Windows အသုံးပြုနည်း', 'Using Windows', 'Desktop၊ Start menu၊ Settings'],
-          ['ဖိုင်နဲ့ Folder စီမံခြင်း', 'Files & Folders', 'သိမ်း၊ ရှာ၊ ကူး၊ ရွှေ့ — မပျောက်အောင် စနစ်တကျ'],
-          ['လက်ကွက် နဲ့ မြန်မာစာ ရိုက်ခြင်း', 'Typing & Unicode', 'English / မြန်မာ Unicode လက်ကွက်'],
-          ['Internet နဲ့ Email', 'Internet & Email', 'ရှာဖွေ၊ Gmail ပို့/လက်ခံ၊ ဖိုင်တွဲ'],
-          ['Microsoft Word အခြေခံ', 'Word Basics', 'စာစီ၊ ပုံထည့်၊ ဇယား၊ ပရင့်ထုတ်'],
-          ['Online လုံခြုံရေး', 'Online Safety', 'Password၊ လိမ်လည်မှု link၊ Virus'],
-          ['ပရင့်ထုတ်ခြင်း နဲ့ PDF', 'Printing & PDF', 'PDF ပြောင်း၊ Scan၊ ပရင့်ထုတ်']
+        id: 'computer-basic', no: '01', title: 'ကွန်ပျူတာ အခြေခံ သင်တန်း', short: 'Computer Basic', status: 'open',
+        desc: 'Computer & Typing (English/မြန်မာ)၊ Word၊ Excel၊ PowerPoint၊ Internet နဲ့ AI Knowledge', duration: '',
+        levels: [{ n: 1, name: 'ကွန်ပျူတာ အခြေခံ', desc: 'Topic 6 ခု — စာရိုက်မှ AI အထိ', lessons: outline('cb', [
+          ['ကွန်ပျူတာစနစ် မိတ်ဆက်', 'Introduction to Computer System', 'Hardware၊ Software၊ Windows — ကွန်ပျူတာ ဘယ်လို အလုပ်လုပ်လဲ'],
+          ['English စာရိုက်ခြင်း', 'English Typing', 'လက်ချောင်း နေရာမှန်နဲ့ မြန်မြန် မှန်မှန် ရိုက်နည်း'],
+          ['မြန်မာစာ ရိုက်ခြင်း', 'Myanmar Typing (Unicode)', 'Unicode လက်ကွက်နဲ့ မြန်မာစာ ရိုက်နည်း'],
+          ['Microsoft Word', 'Microsoft Word', 'စာစီ၊ ပုံ/ဇယား ထည့်၊ စာမျက်နှာ ပြင်ဆင်ပြီး ပရင့်ထုတ်'],
+          ['Microsoft Excel', 'Microsoft Excel', 'ဇယား၊ ပေါင်း/နုတ် Formula နဲ့ နေ့စဉ်စာရင်း'],
+          ['Microsoft PowerPoint', 'Microsoft PowerPoint', 'Slide ဖန်တီးပြီး တင်ပြနည်း'],
+          ['Internet Knowledge', 'Internet Knowledge', 'ရှာဖွေ၊ Email၊ Online လုံခြုံရေး'],
+          ['AI Knowledge', 'AI Knowledge', 'AI ကို အလုပ်နဲ့ ပညာရေးမှာ အကျိုးရှိရှိ သုံးနည်း']
         ]) }]
       },
       {
-        id: 'excel', title: 'Excel for Business', short: 'Excel', status: 'open',
-        desc: 'စာရင်း၊ စတော့၊ အရောင်း report ကို Excel နဲ့ — LCCI ကျောင်းသားများအတွက်လည်း', duration: '~ ၁ လ',
-        levels: [{ n: 1, name: 'Excel for Business', desc: 'Formula မှ Dashboard အထိ', lessons: outline('xl', [
-          ['Excel မျက်နှာပြင်နဲ့ Data ထည့်ခြင်း', 'Excel Basics', 'Cell၊ Row၊ Column၊ Sheet'],
-          ['Formula အခြေခံ', 'SUM, AVERAGE', 'ပေါင်း၊ ပျမ်းမျှ၊ အများဆုံး/အနည်းဆုံး'],
-          ['Cell reference', 'Relative & $Absolute', 'Formula ကူးရင် ဘာလို့ ပြောင်းသွားလဲ'],
-          ['IF နဲ့ ဆုံးဖြတ်ချက်', 'IF & Logic', 'အခြေအနေအလိုက် အဖြေပြောင်း'],
-          ['ရှာဖွေ ဆွဲထုတ်ခြင်း', 'VLOOKUP / XLOOKUP', 'ဈေးနှုန်းစာရင်းကနေ ဈေးကို အလိုအလျောက်ယူ'],
-          ['Sort, Filter, Table', 'Sort & Filter', 'Data များများကို စီ၊ စစ်ထုတ်'],
-          ['PivotTable', 'PivotTable', 'အရောင်း report ကို စက္ကန့်ပိုင်းအတွင်း'],
-          ['Chart နဲ့ Dashboard', 'Charts', 'ကိန်းဂဏန်းကို ပုံနဲ့ ပြ']
+        id: 'excel', no: '03', title: 'Business Software & Solution', short: 'Business Software', status: 'open',
+        desc: 'ကုမ္ပဏီ စာရင်းဇယားများကို Excel နဲ့ ပြင်ဆင်ခြင်း၊ အရှုံးအမြတ် ခန့်မှန်းခြင်း၊ Worksheet များ ချိတ်ဆက် တွက်ချက်ခြင်း — လက်တွေ့', duration: '',
+        levels: [{ n: 1, name: 'Business Software & Solution', desc: 'Google Sheet · Excel Formula & Function · Advanced Excel', lessons: outline('xl', [
+          ['Google Sheet မိတ်ဆက်', 'Introduction to Google Sheet', 'Online စာရင်းဇယား ဖန်တီး၊ မျှဝေ၊ အတူတကွ ပြင်'],
+          ['Formula အခြေခံ', 'Excel Formulas', 'SUM၊ AVERAGE၊ MIN/MAX နဲ့ Cell reference'],
+          ['လုပ်ငန်းသုံး Function များ', 'IF, SUMIF, COUNTIF', 'အခြေအနေအလိုက် တွက်ချက်ခြင်း'],
+          ['ရှာဖွေ ဆွဲထုတ်ခြင်း', 'VLOOKUP / XLOOKUP', 'ဈေးနှုန်းစာရင်းကနေ အချက်အလက်ကို အလိုအလျောက် ယူ'],
+          ['ကုမ္ပဏီ စာရင်းဇယား ပြင်ဆင်ခြင်း', 'Business Worksheets', 'အရောင်း၊ စတော့၊ ဝင်ငွေ/ထွက်ငွေ ဇယား'],
+          ['အရှုံးအမြတ် ခန့်မှန်းခြင်း', 'Profit & Loss Forecast', 'လာမယ့်လ အမြတ်ကို ကိန်းဂဏန်းနဲ့ ကြိုတွက်'],
+          ['Worksheet များ ချိတ်ဆက်တွက်ချက်ခြင်း', 'Linking Worksheets', 'Sheet များကြား အချက်အလက် ချိတ်ပြီး စုစုပေါင်းတွက်'],
+          ['Advanced Excel', 'PivotTable & Dashboard', 'Report နဲ့ Chart ကို စက္ကန့်ပိုင်းအတွင်း']
+        ]) }]
+      },
+      {
+        id: 'advanced-office', no: '04', title: 'Advanced Office', short: 'Advanced Office', status: 'open',
+        desc: 'Office အခြေခံ ရှိပြီးသူများ Office Application များကို ကျွမ်းကျင် ပိုင်နိုင်စွာ အသုံးပြုနိုင်ရန်', duration: '',
+        levels: [{ n: 1, name: 'Advanced Office', desc: 'Word · Excel · PowerPoint အဆင့်မြင့်', lessons: outline('ao', [
+          ['Word Styles နဲ့ မာတိကာ', 'Styles & Table of Contents', 'စာတမ်းရှည်ကို စနစ်တကျ ပြင်ဆင်'],
+          ['Mail Merge', 'Mail Merge', 'စာ/ဖိတ်စာ ရာနဲ့ချီကို တစ်ခါတည်း ထုတ်'],
+          ['Excel Data Validation နဲ့ Conditional Formatting', 'Validation & Formatting', 'အမှားမဝင်အောင်၊ အရေးကြီးတာ ထင်ရှားအောင်'],
+          ['Report Chart များ', 'Charts for Reports', 'Report အတွက် Chart ရွေးချယ်ပြီး လှလှပပ ပြ'],
+          ['PowerPoint Slide Master', 'Slide Master & Design', 'Slide အားလုံး ပုံစံတူ လှပအောင်'],
+          ['Animation နဲ့ တင်ပြနည်း', 'Animation & Presenting', 'ပရိသတ် စိတ်ဝင်စားအောင် တင်ပြ'],
+          ['Cloud နဲ့ မျှဝေခြင်း', 'OneDrive / Google Drive', 'ဖိုင်သိမ်း၊ မျှဝေ၊ အတူတကွ ပြင်'],
+          ['Office ကျွမ်းကျင်မှု နည်းလမ်းများ', 'Shortcuts & Productivity', 'Shortcut နဲ့ အလုပ် မြန်မြန်ပြီးအောင်']
         ]) }]
       }
     ]
   },
   {
-    id: 'technical', name: 'Technical', en: 'Technical',
-    desc: 'PM Service ဌာနရဲ့ လက်တွေ့ အတွေ့အကြုံနဲ့ — အလုပ်ရ ကျွမ်းကျင်မှု',
+    id: 'accounting', name: 'စာရင်းကိုင် (Accounting)', en: 'Accounting',
+    desc: 'နိုင်ငံတကာ အသိအမှတ်ပြု စာရင်းကိုင် — အခြေခံကနေ ကုမ္ပဏီစာရင်းအထိ',
     courses: [
       {
-        id: 'laptop-repair', title: 'Laptop / PC Repair', short: 'Laptop Repair', status: 'open',
-        desc: 'ဖြုတ်၊ တပ်၊ ပြဿနာရှာ၊ Windows တင် — PM Service ဆိုင်မှာ လက်တွေ့', duration: '~ ၂ လ',
-        levels: [{ n: 1, name: 'Laptop / PC Repair', desc: 'အခြေခံမှ လက်တွေ့ပြင်ဆင်ခြင်းအထိ', lessons: outline('lr', [
-          ['ကိရိယာ နဲ့ လုံခြုံရေး', 'Tools & ESD Safety', 'လျှပ်စစ်ငြိမ် (ESD) ကနေ ပစ္စည်းကာကွယ်'],
-          ['Hardware အစိတ်အပိုင်းများ', 'PC Components', 'Mainboard၊ CPU၊ RAM၊ SSD၊ Power'],
-          ['PC တပ်ဆင်ခြင်း', 'PC Building', 'အစိတ်အပိုင်း ရွေးချယ်ပြီး တပ်ဆင်'],
-          ['Windows တင်ခြင်း နဲ့ Driver', 'OS Install & Drivers', 'USB bootable၊ Driver ရှာ/တင်'],
-          ['RAM / SSD မြှင့်တင်ခြင်း', 'Upgrades', 'Laptop မြန်အောင် ဘာပြောင်းရမလဲ'],
-          ['ပြဿနာ ရှာနည်း', 'Troubleshooting', 'မတက်၊ ပူ၊ နှေး — အဆင့်လိုက် စစ်'],
-          ['Laptop ဖြုတ်/တပ်', 'Laptop Disassembly', 'Screen၊ Keyboard၊ Battery လဲ'],
-          ['Customer service နဲ့ Repair ticket', 'Service Desk', 'လက်ခံ၊ မှတ်တမ်း၊ ပြန်အပ်']
+        id: 'lcci', no: '02', title: 'LCCI စာရင်းကိုင် သင်တန်း', short: 'LCCI', status: 'open',
+        desc: 'နိုင်ငံတကာ အသိအမှတ်ပြု စာရင်းကိုင် — Level 1 → 2 → 3 · စတင်မည် 1.1.2027 · တလ ฿1,500', duration: 'Level 1 · 2 · 3',
+        levels: lcciLevels
+      }
+    ]
+  },
+  {
+    id: 'design', name: 'Design & Engineering', en: 'Design & Engineering',
+    desc: 'ဒီဇိုင်း နဲ့ အင်ဂျင်နီယာ ပုံဆွဲ ကျွမ်းကျင်မှု',
+    courses: [
+      {
+        id: 'graphic-design', no: '05', title: 'Graphic Design For Beginners', short: 'Graphic Design', status: 'open',
+        desc: 'အရောင်၊ စာလုံးရွေးချယ်နည်း၊ ပုံနဲ့ စာသား နေရာချနည်းကနေ ပိုစတာ၊ ဖိတ်စာ၊ Social media ဒီဇိုင်းများ ကိုယ်တိုင် ဖန်တီးနိုင်အောင်', duration: '',
+        levels: [{ n: 1, name: 'Graphic Design For Beginners', desc: 'Design Theory · Adobe Photoshop · Adobe Illustrator', lessons: outline('gd', [
+          ['Design ဆိုတာ ဘာလဲ', 'Introduction to Design Theory', 'ဒီဇိုင်း အခြေခံ အစိတ်အပိုင်းများ'],
+          ['အရောင် ရွေးချယ်နည်း', 'Color Theory', 'အရောင်တွဲ၊ ခံစားချက်နဲ့ Brand အရောင်'],
+          ['စာလုံး ရွေးချယ်နည်း', 'Typography', 'ဖတ်ရလွယ်ပြီး လှတဲ့ စာလုံးတွဲနည်း'],
+          ['ပုံနဲ့ စာသား နေရာချနည်း', 'Layout & Composition', 'မျက်စိ ဘယ်ကို အရင်ကြည့်မလဲ'],
+          ['Adobe Photoshop မိတ်ဆက်', 'Photoshop Basics', 'Layer၊ Tool၊ ပုံ ဖြတ်/ပြင်'],
+          ['Photoshop ပိုစတာ ဖန်တီးခြင်း', 'Poster Design', 'ပုံနဲ့ စာသားကို ပေါင်းပြီး ပိုစတာ'],
+          ['Adobe Illustrator မိတ်ဆက်', 'Illustrator Basics', 'Vector၊ Pen tool၊ Shape'],
+          ['Logo နဲ့ Social media ဒီဇိုင်း', 'Logo & Social Media Project', 'ကိုယ်ပိုင် Logo၊ ဖိတ်စာ၊ Post ဖန်တီး']
+        ]) }]
+      },
+      {
+        id: 'autocad', no: '06', title: 'AutoCAD 2D & 3D', short: 'AutoCAD', status: 'open',
+        desc: '2D — Drawing tools၊ အတိုင်းအတာ၊ Layer၊ ပုံစံဆွဲခြင်း · 3D — Model တည်ဆောက်ခြင်း။ အင်ဂျင်နီယာ၊ ဗိသုကာ၊ ဒီဇိုင်း လုပ်ငန်းများအတွက်', duration: '',
+        levels: [{ n: 1, name: 'AutoCAD 2D & 3D', desc: 'အခြေခံမှ လက်တွေ့ ပုံဆွဲခြင်းအထိ', lessons: outline('cad', [
+          ['AutoCAD မိတ်ဆက်', 'Interface & Setup', 'မျက်နှာပြင်၊ Unit နဲ့ ဖိုင်စီမံ'],
+          ['Drawing tools', 'Line, Circle, Rectangle', 'အခြေခံ ပုံဆွဲ tool များ'],
+          ['ပုံပြင်ဆင်ခြင်း', 'Modify Tools', 'Move၊ Copy၊ Trim၊ Offset'],
+          ['အတိုင်းအတာ သတ်မှတ်ခြင်း', 'Dimensions', 'ပုံပေါ်မှာ အတိုင်းအတာ တိကျစွာ ပြ'],
+          ['Layer ခွဲခြားခြင်း', 'Layers', 'နံရံ၊ တံခါး၊ စာသား ကို Layer ခွဲ'],
+          ['ပုံစံ ဆွဲခြင်း Project', '2D Floor Plan', 'အိမ်ပုံစံ တစ်ခု အစအဆုံး ဆွဲ'],
+          ['3D ပုံ တည်ဆောက်ခြင်း', '3D Modeling', 'Extrude၊ Revolve နဲ့ 3D Model'],
+          ['ပုံထုတ်ခြင်း', 'Layout & Plot', 'Scale မှန်အောင် Print/PDF ထုတ်']
         ], 30) }]
       }
     ]
   },
   {
-    id: 'creative', name: 'Creative', en: 'Creative', note: 'နောက်ပိုင်း ဖွင့်မည်',
-    desc: 'PM Digital Marketing နဲ့ 3D Printing ယူနစ်တွေရဲ့ အတွေ့အကြုံကနေ',
+    id: 'coding', name: 'Coding & Kids', en: 'Coding & Kids',
+    desc: 'ယုတ္တိ စဉ်းစားမှု နဲ့ ကလေးများအတွက် ကွန်ပျူတာ',
     courses: [
-      { id: 'graphic-design', title: 'Graphic Design', short: 'Graphic Design', status: 'later', desc: 'Poster၊ Logo၊ Social media design', duration: '', levels: [] },
-      { id: 'digital-marketing', title: 'Digital Marketing', short: 'Digital Marketing', status: 'later', desc: 'Facebook၊ TikTok ကြော်ငြာ နဲ့ Content', duration: '', levels: [] },
-      { id: '3d-kids', title: '3D Printing (ကလေး)', short: '3D Printing', status: 'later', desc: 'ကလေးများအတွက် 3D design နဲ့ ပရင့်ထုတ်ခြင်း', duration: '', levels: [] }
+      {
+        id: 'coding', no: '07', title: 'Coding ကို အခြေခံကစပြီး လေ့လာကြမယ်', short: 'Coding', status: 'open',
+        desc: 'Coding အခြေခံ၊ ပြဿနာ ဖြေရှင်းနည်း နဲ့ ယုတ္တိ စဉ်းစားမှု လေ့ကျင့်ခန်းများ — ကိုယ်ပိုင် Project လေးများ စနစ်တကျ ရေးနိုင်အောင်', duration: '',
+        levels: [{ n: 1, name: 'Coding အခြေခံ', desc: 'Logic မှ ကိုယ်ပိုင် Project အထိ', lessons: outline('code', [
+          ['Coding ဆိုတာ ဘာလဲ', 'What is Coding', 'ကွန်ပျူတာကို ညွှန်ကြားချက် ပေးနည်း'],
+          ['ပြဿနာ ဖြေရှင်းနည်း', 'Algorithms & Logic', 'အဆင့်လိုက် စဉ်းစားပြီး ဖြေရှင်း'],
+          ['Variable နဲ့ Data', 'Variables & Data', 'အချက်အလက်ကို သိမ်းပြီး သုံးနည်း'],
+          ['အခြေအနေ စစ်ဆေးခြင်း', 'Conditions (if)', 'ဒါဖြစ်ရင် ဒါလုပ် — ဆုံးဖြတ်ချက်'],
+          ['ထပ်ခါထပ်ခါ လုပ်ခြင်း', 'Loops', 'အလုပ်တူကို အကြိမ်ကြိမ် အလိုအလျောက်'],
+          ['Function', 'Functions', 'Code ကို အပိုင်းလိုက် ပြန်သုံးနိုင်အောင်'],
+          ['Web page တစ်ခု ရေးကြည့်ခြင်း', 'HTML & CSS', 'ကိုယ်ပိုင် Web page လေး'],
+          ['ကိုယ်ပိုင် Project', 'Mini Project', 'သင်ခဲ့သမျှနဲ့ Project တစ်ခု အစအဆုံး']
+        ]) }]
+      },
+      {
+        id: 'kids', no: '08', title: 'Kids Computer Class', short: 'Kids Class', status: 'open',
+        desc: 'ကလေးများ စိတ်ဝင်စားအောင် ပျော်ရွှင်ဖွယ် သင်ခန်းစာများနဲ့ — ကွန်ပျူတာ အခြေခံ၊ စာရိုက်၊ ပုံဆွဲ နဲ့ PowerPoint', duration: '',
+        levels: [{ n: 1, name: 'Kids Computer Class', desc: 'ကစားရင်း သင်ယူ', lessons: outline('kids', [
+          ['ကွန်ပျူတာ သူငယ်ချင်း', 'Meet the Computer', 'ကွန်ပျူတာ အစိတ်အပိုင်းများကို သိကြမယ်'],
+          ['Mouse နဲ့ Keyboard', 'Mouse & Keyboard', 'Click၊ Drag၊ ခလုတ်များ ကစားရင်း သင်'],
+          ['စာရိုက် ဂိမ်း', 'Typing Games', 'ဂိမ်းဆော့ရင်း စာရိုက် လေ့ကျင့်'],
+          ['Paint နဲ့ ပုံဆွဲ', 'Drawing with Paint', 'အရောင်၊ Shape နဲ့ ပုံဆွဲ'],
+          ['ကိုယ်ပိုင် ပုံဆွဲ Project', 'My Drawing Project', 'ကိုယ့်အိမ်၊ ကိုယ့်မိသားစု ပုံဆွဲ'],
+          ['PowerPoint ပထမဆုံး Slide', 'My First Slides', 'စာ၊ ပုံ ထည့်ပြီး Slide လုပ်'],
+          ['PowerPoint နဲ့ ပုံပြင်ပြော', 'Story with Slides', 'Animation နဲ့ ပုံပြင် တင်ပြ'],
+          ['Internet ဘေးကင်းရေး', 'Safe Internet', 'Online မှာ ဘေးကင်းအောင် နေနည်း']
+        ]) }]
+      }
     ]
   }
 ];

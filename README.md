@@ -139,5 +139,5 @@ Code ကို GitHub `saipaitcl/lcci-online` (main) ကို push → Hostinge
 
 
 ## သင်တန်းအုပ်စုများ (content/catalog.js)
-Accounting (LCCI, ACCA) · Office / Computer (Computer Basic, Excel for Business) · Technical (Laptop / PC Repair) · Creative (Graphic Design, Digital Marketing, 3D Printing — နောက်ပိုင်း)
+Brochure အတိုင်း သင်တန်း ၈ ခု — 01 ကွန်ပျူတာ အခြေခံ · 02 LCCI · 03 Business Software & Solution · 04 Advanced Office · 05 Graphic Design · 06 AutoCAD 2D & 3D · 07 Coding · 08 Kids Computer Class
 သင်တန်းအသစ်/အခြေအနေ ပြောင်းရန် `content/catalog.js` ကို ပြင်ပါ (status: open / soon / later)။ Home page (`/`) မှာ အလိုအလျောက် ပေါ်ပါမယ်။
