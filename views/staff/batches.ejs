@@ -1,0 +1,57 @@
+<%- include('../partials/head', { title: 'အတန်းများ' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+
+  <div>
+    <h1><%= user.role === 'teacher' ? 'ကျွန်ုပ်၏ အတန်းများ' : 'အတန်းများ (Batches)' %></h1>
+    <p class="muted" style="margin:2px 0 0">အတန်းချိန်ရောက်ရင် «အတန်းစမည်» ကို နှိပ်ပါ — QR ပေါ်လာပြီး ကျောင်းသားတွေ ဖုန်းနဲ့ scan ပါမယ်။</p>
+  </div>
+
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+  <% if (flash && flash.error) { %><div class="alert error" role="alert"><%= flash.error %></div><% } %>
+
+  <% if (!batches.length) { %>
+  <div class="card"><p class="muted" style="margin:0"><%= user.role === 'teacher' ? 'သင့်ကို တာဝန်ပေးထားတဲ့ အတန်း မရှိသေးပါ။' : 'အတန်း မရှိသေးပါ — အောက်က form နဲ့ ပထမဆုံး batch ကို ဖွင့်ပါ။' %></p></div>
+  <% } %>
+
+  <div class="grid">
+    <% batches.forEach(function (b) { var live = b.next_at && new Date(b.next_at) <= new Date(Date.now() + 30 * 60000); %>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+        <a href="/staff/batches/<%= b.id %>" style="font-size:18px;font-weight:700;text-decoration:none"><%= b.name %></a>
+        <span class="pill <%= b.active ? 'done' : 'locked' %>"><%= b.active ? 'ဖွင့်ထား' : 'ပိတ်ပြီး' %></span>
+      </div>
+      <div class="muted" style="font-size:15px">ဆရာ — <%= b.teacher_name || '—' %> · ကျောင်းသား <%= b.students %> ဦး</div>
+      <div class="muted" style="font-size:15px"><%= b.schedule || '' %> <%= b.room ? '· ' + b.room : '' %></div>
+      <div style="font-size:15px">နောက်အတန်း — <b><%= fmt.dt(b.next_at) %></b></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        <% if (live) { %>
+        <form method="post" action="/staff/sessions/<%= b.next_id %>/start"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn gold" type="submit">အတန်းစမည် (QR ပြမည်)</button></form>
+        <% } %>
+        <a class="btn ghost" href="/staff/batches/<%= b.id %>">အသေးစိတ်</a>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+
+  <% if (canManage) { %>
+  <h2 style="font-size:19px">အတန်းအသစ် ဖွင့်ရန်</h2>
+  <form class="card row-form" method="post" action="/staff/batches">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field" style="flex-basis:260px"><label for="bn">အတန်းအမည်</label><input id="bn" name="name" placeholder="LCCI Level 1 — Batch 1" required></div>
+    <div class="field" style="flex:0 1 110px"><label for="bl">Level</label><select id="bl" name="level"><option>1</option><option>2</option><option>3</option></select></div>
+    <div class="field"><label for="bt">ဆရာ/ဆရာမ</label><select id="bt" name="teacher_id"><option value="">— ရွေးပါ —</option><% teachers.forEach(function (t) { %><option value="<%= t.id %>"><%= t.name %></option><% }) %></select></div>
+    <div class="field"><label for="bs">စမည့်ရက်</label><input id="bs" name="start_date" type="date"></div>
+    <div class="field" style="flex-basis:220px"><label for="bsc">အချိန်ဇယား (ပြရန်)</label><input id="bsc" name="schedule" placeholder="တနင်္လာ/ဗုဒ္ဓ/သောကြာ 6–7:30 pm"></div>
+    <div class="field"><label for="br">အခန်း</label><input id="br" name="room" placeholder="Room 1"></div>
+    <div class="field"><label for="bf">လစဉ်ကြေး (฿)</label><input id="bf" name="monthly_fee" inputmode="numeric" value="1500"></div>
+    <div class="field"><label for="bp">ဆရာခ / အတန်းတစ်ခါ (฿)</label><input id="bp" name="rate_per_session" inputmode="numeric" placeholder="ဥပမာ 300"></div>
+    <button class="btn" type="submit">အတန်းဖွင့်မည်</button>
+  </form>
+  <% } %>
+
+</div></main>
+</div>
+</body>
+</html>

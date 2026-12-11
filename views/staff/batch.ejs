@@ -1,0 +1,118 @@
+<%- include('../partials/head', { title: b.name }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+
+  <div>
+    <div class="crumb"><a href="/staff/batches">အတန်းများ</a> ›</div>
+    <h1><%= b.name %></h1>
+    <p class="muted" style="margin:2px 0 0">ဆရာ — <%= b.teacher_name || '—' %> · <%= b.schedule || '' %> <%= b.room ? '· ' + b.room : '' %> · လစဉ် <%= fmt.thb(b.monthly_fee) %></p>
+  </div>
+
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+  <% if (flash && flash.error) { %><div class="alert error" role="alert"><%= flash.error %></div><% } %>
+
+  <div class="stats">
+    <div class="stat"><div class="v"><%= students.length %></div><div class="l">ကျောင်းသား</div></div>
+    <div class="stat"><div class="v"><%= held %> / <%= sessions.length %></div><div class="l">သင်ပြီး / စုစုပေါင်း အတန်းချိန်</div></div>
+    <% var seats = held * students.length, pres = sessions.filter(function (s) { return new Date(s.starts_at) < now; }).reduce(function (a, s) { return a + s.present; }, 0); %>
+    <div class="stat"><div class="v"><%= seats ? Math.round(pres / seats * 100) + '%' : '—' %></div><div class="l">ပျမ်းမျှ တက်ရောက်နှုန်း</div></div>
+  </div>
+
+  <!-- timetable -->
+  <h2 style="font-size:19px">အတန်းချိန်များ</h2>
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr><th scope="col">ရက်/အချိန်</th><th scope="col">ခေါင်းစဉ်</th><th scope="col">ဆရာ check-in</th><th scope="col">တက်ရောက်</th><th scope="col">အမှတ်</th><th scope="col"></th></tr></thead>
+      <tbody>
+      <% if (!sessions.length) { %><tr><td colspan="6" class="muted">အတန်းချိန် မထည့်ရသေးပါ<%= canManage ? ' — အောက်က form နဲ့ ထည့်ပါ' : '' %>။</td></tr><% } %>
+      <% sessions.forEach(function (s) {
+           var start = new Date(s.starts_at), end = new Date(start.getTime() + s.duration_min * 60000);
+           var past = end < now, live = now >= new Date(start.getTime() - 30 * 60000) && now <= end;
+           var late = s.teacher_checkin_at ? Math.round((new Date(s.teacher_checkin_at) - start) / 60000) : null; %>
+      <tr>
+        <td style="white-space:nowrap"><b><%= fmt.dt(s.starts_at) %></b><div class="muted" style="font-size:13px"><%= s.duration_min %> မိနစ်</div></td>
+        <td><%= s.topic || '—' %></td>
+        <td><% if (s.teacher_checkin_at) { %><span class="pill <%= late <= 5 ? 'done' : 'now' %>"><%= fmt.time(s.teacher_checkin_at) %><%= late > 5 ? ' (' + late + ' မိနစ် နောက်ကျ)' : '' %></span><% } else if (past) { %><span class="pill locked">မစခဲ့</span><% } else { %>—<% } %></td>
+        <td><%= (past || live || s.present) ? s.present + ' / ' + students.length : '—' %></td>
+        <td><%= s.rating ? s.rating + ' ★' : '—' %></td>
+        <td style="white-space:nowrap">
+          <% if (live) { %>
+          <form method="post" action="/staff/sessions/<%= s.id %>/start"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn gold small" type="submit"><%= s.teacher_checkin_at ? 'QR ပြန်ပြမည်' : 'အတန်းစမည်' %></button></form>
+          <% } %>
+          <% if (past || live || s.present) { %><a class="btn ghost small" href="/staff/sessions/<%= s.id %>/attendance">စာရင်း</a><% } %>
+          <% if (canManage && !s.teacher_checkin_at && !s.present && !past) { %>
+          <form method="post" action="/staff/sessions/<%= s.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit" aria-label="ဖျက်မည်">ဖျက်</button></form>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (canManage) { %>
+  <form class="card row-form" method="post" action="/staff/batches/<%= b.id %>/sessions">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field" style="flex-basis:100%"><label>အပတ်စဉ် တက်မည့်နေ့များ (မရွေးရင် စမည့်ရက် တစ်ရက်တည်း)</label>
+      <div class="days">
+        <% ['တနင်္ဂနွေ','တနင်္လာ','အင်္ဂါ','ဗုဒ္ဓဟူး','ကြာသပတေး','သောကြာ','စနေ'].forEach(function (d, i) { %><label><input type="checkbox" name="days" value="<%= i %>"> <%= d %></label><% }) %>
+      </div>
+    </div>
+    <div class="field"><label for="sf">စမည့်ရက်</label><input id="sf" name="from" type="date" value="<%= b.start_date ? new Date(b.start_date).toISOString().slice(0,10) : '' %>" required></div>
+    <div class="field"><label for="st">အချိန်</label><input id="st" name="time" type="time" value="18:00" required></div>
+    <div class="field"><label for="sd">ကြာချိန် (မိနစ်)</label><input id="sd" name="duration" inputmode="numeric" value="90"></div>
+    <div class="field"><label for="sw">အပတ် အရေအတွက်</label><input id="sw" name="weeks" inputmode="numeric" value="12"></div>
+    <div class="field" style="flex-basis:220px"><label for="stp">ခေါင်းစဉ် (မထည့်လည်းရ)</label><input id="stp" name="topic"></div>
+    <button class="btn" type="submit">အတန်းချိန် ထည့်မည်</button>
+  </form>
+  <% } %>
+
+  <!-- students -->
+  <h2 style="font-size:19px">ကျောင်းသားများ (<%= students.length %>)</h2>
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr><th scope="col">ID</th><th scope="col">အမည်</th><th scope="col">ဖုန်း</th><th scope="col">တက်ရောက်</th><th scope="col"></th></tr></thead>
+      <tbody>
+      <% if (!students.length) { %><tr><td colspan="5" class="muted">ကျောင်းသား မထည့်ရသေးပါ။</td></tr><% } %>
+      <% students.forEach(function (st) { %>
+      <tr>
+        <td class="en"><%= st.student_code %></td><td><%= st.name %></td><td><%= st.phone || '—' %></td>
+        <td><%= st.attended %> / <%= held %> <%= held ? '(' + Math.round(st.attended / held * 100) + '%)' : '' %></td>
+        <td><% if (canEnroll) { %><form method="post" action="/staff/batches/<%= b.id %>/unenroll/<%= st.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">ဖယ်မည်</button></form><% } %></td>
+      </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (canEnroll) { %>
+  <form class="card row-form" method="post" action="/staff/batches/<%= b.id %>/enroll">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field" style="flex-basis:300px"><label for="eu">ကျောင်းသား ထည့်ရန် (အတည်ပြုပြီးသူများ)</label>
+      <select id="eu" name="user_id" required><option value="">— ရွေးပါ —</option><% candidates.forEach(function (c) { %><option value="<%= c.id %>"><%= c.name %> · <%= c.student_code %></option><% }) %></select></div>
+    <button class="btn" type="submit">ထည့်မည်</button>
+  </form>
+  <% } %>
+
+  <% if (canManage) { %>
+  <details class="card"><summary style="font-weight:700;cursor:pointer">အတန်း အချက်အလက် ပြင်ရန်</summary>
+    <form class="row-form" method="post" action="/staff/batches/<%= b.id %>/edit" style="margin-top:16px">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field" style="flex-basis:260px"><label for="en">အမည်</label><input id="en" name="name" value="<%= b.name %>"></div>
+      <div class="field" style="flex:0 1 110px"><label for="el">Level</label><select id="el" name="level"><% [1,2,3].forEach(function (l) { %><option <%= b.level === l ? 'selected' : '' %>><%= l %></option><% }) %></select></div>
+      <div class="field"><label for="et">ဆရာ/ဆရာမ</label><select id="et" name="teacher_id"><option value="">—</option><% teachers.forEach(function (t) { %><option value="<%= t.id %>" <%= b.teacher_id === t.id ? 'selected' : '' %>><%= t.name %></option><% }) %></select></div>
+      <div class="field"><label for="ed">စမည့်ရက်</label><input id="ed" name="start_date" type="date" value="<%= b.start_date ? new Date(b.start_date).toISOString().slice(0,10) : '' %>"></div>
+      <div class="field" style="flex-basis:220px"><label for="es">အချိန်ဇယား</label><input id="es" name="schedule" value="<%= b.schedule %>"></div>
+      <div class="field"><label for="er">အခန်း</label><input id="er" name="room" value="<%= b.room %>"></div>
+      <div class="field"><label for="ef">လစဉ်ကြေး (฿)</label><input id="ef" name="monthly_fee" value="<%= b.monthly_fee %>"></div>
+      <div class="field"><label for="ep">ဆရာခ/အတန်း (฿)</label><input id="ep" name="rate_per_session" value="<%= b.rate_per_session %>"></div>
+      <label style="display:flex;gap:8px;align-items:center;min-height:46px"><input type="checkbox" name="active" <%= b.active ? 'checked' : '' %> style="width:20px;height:20px"> ဖွင့်ထားဆဲ</label>
+      <button class="btn" type="submit">သိမ်းမည်</button>
+    </form>
+  </details>
+  <% } %>
+
+</div></main>
+</div>
+</body>
+</html>

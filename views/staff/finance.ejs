@@ -1,0 +1,136 @@
+<%- include('../partials/head', { title: 'ငွေကြေး' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+
+  <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end">
+    <div><h1>ငွေကြေး (฿)</h1><p class="muted" style="margin:2px 0 0">ကျောင်းလခ၊ အသုံးစရိတ်၊ ဆရာခ နဲ့ လစဉ် အမြတ်/အရှုံး</p></div>
+    <div class="monthnav"><a href="?tab=<%= tab %>&month=<%= prev %>" aria-label="ယခင်လ">‹</a><span class="en"><%= month %></span><a href="?tab=<%= tab %>&month=<%= next %>" aria-label="နောက်လ">›</a></div>
+  </div>
+
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+  <% if (flash && flash.error) { %><div class="alert error" role="alert"><%= flash.error %></div><% } %>
+
+  <% if (full) { %>
+  <nav class="subtabs" aria-label="Finance">
+    <a href="?tab=fees&month=<%= month %>" class="<%= tab === 'fees' ? 'on' : '' %>">ကျောင်းလခ</a>
+    <a href="?tab=expenses&month=<%= month %>" class="<%= tab === 'expenses' ? 'on' : '' %>">အသုံးစရိတ်</a>
+    <a href="?tab=pay&month=<%= month %>" class="<%= tab === 'pay' ? 'on' : '' %>">ဆရာခ</a>
+    <a href="?tab=summary&month=<%= month %>" class="<%= tab === 'summary' ? 'on' : '' %>">လစဉ် အနှစ်ချုပ်</a>
+  </nav>
+  <% } %>
+
+  <% if (tab === 'fees') {
+       var due = fees.reduce(function (a, f) { return a + f.due; }, 0), got = payments.reduce(function (a, p) { return a + p.amount; }, 0);
+       var owe = fees.reduce(function (a, f) { return a + Math.max(0, f.due - f.paid); }, 0); %>
+  <div class="stats">
+    <div class="stat"><div class="v"><%= fmt.thb(due) %></div><div class="l">ရရန် (ဒီလ)</div></div>
+    <div class="stat good"><div class="v"><%= fmt.thb(got) %></div><div class="l">လက်ခံပြီး</div></div>
+    <div class="stat <%= owe ? 'bad' : '' %>"><div class="v"><%= fmt.thb(owe) %></div><div class="l">မပေးရသေး</div></div>
+  </div>
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr><th scope="col">ကျောင်းသား</th><th scope="col">အတန်း</th><th scope="col">ရရန်</th><th scope="col">ပေးပြီး</th><th scope="col">ငွေလက်ခံ</th></tr></thead>
+      <tbody>
+      <% if (!fees.length) { %><tr><td colspan="5" class="muted">ဒီလ လခပေးရမယ့် ကျောင်းသား မရှိပါ (အတန်းထဲ ကျောင်းသား ထည့်ပါ)။</td></tr><% } %>
+      <% fees.forEach(function (f) { var left = Math.max(0, f.due - f.paid); %>
+      <tr>
+        <td><%= f.name %><div class="muted en" style="font-size:13px"><%= f.student_code %></div></td>
+        <td><%= f.batch %></td>
+        <td><%= fmt.thb(f.due) %></td>
+        <td><span class="pill <%= left ? (f.paid ? 'now' : 'locked') : 'done' %>"><%= fmt.thb(f.paid) %></span></td>
+        <td>
+          <% if (left) { %>
+          <form class="row-form" method="post" action="/staff/finance/payments" style="gap:6px">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="month" value="<%= month %>">
+            <input type="hidden" name="user_id" value="<%= f.user_id %>"><input type="hidden" name="batch_id" value="<%= f.batch_id %>">
+            <input id="a<%= f.user_id %>_<%= f.batch_id %>" name="amount" value="<%= left %>" inputmode="numeric" style="width:90px;height:38px;border:1.5px solid var(--field);border-radius:10px;padding:0 10px" aria-label="ပမာဏ">
+            <select name="method" style="height:38px;border:1.5px solid var(--field);border-radius:10px" aria-label="ပေးချေနည်း"><option>Cash</option><option>KBZPay</option><option>Bank</option><option>PromptPay</option></select>
+            <button class="btn small" type="submit">လက်ခံမည်</button>
+          </form>
+          <% } else { %><span class="muted">ပြည့်ပြီ</span><% } %>
+        </td>
+      </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (payments.length) { %>
+  <h2 style="font-size:18px">ဒီလ ငွေလက်ခံ မှတ်တမ်း</h2>
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr><th scope="col">ရက်</th><th scope="col">ကျောင်းသား</th><th scope="col">အတန်း</th><th scope="col">ပမာဏ</th><th scope="col">နည်းလမ်း</th><th scope="col">လက်ခံသူ</th><% if (full) { %><th scope="col"></th><% } %></tr></thead>
+      <tbody>
+      <% payments.forEach(function (p) { %>
+      <tr><td><%= fmt.dt(p.paid_at) %></td><td><%= p.name %></td><td><%= p.batch %></td><td><b><%= fmt.thb(p.amount) %></b></td><td><%= p.method %></td><td><%= p.receiver %></td>
+        <% if (full) { %><td><form method="post" action="/staff/finance/payments/<%= p.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">ဖျက်</button></form></td><% } %></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+  <% } %>
+
+  <% if (tab === 'expenses') { %>
+  <form class="card row-form" method="post" action="/staff/finance/expenses">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="xd">ရက်</label><input id="xd" name="spent_on" type="date" value="<%= month %>-01"></div>
+    <div class="field"><label for="xc">အမျိုးအစား</label><select id="xc" name="category"><option>အခန်းခ</option><option>မီး/ရေ/အင်တာနက်</option><option>Marketing</option><option>စာအုပ်/စာရွက်</option><option>စာမေးပွဲကြေး</option><option>ပစ္စည်း</option><option>အခြား</option></select></div>
+    <div class="field"><label for="xa">ပမာဏ (฿)</label><input id="xa" name="amount" inputmode="numeric" required></div>
+    <div class="field"><label for="xb">အတန်း (မထည့်လည်းရ)</label><select id="xb" name="batch_id"><option value="">— အားလုံး —</option><% batches.forEach(function (b) { %><option value="<%= b.id %>"><%= b.name %></option><% }) %></select></div>
+    <div class="field" style="flex-basis:220px"><label for="xn">မှတ်ချက်</label><input id="xn" name="note"></div>
+    <button class="btn" type="submit">မှတ်မည်</button>
+  </form>
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr><th scope="col">ရက်</th><th scope="col">အမျိုးအစား</th><th scope="col">အတန်း</th><th scope="col">မှတ်ချက်</th><th scope="col">ပမာဏ</th><th scope="col"></th></tr></thead>
+      <tbody>
+      <% if (!expenses.length) { %><tr><td colspan="6" class="muted">ဒီလ အသုံးစရိတ် မရှိသေးပါ။</td></tr><% } %>
+      <% expenses.forEach(function (x) { %>
+      <tr><td><%= fmt.d(x.spent_on) %></td><td><%= x.category %></td><td><%= x.batch || '—' %></td><td><%= x.note || '' %></td><td><b><%= fmt.thb(x.amount) %></b></td>
+        <td><form method="post" action="/staff/finance/expenses/<%= x.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">ဖျက်</button></form></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+
+  <% if (tab === 'pay') { %>
+  <p class="muted" style="margin:0">ဆရာခ = «အတန်းစမည်» နှိပ်ပြီး သင်ခဲ့တဲ့ အတန်းအရေအတွက် × အတန်းတစ်ခါ ဆရာခ (အတန်းအလိုက် သတ်မှတ်)</p>
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr><th scope="col">ဆရာ/ဆရာမ</th><th scope="col">သင်ခဲ့သော အတန်း</th><th scope="col">ဆရာခ</th><th scope="col">KPI</th><th scope="col">အခြေအနေ</th></tr></thead>
+      <tbody>
+      <% if (!teacherPay.length) { %><tr><td colspan="5" class="muted">ဒီလ data မရှိပါ။</td></tr><% } %>
+      <% teacherPay.forEach(function (t) { %>
+      <tr><td><%= t.name %></td><td><%= t.taught %></td><td><b><%= fmt.thb(t.pay) %></b></td><td><%= fmt.pct(t.score) %></td>
+        <td><% if (t.paid_at) { %><span class="pill done">ပေးပြီး <%= fmt.d(t.paid_at) %></span><% } else if (t.pay > 0) { %>
+          <form method="post" action="/staff/finance/payout"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="month" value="<%= month %>"><input type="hidden" name="teacher_id" value="<%= t.id %>"><button class="btn small" type="submit">ပေးပြီးအဖြစ် မှတ်မည်</button></form>
+        <% } else { %>—<% } %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+
+  <% if (tab === 'summary') { %>
+  <div class="stats">
+    <div class="stat good"><div class="v"><%= fmt.thb(summary.income) %></div><div class="l">ဝင်ငွေ (လခ လက်ခံ)</div></div>
+    <div class="stat"><div class="v"><%= fmt.thb(summary.teacherPay) %></div><div class="l">ဆရာခ</div></div>
+    <div class="stat"><div class="v"><%= fmt.thb(summary.expenses) %></div><div class="l">အသုံးစရိတ်</div></div>
+    <div class="stat <%= summary.profit >= 0 ? 'good' : 'bad' %>"><div class="v"><%= fmt.thb(summary.profit) %></div><div class="l">အမြတ် / အရှုံး</div></div>
+    <div class="stat <%= summary.outstanding ? 'bad' : '' %>"><div class="v"><%= fmt.thb(summary.outstanding) %></div><div class="l">မကောက်ရသေးသော လခ</div></div>
+  </div>
+  <h2 style="font-size:18px">အတန်းအလိုက် ဝင်ငွေ</h2>
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr><th scope="col">အတန်း</th><th scope="col">ကျောင်းသား</th><th scope="col">ဝင်ငွေ</th></tr></thead>
+      <tbody><% byBatch.forEach(function (b) { %><tr><td><%= b.name %></td><td><%= b.students %></td><td><b><%= fmt.thb(b.income) %></b></td></tr><% }) %></tbody>
+    </table>
+  </div>
+  <% } %>
+
+</div></main>
+</div>
+</body>
+</html>

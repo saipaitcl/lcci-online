@@ -41,6 +41,90 @@ CREATE TABLE IF NOT EXISTS last_lesson (
 -- Self sign-up: new students wait for a teacher to approve them
 ALTER TABLE users ADD COLUMN IF NOT EXISTS pending BOOLEAN NOT NULL DEFAULT FALSE;
 
--- Roles: student, teacher (manages students), admin (manages everything)
+-- ===== Training center: roles, batches, attendance, KPI, finance =====
 ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
-ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('student', 'teacher', 'admin'));
+ALTER TABLE users ADD CONSTRAINT users_role_check
+  CHECK (role IN ('student', 'teacher', 'frontdesk', 'academic', 'manager', 'admin'));
+
+CREATE TABLE IF NOT EXISTS batches (
+  id               SERIAL PRIMARY KEY,
+  name             TEXT NOT NULL,                 -- e.g. LCCI L1 — Batch 1
+  level            INTEGER NOT NULL DEFAULT 1,
+  teacher_id       INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  start_date       DATE,
+  schedule         TEXT,                          -- e.g. Mon/Wed/Fri 6–7:30 pm
+  room             TEXT,
+  monthly_fee      INTEGER NOT NULL DEFAULT 0,    -- ฿ per student per month
+  rate_per_session INTEGER NOT NULL DEFAULT 0,    -- ฿ teacher pay per class
+  active           BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS enrollments (
+  batch_id  INTEGER NOT NULL REFERENCES batches(id) ON DELETE CASCADE,
+  user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  joined_on DATE NOT NULL DEFAULT CURRENT_DATE,
+  active    BOOLEAN NOT NULL DEFAULT TRUE,
+  PRIMARY KEY (batch_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS class_sessions (
+  id                 SERIAL PRIMARY KEY,
+  batch_id           INTEGER NOT NULL REFERENCES batches(id) ON DELETE CASCADE,
+  teacher_id         INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  starts_at          TIMESTAMPTZ NOT NULL,
+  duration_min       INTEGER NOT NULL DEFAULT 90,
+  topic              TEXT,
+  teacher_checkin_at TIMESTAMPTZ,
+  qr_secret          TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS class_sessions_batch ON class_sessions (batch_id, starts_at);
+
+CREATE TABLE IF NOT EXISTS attendance (
+  session_id INTEGER NOT NULL REFERENCES class_sessions(id) ON DELETE CASCADE,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  checked_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (session_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS ratings (
+  session_id INTEGER NOT NULL REFERENCES class_sessions(id) ON DELETE CASCADE,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  score      INTEGER NOT NULL CHECK (score BETWEEN 1 AND 5),
+  comment    TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (session_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id          SERIAL PRIMARY KEY,
+  user_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  batch_id    INTEGER REFERENCES batches(id) ON DELETE SET NULL,
+  for_month   DATE NOT NULL,                       -- first day of the month paid for
+  amount      INTEGER NOT NULL CHECK (amount > 0), -- ฿
+  method      TEXT,
+  note        TEXT,
+  received_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  paid_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS expenses (
+  id         SERIAL PRIMARY KEY,
+  spent_on   DATE NOT NULL DEFAULT CURRENT_DATE,
+  category   TEXT NOT NULL,
+  amount     INTEGER NOT NULL CHECK (amount > 0),  -- ฿
+  note       TEXT,
+  batch_id   INTEGER REFERENCES batches(id) ON DELETE SET NULL,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS teacher_payouts (
+  teacher_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  for_month  DATE NOT NULL,
+  sessions   INTEGER NOT NULL,
+  amount     INTEGER NOT NULL,                     -- ฿
+  paid_by    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  paid_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (teacher_id, for_month)
+);

@@ -1,0 +1,50 @@
+<%- include('../partials/head', { title: 'KPI' }) %>
+<% function cls(v) { return v === null || v === undefined ? 'na' : v >= 85 ? 'hi' : v >= 65 ? 'mid' : 'lo'; } %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+
+  <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end">
+    <div>
+      <h1><%= own ? 'ကျွန်ုပ်၏ KPI' : 'ဆရာ/ဆရာမ KPI' %></h1>
+      <p class="muted" style="margin:2px 0 0">လစဉ် တွက်ချက်ပါတယ် — ပြီးသွားတဲ့ အတန်းချိန်များသာ ထည့်တွက်ပါတယ်။</p>
+    </div>
+    <div class="monthnav"><a href="?month=<%= prev %>" aria-label="ယခင်လ">‹</a><span class="en"><%= month %></span><a href="?month=<%= next %>" aria-label="နောက်လ">›</a></div>
+  </div>
+
+  <div class="card" style="font-size:15px;line-height:1.9">
+    <b>KPI ၄ ချက်</b> (တစ်ခုချင်း 100% အပြည့်၊ ပျမ်းမျှ = စုစုပေါင်း KPI) —
+    ① <b>အချိန်မှန်</b>: «အတန်းစမည်» ကို စချိန်ထက် <%= ON_TIME_MIN %> မိနစ်အတွင်း နှိပ်သည့် % ·
+    ② <b>တက်ရောက်နှုန်း</b>: ကျောင်းသား QR check-in % ·
+    ③ <b>Quiz</b>: ကျောင်းသားများ၏ ပျမ်းမျှ quiz အမှတ် ·
+    ④ <b>ကျောင်းသား အမှတ်ပေး</b>: ၁–၅ ★ ကို % ပြောင်း
+  </div>
+
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr>
+        <th scope="col">ဆရာ/ဆရာမ</th><th scope="col">အတန်း (သင်/စီစဉ်)</th><th scope="col">① အချိန်မှန်</th><th scope="col">② တက်ရောက်</th>
+        <th scope="col">③ Quiz</th><th scope="col">④ အမှတ်ပေး</th><th scope="col">စုစုပေါင်း KPI</th><th scope="col">ဆရာခ</th>
+      </tr></thead>
+      <tbody>
+      <% if (!rows.length) { %><tr><td colspan="8" class="muted">ဒီလအတွက် data မရှိသေးပါ။</td></tr><% } %>
+      <% rows.forEach(function (r) { %>
+      <tr>
+        <td><b><%= r.name %></b><div class="muted" style="font-size:13px"><%= ROLE_LABEL[r.role] %></div></td>
+        <td><%= r.taught %> / <%= r.scheduled %></td>
+        <td><span class="score <%= cls(r.punctual) %>"><%= fmt.pct(r.punctual) %></span><div class="muted" style="font-size:12px"><%= r.on_time %>/<%= r.scheduled %></div></td>
+        <td><span class="score <%= cls(r.attendance) %>"><%= fmt.pct(r.attendance) %></span><div class="muted" style="font-size:12px"><%= r.present %>/<%= r.seats %></div></td>
+        <td><span class="score <%= cls(r.quiz) %>"><%= fmt.pct(r.quiz) %></span><div class="muted" style="font-size:12px">သင်ခန်းစာ <%= r.lessons_done %></div></td>
+        <td><span class="score <%= cls(r.ratingPct) %>"><%= r.rating ? r.rating + ' ★' : '—' %></span><div class="muted" style="font-size:12px"><%= r.ratings %> ဦး</div></td>
+        <td><span class="score <%= cls(r.score) %>" style="font-size:17px"><%= fmt.pct(r.score) %></span></td>
+        <td><%= fmt.thb(r.pay) %><div class="muted" style="font-size:12px"><%= r.paid_at ? 'ပေးပြီး ' + fmt.d(r.paid_at) : 'မပေးရသေး' %></div></td>
+      </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+</div></main>
+</div>
+</body>
+</html>

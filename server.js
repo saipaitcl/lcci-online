@@ -63,10 +63,26 @@ app.use((req, res, next) => {
   next();
 });
 
+// ---------- roles & formatting ----------
+const ROLE_LABEL = { admin: 'MD (Admin)', manager: 'Training Center Manager', academic: 'Academic Lead', frontdesk: 'Front Desk', teacher: 'ဆရာ/ဆရာမ', student: 'ကျောင်းသား' };
+const STAFF_ROLES = ['admin', 'manager', 'academic', 'frontdesk', 'teacher'];
+const TZ = 'Asia/Yangon';
+app.locals.ROLE_LABEL = ROLE_LABEL;
+app.locals.fmt = {
+  dt: (d) => (d ? new Date(d).toLocaleString('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) : '—'),
+  d: (d) => (d ? new Date(d).toLocaleDateString('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' }) : '—'),
+  time: (d) => (d ? new Date(d).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }) : '—'),
+  thb: (n) => '฿' + Number(n || 0).toLocaleString('en-US'),
+  pct: (n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : Math.round(n) + '%')
+};
+
 // ---------- helpers ----------
 // Also signs out anyone whose account was disabled after they logged in
 async function needLogin(req, res, next) {
-  if (!req.session.user) return res.redirect('/login');
+  if (!req.session.user) {
+    if (req.method === 'GET') req.session.returnTo = req.originalUrl;
+    return res.redirect('/login');
+  }
   try {
     const { rows } = await db.query('SELECT active, pending FROM users WHERE id = $1', [req.session.user.id]);
     if (!rows[0] || !rows[0].active || rows[0].pending) return req.session.destroy(() => res.redirect('/login'));
@@ -75,7 +91,9 @@ async function needLogin(req, res, next) {
 }
 const needAdmin = (req, res, next) => (req.session.user?.role === 'admin' ? next() : res.status(403).render('error', { message: 'Admin သာ ဝင်ခွင့်ရှိပါတယ်။', active: '' }));
 // Teachers and admins: manage students
-const needStaff = (req, res, next) => (['admin', 'teacher'].includes(req.session.user?.role) ? next() : res.status(403).render('error', { message: 'ဆရာ/ဆရာမ သာ ဝင်ခွင့်ရှိပါတယ်။', active: '' }));
+const needStaff = (req, res, next) => (STAFF_ROLES.includes(req.session.user?.role) ? next() : res.status(403).render('error', { message: 'ဝန်ထမ်းများ သာ ဝင်ခွင့်ရှိပါတယ်။', active: '' }));
+// needRole('admin','manager') — only these roles
+const needRole = (...roles) => (req, res, next) => (roles.includes(req.session.user?.role) ? next() : res.status(403).render('error', { message: 'ဒီစာမျက်နှာကို သင့်ရာထူးနဲ့ ဝင်ခွင့်မရှိပါ။', active: '' }));
 
 async function getProgress(userId) {
   const { rows } = await db.query('SELECT lesson_id, quiz_score, quiz_total FROM progress WHERE user_id = $1', [userId]);
@@ -130,11 +148,13 @@ app.post('/login', loginLimiter, async (req, res, next) => {
       return res.status(403).render('login', { error: `ဒီအကောင့်ကို ပိတ်ထားပါတယ်။ ${SCHOOL_PHONE} ကို ဆက်သွယ်ပါ။`, last: id });
     }
     await db.query('UPDATE users SET last_login_at = now() WHERE id = $1', [u.id]);
+    const back = req.session.returnTo; // kept across the session reset below
     req.session.regenerate((err) => {
       if (err) return next(err);
       req.session.user = { id: u.id, name: u.name, code: u.student_code, role: u.role };
       if (req.body.remember !== 'on') req.session.cookie.expires = false; // session cookie only
-      res.redirect(u.role === 'student' ? '/dashboard' : '/admin');
+      if (back && back.startsWith('/c/')) return res.redirect(back);
+      res.redirect(u.role === 'student' ? '/dashboard' : u.role === 'teacher' ? '/staff/batches' : '/admin');
     });
   } catch (e) { next(e); }
 });
@@ -194,7 +214,25 @@ app.get('/dashboard', needLogin, async (req, res, next) => {
     const max = Math.max(1, ...act.map((a) => a.views));
     const dayNames = ['နွေ', 'တ', 'အ', 'ဗ', 'ကြ', 'သော', 'စ'];
     const week = act.map((a) => ({ label: dayNames[new Date(a.day).getDay()], h: Math.max(6, Math.round((a.views / max) * 100)), views: a.views }));
-    res.render('dashboard', { levels, cont, week, active: 'dashboard' });
+    // classes the student attended that ended in the last 14 days and are not rated yet
+    const toRate = (await db.query(
+      `SELECT s.id, s.starts_at, s.topic, b.name AS batch
+         FROM attendance a JOIN class_sessions s ON s.id = a.session_id JOIN batches b ON b.id = s.batch_id
+         LEFT JOIN ratings r ON r.session_id = s.id AND r.user_id = a.user_id
+        WHERE a.user_id = $1 AND r.session_id IS NULL
+          AND s.starts_at + make_interval(mins => s.duration_min) < now() + interval '30 minutes'
+          AND s.starts_at > now() - interval '14 days'
+        ORDER BY s.starts_at DESC LIMIT 3`, [uid])).rows;
+    const myBatches = (await db.query(
+      `SELECT b.id, b.name, b.schedule, b.room, u.name AS teacher,
+              (SELECT COUNT(*) FROM class_sessions s WHERE s.batch_id = b.id AND s.starts_at < now())::int AS held,
+              (SELECT COUNT(*) FROM attendance a JOIN class_sessions s ON s.id = a.session_id
+                WHERE s.batch_id = b.id AND a.user_id = $1)::int AS attended,
+              (SELECT MIN(starts_at) FROM class_sessions s WHERE s.batch_id = b.id AND s.starts_at > now() - interval '90 minutes') AS next_at
+         FROM enrollments e JOIN batches b ON b.id = e.batch_id LEFT JOIN users u ON u.id = b.teacher_id
+        WHERE e.user_id = $1 AND e.active AND b.active ORDER BY b.id`, [uid])).rows;
+    const flash = req.session.flash; delete req.session.flash;
+    res.render('dashboard', { levels, cont, week, toRate, myBatches, flash, active: 'dashboard' });
   } catch (e) { next(e); }
 });
 
@@ -327,53 +365,9 @@ app.post('/admin/students/:id/toggle', needLogin, needStaff, async (req, res, ne
   } catch (e) { next(e); }
 });
 
-// ---------- teachers (admin only) ----------
-app.get('/admin/teachers', needLogin, needAdmin, async (req, res, next) => {
-  try {
-    const { rows } = await db.query(
-      `SELECT id, student_code, name, phone, role, active, last_login_at FROM users
-        WHERE role IN ('teacher', 'admin') ORDER BY role DESC, name`);
-    const flash = req.session.flash; delete req.session.flash;
-    res.render('teachers', { staff: rows, flash, active: 'teachers' });
-  } catch (e) { next(e); }
-});
-
-app.post('/admin/teachers', needLogin, needAdmin, async (req, res, next) => {
-  try {
-    const name = String(req.body.name || '').trim();
-    const code = String(req.body.code || '').trim().toLowerCase();
-    const phone = String(req.body.phone || '').trim();
-    if (!name || !/^[a-z0-9._-]{3,30}$/.test(code)) {
-      req.session.flash = { error: 'အမည် နဲ့ Login ID (အင်္ဂလိပ်စာ/ဂဏန်း ၃ လုံးအထက်၊ space မပါ) ထည့်ပါ။' };
-      return res.redirect('/admin/teachers');
-    }
-    const pw = randomPassword();
-    await db.query(`INSERT INTO users (student_code, phone, name, password_hash, role) VALUES ($1, $2, $3, $4, 'teacher')`,
-      [code, phone ? normPhone(phone) : null, name, await bcrypt.hash(pw, 10)]);
-    req.session.flash = { ok: `ဆရာ/ဆရာမ အကောင့် ဖွင့်ပြီးပါပြီ — Login ID: ${code} · Password: ${pw} (ဒီ password ကို နောက်ထပ် မပြတော့ပါ)` };
-    res.redirect('/admin/teachers');
-  } catch (e) {
-    if (e.code === '23505') { req.session.flash = { error: 'ဒီ Login ID သို့မဟုတ် ဖုန်းနံပါတ် ရှိပြီးသားပါ။' }; return res.redirect('/admin/teachers'); }
-    next(e);
-  }
-});
-
-app.post('/admin/teachers/:id/reset', needLogin, needAdmin, async (req, res, next) => {
-  try {
-    const pw = randomPassword();
-    const { rows } = await db.query(`UPDATE users SET password_hash = $1 WHERE id = $2 AND role = 'teacher' RETURNING student_code`,
-      [await bcrypt.hash(pw, 10), req.params.id]);
-    req.session.flash = rows[0] ? { ok: `${rows[0].student_code} ရဲ့ Password အသစ် — ${pw}` } : { error: 'မတွေ့ပါ။' };
-    res.redirect('/admin/teachers');
-  } catch (e) { next(e); }
-});
-
-app.post('/admin/teachers/:id/toggle', needLogin, needAdmin, async (req, res, next) => {
-  try {
-    await db.query(`UPDATE users SET active = NOT active WHERE id = $1 AND role = 'teacher'`, [req.params.id]);
-    res.redirect('/admin/teachers');
-  } catch (e) { next(e); }
-});
+// ---------- training center: batches, QR check-in, KPI, finance, staff ----------
+require('./routes/staff')(app, { db, bcrypt, crypto, needLogin, needStaff, needRole, randomPassword, normPhone, ROLE_LABEL, TZ, course });
+app.get('/admin/teachers', (req, res) => res.redirect('/staff/people'));
 
 // ---------- errors ----------
 app.use((req, res) => res.status(404).render('error', { message: 'စာမျက်နှာ မတွေ့ပါ။', active: '' }));

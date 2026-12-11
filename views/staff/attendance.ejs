@@ -1,0 +1,29 @@
+<%- include('../partials/head', { title: 'တက်ရောက်မှု' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+  <div>
+    <div class="crumb"><a href="/staff/batches/<%= s.batch_id %>"><%= s.batch_name %></a> ›</div>
+    <h1>တက်ရောက်မှု — <%= fmt.dt(s.starts_at) %></h1>
+    <p class="muted" style="margin:2px 0 0">ဆရာ — <%= s.teacher_name || '—' %> · check-in <%= fmt.time(s.teacher_checkin_at) %> · ဖုန်းမပါတဲ့ ကျောင်းသားကို ဒီမှာ လက်ဖြင့် မှတ်ပေးလို့ရပါတယ်။</p>
+  </div>
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr><th scope="col">အမည်</th><th scope="col">ID</th><th scope="col">ရောက်ချိန်</th><th scope="col">အမှတ်</th><th scope="col"></th></tr></thead>
+      <tbody>
+      <% rows.forEach(function (r) { %>
+      <tr>
+        <td><%= r.name %></td><td class="en"><%= r.student_code %></td>
+        <td><% if (r.checked_at) { %><span class="pill done"><%= fmt.time(r.checked_at) %></span><% } else { %><span class="pill locked">မရောက်</span><% } %></td>
+        <td><%= r.score ? r.score + ' ★' : '—' %><% if (r.comment) { %><div class="muted" style="font-size:13px"><%= r.comment %></div><% } %></td>
+        <td><form method="post" action="/staff/sessions/<%= s.id %>/mark"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="user_id" value="<%= r.id %>"><input type="hidden" name="present" value="<%= r.checked_at ? '0' : '1' %>">
+          <button class="btn ghost small" type="submit"><%= r.checked_at ? 'မရောက်ဟု ပြင်မည်' : 'ရောက်ဟု မှတ်မည်' %></button></form></td>
+      </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div></main>
+</div>
+</body>
+</html>

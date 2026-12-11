@@ -1,0 +1,63 @@
+<%- include('../partials/head', { title: 'ဝန်ထမ်းများ' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+
+  <div>
+    <h1>ဝန်ထမ်းများ</h1>
+    <p class="muted" style="margin:2px 0 0">MD → Training Center Manager → Academic Lead · Front Desk · ဆရာ/ဆရာမ</p>
+  </div>
+
+  <div class="card" style="font-size:15px;line-height:1.9">
+    <b>Training Center Manager</b> — အားလုံး (ဝန်ထမ်းအကောင့်၊ ငွေကြေး၊ KPI) ·
+    <b>Academic Lead</b> — အတန်း/အချိန်ဇယား ဖွင့်ခြင်း၊ KPI ကြည့်ခြင်း၊ ကျောင်းသား ·
+    <b>Front Desk</b> — ကျောင်းသား စာရင်းသွင်း/အတည်ပြု၊ အတန်းထဲထည့်၊ လခ လက်ခံ ·
+    <b>ဆရာ/ဆရာမ</b> — ကိုယ့်အတန်း စတင်/QR ပြ၊ တက်ရောက်မှု၊ ကိုယ့် KPI နဲ့ ဆရာခ
+  </div>
+
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+  <% if (flash && flash.error) { %><div class="alert error" role="alert"><%= flash.error %></div><% } %>
+
+  <h2 style="font-size:19px">ဝန်ထမ်း အကောင့်အသစ်</h2>
+  <form class="card row-form" method="post" action="/staff/people">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="pn">အမည်</label><input id="pn" name="name" required></div>
+    <div class="field"><label for="pc">Login ID (ဥပမာ tr.mya)</label><input id="pc" name="code" required pattern="[A-Za-z0-9._-]{3,30}" autocapitalize="none"></div>
+    <div class="field"><label for="pr">ရာထူး</label><select id="pr" name="role"><% assignable.forEach(function (r) { %><option value="<%= r %>" <%= r === 'teacher' ? 'selected' : '' %>><%= ROLE_LABEL[r] %></option><% }) %></select></div>
+    <div class="field"><label for="pp">ဖုန်း (မထည့်လည်းရ)</label><input id="pp" name="phone" inputmode="tel"></div>
+    <button class="btn" type="submit">အကောင့်ဖွင့်မည်</button>
+  </form>
+
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr><th scope="col">Login ID</th><th scope="col">အမည်</th><th scope="col">ရာထူး</th><th scope="col">နောက်ဆုံးဝင်</th><th scope="col">အခြေအနေ</th><th scope="col"></th></tr></thead>
+      <tbody>
+      <% staff.forEach(function (t) { var editable = t.role !== 'admin' && assignable.indexOf(t.role) >= 0; %>
+      <tr>
+        <td class="en"><%= t.student_code %></td>
+        <td><%= t.name %></td>
+        <td>
+          <% if (editable) { %>
+          <form method="post" action="/staff/people/<%= t.id %>/role" style="display:flex;gap:6px"><input type="hidden" name="_csrf" value="<%= csrf %>">
+            <select name="role" aria-label="ရာထူး" style="height:38px;border:1.5px solid var(--field);border-radius:10px"><% assignable.forEach(function (r) { %><option value="<%= r %>" <%= r === t.role ? 'selected' : '' %>><%= ROLE_LABEL[r] %></option><% }) %></select>
+            <button class="btn ghost small" type="submit">ပြောင်း</button></form>
+          <% } else { %><span class="pill now"><%= ROLE_LABEL[t.role] %></span><% } %>
+        </td>
+        <td class="muted"><%= fmt.d(t.last_login_at) %></td>
+        <td><span class="pill <%= t.active ? 'done' : 'locked' %>"><%= t.active ? 'အသုံးပြုနေ' : 'ပိတ်ထား' %></span></td>
+        <td style="white-space:nowrap">
+          <% if (editable) { %>
+          <form method="post" action="/staff/people/<%= t.id %>/reset"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">Password အသစ်</button></form>
+          <form method="post" action="/staff/people/<%= t.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit"><%= t.active ? 'ပိတ်မည်' : 'ပြန်ဖွင့်မည်' %></button></form>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+</div></main>
+</div>
+</body>
+</html>

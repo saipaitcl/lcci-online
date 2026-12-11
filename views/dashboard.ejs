@@ -8,6 +8,29 @@
     <p class="muted" style="margin:2px 0 0">ဒီနေ့ သင်ခန်းစာ တစ်ခု ပြီးအောင် လုပ်ကြည့်ရအောင်။</p>
   </div>
 
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+
+  <% toRate.forEach(function (r) { %>
+  <form class="card" method="post" action="/rate/<%= r.id %>" style="display:flex;flex-direction:column;gap:12px;border-color:#E8B547">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div><b>ဒီအတန်းကို အမှတ်ပေးပါ</b> <span class="muted">— <%= r.batch %> · <%= fmt.dt(r.starts_at) %></span></div>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="muted" style="font-size:14px;margin-bottom:6px">၁ = မကောင်း · ၅ = အရမ်းကောင်း</legend>
+      <div class="stars"><% [1,2,3,4,5].forEach(function (n) { %><label><input type="radio" name="score" value="<%= n %>" required><span><%= n %></span></label><% }) %></div>
+    </fieldset>
+    <div class="field"><label for="c<%= r.id %>">အကြံပြုချက် (မထည့်လည်းရ)</label><input id="c<%= r.id %>" name="comment" maxlength="500"></div>
+    <button class="btn" type="submit" style="align-self:flex-start">ပေးပို့မည်</button>
+  </form>
+  <% }) %>
+
+  <% myBatches.forEach(function (b) { %>
+  <div class="card" style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between">
+    <div><div style="font-weight:700;font-size:17px"><%= b.name %></div>
+      <div class="muted" style="font-size:15px">ဆရာ — <%= b.teacher || '—' %> · <%= b.schedule || '' %> <%= b.room ? '· ' + b.room : '' %></div>
+      <div style="font-size:15px">နောက်အတန်း — <b><%= fmt.dt(b.next_at) %></b></div></div>
+    <div style="text-align:right"><div class="en" style="font-size:26px;font-weight:700"><%= b.held ? Math.round(b.attended / b.held * 100) + '%' : '—' %></div><div class="muted" style="font-size:14px">တက်ရောက်နှုန်း (<%= b.attended %>/<%= b.held %>)</div></div>
+  </div>
+  <% }) %>
+
   <% if (cont) { %>
   <a class="continue" href="/lesson/<%= cont.id %>">
     <div style="display:flex;flex-direction:column;gap:6px;min-width:0">

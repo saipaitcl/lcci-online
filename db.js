@@ -1,6 +1,9 @@
 const fs = require('fs');
 const path = require('path');
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
+
+// DATE columns stay as 'YYYY-MM-DD' text (no time-zone shift)
+types.setTypeParser(1082, (v) => v);
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 

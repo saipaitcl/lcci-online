@@ -1,0 +1,15 @@
+<%- include('partials/head', { title: 'Check-in' }) %>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)">
+  <div class="card" style="max-width:440px;width:100%;display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center">
+    <div style="width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:<%= ok ? 'var(--ok-bg)' : 'var(--warn-bg)' %>">
+      <% if (ok) { %><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1E6B3D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+      <% } else { %><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8A3D06" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"></path></svg><% } %>
+    </div>
+    <h1 style="font-size:24px"><%= title %></h1>
+    <p style="margin:0;line-height:1.8"><%= text %></p>
+    <p class="muted" style="margin:0;font-size:14px"><%= user.name %> · <%= user.code %></p>
+    <a class="btn" href="/dashboard" style="width:100%">ပင်မစာမျက်နှာ</a>
+  </div>
+</div>
+</body>
+</html>
