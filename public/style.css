@@ -230,3 +230,12 @@ a.ccard:hover { border-color: var(--gold); color: var(--ink); }
 .simplecard .back { font-size: 15px; font-weight: 600; text-decoration: none; color: var(--muted); }
 .chosen { background: var(--navy); color: #fff; font-weight: 700; padding: 8px 18px; border-radius: 999px; font-family: 'Space Grotesk', 'Noto Sans Myanmar', sans-serif; }
 @media (max-width: 420px) { .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* attractive course icons */
+.ticon { width: 66px; height: 66px; border-radius: 20px; box-shadow: 0 6px 14px rgba(14,35,64,0.18); transition: transform .15s ease; }
+.tile { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.tile:hover { transform: translateY(-3px); }
+.tile:hover .ticon { transform: scale(1.06); }
+.perks { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 22px; }
+.perks li { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+.perks .pk { width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .tile, .ticon { transition: none; } .tile:hover { transform: none; } }
