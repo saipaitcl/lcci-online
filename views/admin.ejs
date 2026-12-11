@@ -1,0 +1,70 @@
+<%- include('partials/head', { title: 'ကျောင်းသားများ' }) %>
+<div class="app">
+<%- include('partials/side') %>
+<main class="main"><div class="wrap">
+
+  <div>
+    <h1>ကျောင်းသားများ စီမံရန်</h1>
+    <p class="muted" style="margin:2px 0 0">ကျောင်းသားအကောင့် ဖွင့်ပေးခြင်း၊ Password အသစ်ပေးခြင်း၊ progress ကြည့်ခြင်း</p>
+  </div>
+
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+  <% if (flash && flash.error) { %><div class="alert error" role="alert"><%= flash.error %></div><% } %>
+
+  <% if (pending.length) { %>
+  <div class="card" style="border-color:#E8B547;display:flex;flex-direction:column;gap:12px">
+    <h2 style="font-size:19px">အတည်ပြုရန် စောင့်နေသူ <%= pending.length %> ဦး</h2>
+    <div class="tablewrap"><table class="list">
+      <thead><tr><th scope="col">ID</th><th scope="col">အမည်</th><th scope="col">ဖုန်း</th><th scope="col">စာရင်းသွင်းချိန်</th><th scope="col"></th></tr></thead>
+      <tbody>
+      <% pending.forEach(function (s) { %>
+      <tr>
+        <td class="en"><%= s.student_code %></td><td><%= s.name %></td><td><%= s.phone %></td>
+        <td class="muted"><%= new Date(s.created_at).toLocaleString('en-GB', { timeZone: 'Asia/Yangon' }) %></td>
+        <td style="white-space:nowrap">
+          <form method="post" action="/admin/students/<%= s.id %>/approve"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn small" type="submit">အတည်ပြုမည်</button></form>
+          <form method="post" action="/admin/students/<%= s.id %>/reject"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">ပယ်မည်</button></form>
+        </td>
+      </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+  </div>
+  <% } %>
+
+  <h2 style="font-size:19px">ကျောင်းသား ကိုယ်တိုင် ထည့်ရန်</h2>
+  <form class="card addform" method="post" action="/admin/students">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="name">အမည်</label><input id="name" name="name" required></div>
+    <div class="field"><label for="phone">ဖုန်းနံပါတ် (မထည့်လည်းရ)</label><input id="phone" name="phone" inputmode="tel"></div>
+    <div class="field"><label for="code">ကျောင်းသား ID (မထည့်ရင် အလိုအလျောက်)</label><input id="code" name="code" placeholder="LCCI-0001"></div>
+    <button class="btn" type="submit">အကောင့်ဖွင့်မည်</button>
+  </form>
+
+  <div class="card tablewrap" style="padding:8px 8px">
+    <table class="list">
+      <thead><tr><th scope="col">ID</th><th scope="col">အမည်</th><th scope="col">ဖုန်း</th><th scope="col">Progress</th><th scope="col">နောက်ဆုံးဝင်</th><th scope="col">အခြေအနေ</th><th scope="col"></th></tr></thead>
+      <tbody>
+      <% if (!students.length) { %><tr><td colspan="7" class="muted">ကျောင်းသား မရှိသေးပါ — အပေါ်က form နဲ့ ထည့်ပါ။</td></tr><% } %>
+      <% students.forEach(function (s) { %>
+      <tr>
+        <td class="en"><%= s.student_code %></td>
+        <td><%= s.name %></td>
+        <td><%= s.phone || '—' %></td>
+        <td><%= s.done %> / <%= totalLessons %></td>
+        <td class="muted"><%= s.last_login_at ? new Date(s.last_login_at).toLocaleDateString('en-GB') : '—' %></td>
+        <td><span class="pill <%= s.active ? 'done' : 'locked' %>"><%= s.active ? 'အသုံးပြုနေ' : 'ပိတ်ထား' %></span></td>
+        <td style="white-space:nowrap">
+          <form method="post" action="/admin/students/<%= s.id %>/reset"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">Password အသစ်</button></form>
+          <form method="post" action="/admin/students/<%= s.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit"><%= s.active ? 'ပိတ်မည်' : 'ပြန်ဖွင့်မည်' %></button></form>
+        </td>
+      </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+</div></main>
+</div>
+</body>
+</html>

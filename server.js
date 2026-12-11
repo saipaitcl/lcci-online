@@ -1,0 +1,329 @@
+require('./load-env');
+const crypto = require('crypto');
+const path = require('path');
+const express = require('express');
+const session = require('express-session');
+const PgSession = require('connect-pg-simple')(session);
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const bcrypt = require('bcryptjs');
+const db = require('./db');
+const course = require('./content/lessons');
+
+const PORT = process.env.PORT || 3000;
+const IS_PROD = process.env.NODE_ENV === 'production';
+const LOCK_LEVELS = process.env.LOCK_LEVELS === 'true'; // Level 2 opens only after Level 1 is finished, etc.
+const SCHOOL_PHONE = process.env.SCHOOL_PHONE || '09 25555 1924';
+
+if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
+  console.error('SESSION_SECRET must be set (32+ random characters). See .env.example');
+  process.exit(1);
+}
+
+const app = express();
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+app.set('trust proxy', 1); // behind Nginx
+
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+      styleSrcAttr: ["'unsafe-inline'"], // small inline style="" attributes in the templates
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      scriptSrc: ["'self'"],
+      imgSrc: ["'self'", 'data:']
+    }
+  }
+}));
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
+app.use('/static', express.static(path.join(__dirname, 'public'), { maxAge: '7d' }));
+
+app.use(session({
+  store: new PgSession({ pool: db.pool, createTableIfMissing: true }),
+  name: 'lcci.sid',
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: 'lax', secure: IS_PROD, maxAge: 30 * 24 * 3600 * 1000 }
+}));
+
+// ---------- CSRF (one token per session) ----------
+app.use((req, res, next) => {
+  if (!req.session.csrf) req.session.csrf = crypto.randomBytes(24).toString('hex');
+  res.locals.csrf = req.session.csrf;
+  res.locals.schoolPhone = SCHOOL_PHONE;
+  res.locals.user = req.session.user || null;
+  if (req.method === 'POST') {
+    const sent = req.body?._csrf || req.get('x-csrf-token');
+    if (sent !== req.session.csrf) return res.status(403).send('Invalid form token. Please reload the page.');
+  }
+  next();
+});
+
+// ---------- helpers ----------
+const needLogin = (req, res, next) => (req.session.user ? next() : res.redirect('/login'));
+const needAdmin = (req, res, next) => (req.session.user?.role === 'admin' ? next() : res.status(403).send('Admins only'));
+
+async function getProgress(userId) {
+  const { rows } = await db.query('SELECT lesson_id, quiz_score, quiz_total FROM progress WHERE user_id = $1', [userId]);
+  return Object.fromEntries(rows.map((r) => [r.lesson_id, r]));
+}
+
+function levelSummary(done) {
+  return course.levels.map((lv, i) => {
+    const total = lv.lessons.length;
+    const count = lv.lessons.filter((l) => done[l.id]).length;
+    const prevDone = i === 0 || course.levels[i - 1].lessons.every((l) => done[l.id]);
+    const locked = LOCK_LEVELS && !prevDone;
+    let status = 'မစရသေး';
+    if (count === total) status = 'ပြီးပြီ';
+    else if (count > 0) status = 'လေ့လာနေဆဲ';
+    if (locked) status = 'မဖွင့်ရသေး';
+    return { ...lv, total, count, pct: Math.round((count / total) * 100), status, locked };
+  });
+}
+
+function isLessonOpen(lesson, done) {
+  if (!LOCK_LEVELS) return true;
+  const s = levelSummary(done).find((l) => l.n === lesson.level);
+  return !s.locked;
+}
+
+// ---------- auth ----------
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false,
+  handler: (req, res) => res.status(429).render('login', { error: 'ကြိုးစားမှု များလွန်းပါတယ်။ ၁၅ မိနစ်လောက် စောင့်ပြီးမှ ပြန်ဝင်ပါ။', last: '' }) });
+
+app.get('/', (req, res) => res.redirect(req.session.user ? '/dashboard' : '/login'));
+
+app.get('/login', (req, res) => {
+  if (req.session.user) return res.redirect('/dashboard');
+  res.render('login', { error: null, last: '' });
+});
+
+app.post('/login', loginLimiter, async (req, res, next) => {
+  try {
+    const id = String(req.body.username || '').trim();
+    const pw = String(req.body.password || '');
+    const { rows } = await db.query(
+      'SELECT * FROM users WHERE upper(student_code) = upper($1) OR phone = $2 LIMIT 1', [id, normPhone(id)]);
+    const u = rows[0];
+    if (!u || !(await bcrypt.compare(pw, u.password_hash))) {
+      return res.status(401).render('login', { error: 'ID သို့မဟုတ် Password မှားနေပါတယ်။', last: id });
+    }
+    if (u.pending) {
+      return res.status(403).render('login', { error: 'စာရင်းသွင်းမှုကို ဆရာ/ဆရာမ အတည်ပြုရန် စောင့်နေပါတယ်။ အတည်ပြုပြီးမှ ဝင်လို့ရပါမယ်။', last: id });
+    }
+    if (!u.active) {
+      return res.status(403).render('login', { error: `ဒီအကောင့်ကို ပိတ်ထားပါတယ်။ ${SCHOOL_PHONE} ကို ဆက်သွယ်ပါ။`, last: id });
+    }
+    await db.query('UPDATE users SET last_login_at = now() WHERE id = $1', [u.id]);
+    req.session.regenerate((err) => {
+      if (err) return next(err);
+      req.session.user = { id: u.id, name: u.name, code: u.student_code, role: u.role };
+      if (req.body.remember !== 'on') req.session.cookie.expires = false; // session cookie only
+      res.redirect(u.role === 'admin' ? '/admin' : '/dashboard');
+    });
+  } catch (e) { next(e); }
+});
+
+app.post('/logout', (req, res) => req.session.destroy(() => res.redirect('/login')));
+
+// ---------- self sign-up (teacher approves before first login) ----------
+function normPhone(v) { return String(v || '').replace(/[\s-]/g, '').replace(/^\+?95/, '0'); }
+async function giveCode(userId) {
+  const code = 'LCCI-' + String(userId).padStart(4, '0');
+  await db.query('UPDATE users SET student_code = $1 WHERE id = $2', [code, userId]);
+  return code;
+}
+const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false,
+  handler: (req, res) => res.status(429).render('register', { error: 'ကြိုးစားမှု များလွန်းပါတယ်။ ခဏနေမှ ပြန်ကြိုးစားပါ။', done: null, form: {} }) });
+
+app.get('/register', (req, res) => {
+  if (req.session.user) return res.redirect('/dashboard');
+  res.render('register', { error: null, done: null, form: {} });
+});
+
+app.post('/register', registerLimiter, async (req, res, next) => {
+  const form = { name: String(req.body.name || '').trim(), phone: String(req.body.phone || '').trim() };
+  const pw = String(req.body.password || '');
+  const fail = (error) => res.status(400).render('register', { error, done: null, form });
+  try {
+    if (form.name.length < 2) return fail('အမည် ထည့်ပါ။');
+    const phone = normPhone(form.phone);
+    if (!/^0\d{6,11}$/.test(phone)) return fail('ဖုန်းနံပါတ် မှန်အောင် ထည့်ပါ (ဥပမာ 09xxxxxxxxx)။');
+    if (pw.length < 8) return fail('Password ကို စာလုံး ၈ လုံးအထက် ထားပါ။');
+    if (pw !== String(req.body.password2 || '')) return fail('Password နှစ်ခု မတူပါ။');
+    const { rows } = await db.query(
+      `INSERT INTO users (student_code, phone, name, password_hash, active, pending)
+       VALUES ($1, $2, $3, $4, FALSE, TRUE) RETURNING id`,
+      ['TMP-' + crypto.randomBytes(6).toString('hex'), phone, form.name, await bcrypt.hash(pw, 10)]);
+    const code = await giveCode(rows[0].id);
+    res.render('register', { error: null, done: { code, phone }, form: {} });
+  } catch (e) {
+    if (e.code === '23505') return fail('ဒီဖုန်းနံပါတ်နဲ့ စာရင်းသွင်းပြီးသားပါ။ Login ဝင်ပါ (သို့) ' + SCHOOL_PHONE + ' ကို ဆက်သွယ်ပါ။');
+    next(e);
+  }
+});
+
+// ---------- student pages ----------
+app.get('/dashboard', needLogin, async (req, res, next) => {
+  try {
+    const uid = req.session.user.id;
+    const done = await getProgress(uid);
+    const levels = levelSummary(done);
+    const last = (await db.query('SELECT lesson_id FROM last_lesson WHERE user_id = $1', [uid])).rows[0];
+    let cont = last && course.byId[last.lesson_id];
+    if (!cont || done[cont.id]) cont = course.all.find((l) => !done[l.id] && isLessonOpen(l, done)) || null;
+    const act = (await db.query(
+      `SELECT d::date AS day, COALESCE(a.views, 0) AS views
+         FROM generate_series(CURRENT_DATE - 6, CURRENT_DATE, '1 day') d
+         LEFT JOIN activity a ON a.day = d::date AND a.user_id = $1 ORDER BY d`, [uid])).rows;
+    const max = Math.max(1, ...act.map((a) => a.views));
+    const dayNames = ['နွေ', 'တ', 'အ', 'ဗ', 'ကြ', 'သော', 'စ'];
+    const week = act.map((a) => ({ label: dayNames[new Date(a.day).getDay()], h: Math.max(6, Math.round((a.views / max) * 100)), views: a.views }));
+    res.render('dashboard', { levels, cont, week, active: 'dashboard' });
+  } catch (e) { next(e); }
+});
+
+app.get('/course', needLogin, async (req, res, next) => {
+  try {
+    const done = await getProgress(req.session.user.id);
+    const levels = levelSummary(done);
+    const n = Math.min(3, Math.max(1, parseInt(req.query.level, 10) || 1));
+    const lv = levels.find((l) => l.n === n);
+    const firstOpen = lv.lessons.find((l) => !done[l.id]);
+    const lessons = lv.lessons.map((l, i) => ({
+      ...l, n: i + 1,
+      state: lv.locked ? 'locked' : done[l.id] ? 'done' : (firstOpen && firstOpen.id === l.id ? 'now' : 'open')
+    }));
+    res.render('course', { levels, lv, lessons, active: 'course' });
+  } catch (e) { next(e); }
+});
+
+app.get('/lesson/:id', needLogin, async (req, res, next) => {
+  try {
+    const lesson = course.byId[req.params.id];
+    if (!lesson) return res.status(404).render('error', { message: 'ဒီသင်ခန်းစာ မရှိပါ။', active: '' });
+    const uid = req.session.user.id;
+    const done = await getProgress(uid);
+    if (!isLessonOpen(lesson, done)) return res.status(403).render('error', { message: 'ဒီ Level ကို အရင် Level ပြီးမှ ဖွင့်ပေးပါမယ်။', active: '' });
+    await db.query(`INSERT INTO activity (user_id, day, views) VALUES ($1, CURRENT_DATE, 1)
+                    ON CONFLICT (user_id, day) DO UPDATE SET views = activity.views + 1`, [uid]);
+    await db.query(`INSERT INTO last_lesson (user_id, lesson_id) VALUES ($1, $2)
+                    ON CONFLICT (user_id) DO UPDATE SET lesson_id = $2, opened_at = now()`, [uid, lesson.id]);
+    const lv = course.levels.find((l) => l.n === lesson.level);
+    const { prev, next: nxt } = course.neighbours(lesson.id);
+    res.render('lesson', { lesson, lv, prev, next: nxt, done: !!done[lesson.id], active: 'lesson' });
+  } catch (e) { next(e); }
+});
+
+// Check one quiz answer (answers stay on the server so students can't read them from the page)
+app.post('/lesson/:id/check', needLogin, (req, res) => {
+  const lesson = course.byId[req.params.id];
+  const q = lesson?.content?.quiz?.[Number(req.body.q)];
+  const a = Number(req.body.a);
+  if (!q || !Number.isInteger(a) || a < 0 || a >= q.opts.length) return res.status(400).json({ error: 'bad request' });
+  const correct = a === q.right;
+  req.session.answers = req.session.answers || {};
+  req.session.answers[lesson.id] = req.session.answers[lesson.id] || {};
+  if (req.session.answers[lesson.id][req.body.q] === undefined) req.session.answers[lesson.id][req.body.q] = correct; // first try counts
+  res.json({ correct, right: q.right, feedback: correct ? q.ok : q.no });
+});
+
+app.post('/lesson/:id/complete', needLogin, async (req, res, next) => {
+  try {
+    const lesson = course.byId[req.params.id];
+    if (!lesson || !lesson.content) return res.redirect('/course');
+    const total = lesson.content.quiz.length;
+    const tried = (req.session.answers || {})[lesson.id] || {};
+    const score = Object.values(tried).filter(Boolean).length;
+    await db.query(`INSERT INTO progress (user_id, lesson_id, quiz_score, quiz_total) VALUES ($1, $2, $3, $4)
+                    ON CONFLICT (user_id, lesson_id) DO UPDATE SET quiz_score = GREATEST(progress.quiz_score, $3), completed_at = now()`,
+      [req.session.user.id, lesson.id, score, total]);
+    const { next: nxt } = course.neighbours(lesson.id);
+    res.redirect(nxt ? `/lesson/${nxt.id}` : '/dashboard');
+  } catch (e) { next(e); }
+});
+
+// ---------- admin (teachers) ----------
+function randomPassword() {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  return Array.from(crypto.randomBytes(8), (b) => chars[b % chars.length]).join('');
+}
+
+app.get('/admin', needLogin, needAdmin, async (req, res, next) => {
+  try {
+    const { rows } = await db.query(
+      `SELECT u.id, u.student_code, u.name, u.phone, u.active, u.pending, u.created_at, u.last_login_at,
+              COUNT(p.lesson_id)::int AS done
+         FROM users u LEFT JOIN progress p ON p.user_id = u.id
+        WHERE u.role = 'student' GROUP BY u.id ORDER BY u.student_code`);
+    const flash = req.session.flash; delete req.session.flash;
+    res.render('admin', { students: rows.filter((r) => !r.pending), pending: rows.filter((r) => r.pending), totalLessons: course.all.length, flash, active: 'admin' });
+  } catch (e) { next(e); }
+});
+
+app.post('/admin/students', needLogin, needAdmin, async (req, res, next) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const phone = String(req.body.phone || '').trim() || null;
+    if (!name) { req.session.flash = { error: 'အမည် ထည့်ပါ။' }; return res.redirect('/admin'); }
+    const wanted = String(req.body.code || '').trim();
+    const pw = randomPassword();
+    const ins = await db.query('INSERT INTO users (student_code, phone, name, password_hash) VALUES ($1, $2, $3, $4) RETURNING id',
+      [wanted || 'TMP-' + crypto.randomBytes(6).toString('hex'), phone ? normPhone(phone) : null, name, await bcrypt.hash(pw, 10)]);
+    const code = wanted || await giveCode(ins.rows[0].id);
+    req.session.flash = { ok: `ကျောင်းသားအသစ် ထည့်ပြီးပါပြီ — ID: ${code} · Password: ${pw} (ကျောင်းသားကို ပေးပါ၊ ဒီ password ကို နောက်ထပ် မပြတော့ပါ)` };
+    res.redirect('/admin');
+  } catch (e) {
+    if (e.code === '23505') { req.session.flash = { error: 'ဒီ ID သို့မဟုတ် ဖုန်းနံပါတ် ရှိပြီးသားပါ။' }; return res.redirect('/admin'); }
+    next(e);
+  }
+});
+
+app.post('/admin/students/:id/reset', needLogin, needAdmin, async (req, res, next) => {
+  try {
+    const pw = randomPassword();
+    const { rows } = await db.query(`UPDATE users SET password_hash = $1 WHERE id = $2 AND role = 'student' RETURNING student_code`,
+      [await bcrypt.hash(pw, 10), req.params.id]);
+    req.session.flash = rows[0] ? { ok: `${rows[0].student_code} ရဲ့ Password အသစ် — ${pw}` } : { error: 'ကျောင်းသား မတွေ့ပါ။' };
+    res.redirect('/admin');
+  } catch (e) { next(e); }
+});
+
+app.post('/admin/students/:id/approve', needLogin, needAdmin, async (req, res, next) => {
+  try {
+    const { rows } = await db.query(`UPDATE users SET pending = FALSE, active = TRUE WHERE id = $1 AND role = 'student' RETURNING student_code, name`, [req.params.id]);
+    req.session.flash = rows[0] ? { ok: `${rows[0].name} (${rows[0].student_code}) ကို အတည်ပြုပြီးပါပြီ — အခု login ဝင်လို့ရပါပြီ။` } : { error: 'ကျောင်းသား မတွေ့ပါ။' };
+    res.redirect('/admin');
+  } catch (e) { next(e); }
+});
+
+app.post('/admin/students/:id/reject', needLogin, needAdmin, async (req, res, next) => {
+  try {
+    await db.query(`DELETE FROM users WHERE id = $1 AND role = 'student' AND pending = TRUE`, [req.params.id]);
+    req.session.flash = { ok: 'စာရင်းသွင်းမှုကို ပယ်ဖျက်ပြီးပါပြီ။' };
+    res.redirect('/admin');
+  } catch (e) { next(e); }
+});
+
+app.post('/admin/students/:id/toggle', needLogin, needAdmin, async (req, res, next) => {
+  try {
+    await db.query(`UPDATE users SET active = NOT active WHERE id = $1 AND role = 'student'`, [req.params.id]);
+    res.redirect('/admin');
+  } catch (e) { next(e); }
+});
+
+// ---------- errors ----------
+app.use((req, res) => res.status(404).render('error', { message: 'စာမျက်နှာ မတွေ့ပါ။', active: '' }));
+app.use((err, req, res, _next) => {
+  console.error(err);
+  res.status(500).render('error', { message: 'တစ်ခုခု မှားသွားပါတယ်။ ခဏနေမှ ပြန်ကြိုးစားပါ။', active: '' });
+});
+
+db.migrate()
+  .then(() => app.listen(PORT, () => console.log(`LCCI Online running on http://localhost:${PORT}`)))
+  .catch((e) => { console.error('Database error:', e.message); process.exit(1); });

@@ -1,0 +1,107 @@
+<%- include('partials/head', { title: lesson.title }) %>
+<div class="app">
+<%- include('partials/side') %>
+<main class="main"><article class="wrap narrow">
+<% var c = lesson.content; %>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="crumb"><a href="/course?level=<%= lesson.level %>">Level <%= lesson.level %></a> › သင်ခန်းစာ <%= lesson.index + 1 %> / <%= lv.lessons.length %> <% if (done) { %><span class="pill done" style="margin-left:8px">ပြီးပြီ</span><% } %></div>
+    <h1><%= lesson.title %> <span class="en muted" style="font-size:24px;font-weight:600">(<%= lesson.en %>)</span></h1>
+    <% if (c) { %>
+    <div class="muted" style="font-size:15px">ကြာချိန် <%= lesson.minutes %> မိနစ် · မေးခွန်း <%= c.quiz.length %> ခု</div>
+    <div class="steps">
+      <a href="#s1"><i></i>၁ · ဘာလဲ</a><a href="#s2"><i></i>၂ · ဘာကြောင့်လဲ</a><a href="#s3"><i></i>၃ · ဘယ်လိုလုပ်လဲ</a><a href="#s4"><i></i>၄ · စမ်းကြည့်</a>
+    </div>
+    <% } %>
+  </div>
+
+<% if (!c) { %>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <h2>ဒီသင်ခန်းစာ မကြာမီ ရောက်လာပါမယ်</h2>
+    <p class="muted" style="margin:0"><%= lesson.simple %></p>
+    <p style="margin:0">အခုအချိန်မှာ အတန်းထဲမှာ ဆရာ/ဆရာမနဲ့ လေ့လာပါ။ မေးစရာရှိရင် <b><%= schoolPhone %></b>။</p>
+  </div>
+<% } else { %>
+
+  <section id="s1" class="card sec">
+    <div class="k">အဆင့် ၁ · ဘာလဲ</div>
+    <h2><%= c.what.heading %></h2>
+    <p><%- c.what.body %></p>
+    <% if (c.what.example) { %><div class="tip"><%- c.what.example %></div><% } %>
+  </section>
+
+  <section id="s2" class="card sec">
+    <div class="k">အဆင့် ၂ · ဘာကြောင့်လဲ</div>
+    <h2><%= c.why.heading %></h2>
+    <p><%- c.why.body %></p>
+  </section>
+
+  <section id="s3" class="card sec">
+    <div class="k">အဆင့် ၃ · ဘယ်လိုလုပ်လဲ</div>
+    <h2><%= c.how.heading %></h2>
+    <% if (c.how.rules) { %>
+    <div class="rules">
+      <% c.how.rules.forEach(function (r) { %>
+      <div class="rule <%= r.dark ? 'dark' : '' %>"><div class="rt"><%= r.title %></div>
+        <% r.lines.forEach(function (l) { %><div class="l"><%- l %></div><% }) %></div>
+      <% }) %>
+    </div>
+    <% } %>
+    <% var ex = c.how.example; if (ex) { %>
+    <div class="example">
+      <div style="font-size:17px;font-weight:700"><%= ex.title %></div>
+      <ol><% ex.steps.forEach(function (s) { %><li><%- s %></li><% }) %></ol>
+      <% if (ex.tAccounts) { %>
+      <div class="taccs">
+        <% ex.tAccounts.forEach(function (t) { %>
+        <div class="tacc"><div class="h"><%= t.name %></div><div class="b">
+          <div><small>Dr</small><% t.dr.forEach(function (x) { %><b><%= x %></b><br><% }) %></div>
+          <div><small>Cr</small><% t.cr.forEach(function (x) { %><b><%= x %></b><br><% }) %></div>
+        </div></div>
+        <% }) %>
+      </div>
+      <% } %>
+      <% if (ex.table) { %>
+      <div class="tbl"><table>
+        <thead><tr><% ex.table.headers.forEach(function (h) { %><th scope="col"><%= h %></th><% }) %></tr></thead>
+        <tbody><% ex.table.rows.forEach(function (r) { %><tr><% r.forEach(function (cell) { %><td><%= cell %></td><% }) %></tr><% }) %></tbody>
+      </table></div>
+      <% } %>
+      <% if (ex.check) { %><div class="check"><%= ex.check %></div><% } %>
+    </div>
+    <% } %>
+    <% if (c.how.glossary) { %>
+    <details class="gloss"><summary>စကားလုံး အဓိပ္ပာယ် (Glossary)</summary>
+      <div class="g"><% c.how.glossary.forEach(function (g) { %><div><b><%= g[0] %></b> — <%= g[1] %></div><% }) %></div>
+    </details>
+    <% } %>
+  </section>
+
+  <section id="s4" class="card sec">
+    <div class="k">အဆင့် ၄ · စမ်းကြည့်</div>
+    <% c.quiz.forEach(function (q, qi) { %>
+    <div class="q" data-lesson="<%= lesson.id %>" data-q="<%= qi %>">
+      <div class="qt"><%= qi + 1 %>. <%= q.text %></div>
+      <% q.opts.forEach(function (o, oi) { %><button type="button" data-a="<%= oi %>"><%= o %></button><% }) %>
+      <div class="fb" hidden role="status"></div>
+    </div>
+    <% }) %>
+  </section>
+
+  <div class="take"><div class="h">မှတ်ရန် <%= c.takeaways.length %> ချက်</div>
+    <ol><% c.takeaways.forEach(function (t) { %><li><%= t %></li><% }) %></ol></div>
+<% } %>
+
+  <div class="pager">
+    <% if (prev) { %><a class="btn ghost" href="/lesson/<%= prev.id %>">← <%= prev.title %></a><% } else { %><span></span><% } %>
+    <% if (c) { %>
+    <form method="post" action="/lesson/<%= lesson.id %>/complete"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn" type="submit">ပြီးပါပြီ<%= next ? ' · နောက်တစ်ခု →' : '' %></button></form>
+    <% } else if (next) { %><a class="btn" href="/lesson/<%= next.id %>">နောက်တစ်ခု →</a><% } %>
+  </div>
+
+</article></main>
+</div>
+<script src="/static/quiz.js"></script>
+</body>
+</html>

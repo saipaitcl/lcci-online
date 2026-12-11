@@ -1,0 +1,40 @@
+# Deployed by Claude through the Hostinger API.
+# The app pulls the latest code from GitHub every time it starts.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lcci
+      POSTGRES_USER: lcci
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - lcci_db:/var/lib/postgresql/data
+
+  app:
+    container_name: lcci-app
+    image: node:20-alpine
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      DATABASE_URL: postgres://lcci:${DB_PASSWORD}@db:5432/lcci
+      SESSION_SECRET: ${SESSION_SECRET}
+      SCHOOL_PHONE: ${SCHOOL_PHONE}
+      LOCK_LEVELS: ${LOCK_LEVELS}
+      NODE_ENV: production
+      PORT: "3000"
+      REPO: https://github.com/saipaitcl/lcci-online.git
+    volumes:
+      - lcci_code:/srv
+    working_dir: /srv
+    command: >
+      sh -c "apk add --no-cache git >/dev/null &&
+             if [ -d /srv/app/.git ]; then git -C /srv/app fetch -q origin && git -C /srv/app reset -q --hard origin/main;
+             else git clone -q --depth 1 $$REPO /srv/app; fi &&
+             cd /srv/app && npm ci --omit=dev --no-audit --no-fund && exec node server.js"
+    ports:
+      - "127.0.0.1:3010:3000"
+
+volumes:
+  lcci_db:
+  lcci_code:

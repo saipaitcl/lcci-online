@@ -1,0 +1,40 @@
+<%- include('partials/head', { title: 'Login' }) %>
+<div class="login">
+  <div class="hero">
+    <div class="brand" style="padding:0;position:relative;z-index:1"><span class="logochip big"><img src="/static/pm-logo.png" alt="PM Computer" width="106" height="44"></span><span class="en">PM Computer Training Center</span></div>
+    <div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:16px">
+      <div class="big">LCCI</div>
+      <div class="en" style="font-size:22px;color:#C9D6E8">Online Learning · Level 1 – 3</div>
+      <p style="margin:0;font-size:20px;line-height:1.8;max-width:440px">စာရင်းကိုင်ကို မြန်မာလို ရှင်းရှင်းလင်းလင်း၊ နေ့တိုင်း နည်းနည်းချင်း လေ့လာပါ။</p>
+    </div>
+    <div class="ticks">
+      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8B547" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg>သင်ခန်းစာတိုင်းမှာ ဥပမာ နဲ့ လေ့ကျင့်ခန်း</div>
+      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8B547" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg>ကိုယ့် progress ကို အချိန်မရွေး ကြည့်နိုင်</div>
+      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8B547" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg>ဖုန်း၊ ကွန်ပျူတာ ဘယ်ကနေမဆို ဝင်ရောက်နိုင်</div>
+    </div>
+  </div>
+  <div class="formside">
+    <form method="post" action="/login">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div>
+        <h1>ကျောင်းသား Login</h1>
+        <p class="muted" style="margin:2px 0 0">သင်တန်းကျောင်းက ပေးထားတဲ့ ကျောင်းသား ID နဲ့ ဝင်ပါ။</p>
+      </div>
+      <% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+      <div class="field">
+        <label for="username">ကျောင်းသား ID သို့မဟုတ် ဖုန်းနံပါတ်</label>
+        <input id="username" name="username" type="text" autocomplete="username" placeholder="09xxxxxxxxx သို့မဟုတ် LCCI-0001" value="<%= last %>" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <label style="display:flex;gap:10px;align-items:center;color:var(--muted)"><input type="checkbox" name="remember" checked style="width:20px;height:20px;accent-color:#0E2340">ဒီစက်မှာ မှတ်ထားပါ</label>
+      <button class="btn" type="submit" style="min-height:56px;font-size:17px">ဝင်ရောက်မည်</button>
+      <a class="btn ghost" href="/register">အကောင့်မရှိသေးဘူးလား? စာရင်းသွင်းရန်</a>
+      <div class="muted" style="border-top:1px solid var(--line);padding-top:18px;font-size:15px">Password မေ့သွားရင် <b style="color:var(--ink)"><%= schoolPhone %></b> ကို ဆက်သွယ်ပါ။</div>
+    </form>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lcci
+      POSTGRES_USER: lcci
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - lcci_db:/var/lib/postgresql/data
+
+  app:
+    container_name: lcci-app
+    build: .
+    restart: unless-stopped
+    depends_on: [db]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://lcci:${DB_PASSWORD}@db:5432/lcci
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3010:3000"   # only Nginx on the VPS can reach it
+
+volumes:
+  lcci_db:

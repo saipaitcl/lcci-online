@@ -1,0 +1,59 @@
+<%- include('partials/head', { title: 'Dashboard' }) %>
+<div class="app">
+<%- include('partials/side') %>
+<main class="main"><div class="wrap">
+
+  <div>
+    <h1>မင်္ဂလာပါ <%= user.name %></h1>
+    <p class="muted" style="margin:2px 0 0">ဒီနေ့ သင်ခန်းစာ တစ်ခု ပြီးအောင် လုပ်ကြည့်ရအောင်။</p>
+  </div>
+
+  <% if (cont) { %>
+  <a class="continue" href="/lesson/<%= cont.id %>">
+    <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+      <div class="tag">ဆက်လေ့လာရန် · LEVEL <%= cont.level %> · သင်ခန်းစာ <%= cont.index + 1 %></div>
+      <div class="t"><%= cont.title %> <span class="en" style="font-size:18px;color:#C9D6E8">(<%= cont.en %>)</span></div>
+      <div class="m">ခန့်မှန်းကြာချိန် <%= cont.minutes %> မိနစ်</div>
+    </div>
+    <span class="btn gold">ဆက်လေ့လာမည် →</span>
+  </a>
+  <% } else { %>
+  <div class="card"><h2>ဂုဏ်ယူပါတယ်!</h2><p class="muted" style="margin:4px 0 0">ဖွင့်ထားတဲ့ သင်ခန်းစာ အားလုံး ပြီးသွားပါပြီ။</p></div>
+  <% } %>
+
+  <div>
+    <h2 style="margin-bottom:14px">ကျွန်ုပ်၏ Level များ</h2>
+    <div class="grid">
+      <% levels.forEach(function (lv) { %>
+      <a class="card level" href="/course?level=<%= lv.n %>">
+        <div class="top"><span class="en" style="font-size:20px;font-weight:700">Level <%= lv.n %></span>
+          <span class="pill <%= lv.locked ? 'locked' : lv.count === lv.total ? 'done' : lv.count ? 'now' : 'idle' %>"><%= lv.status %></span></div>
+        <div style="font-weight:600"><%= lv.name.split('— ')[1] %></div>
+        <div class="bar"><div style="width:<%= lv.pct %>%"></div></div>
+        <div class="muted" style="font-size:14px">သင်ခန်းစာ <%= lv.count %> / <%= lv.total %> ပြီးပြီ</div>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <h2 style="font-size:18px">ဒီတစ်ပတ် လေ့လာမှု</h2>
+      <div class="week" role="img" aria-label="Lessons opened in the last 7 days">
+        <% week.forEach(function (d) { %>
+        <div><span class="b <%= d.views ? '' : 'zero' %>" style="height:<%= d.h %>%"></span><%= d.label %></div>
+        <% }) %>
+      </div>
+      <div class="muted" style="font-size:14px">နေ့စဉ် ၁၅ မိနစ် လေ့လာရင် Level တစ်ခုကို ၂ လအတွင်း ပြီးနိုင်ပါတယ်။</div>
+    </div>
+    <div class="card note" style="display:flex;flex-direction:column;gap:8px">
+      <h2 style="font-size:18px">မှတ်ထားရန်</h2>
+      <div>• မေးစရာရှိရင် ဆရာ/ဆရာမ — <b><%= schoolPhone %></b></div>
+      <div>• သင်ခန်းစာ ပြီးတိုင်း «ပြီးပါပြီ» ကို နှိပ်ပါ</div>
+    </div>
+  </div>
+
+</div></main>
+</div>
+</body>
+</html>
