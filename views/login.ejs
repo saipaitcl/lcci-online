@@ -1,40 +1,38 @@
 <%- include('partials/head', { title: 'Login' }) %>
-<div class="login">
-  <div class="hero">
-    <a href="/" class="brand" style="padding:0;position:relative;z-index:1;color:#fff;text-decoration:none"><span class="logochip big"><img src="/static/pm-logo.png" alt="PM Computer" width="106" height="44"></span><span class="en">PM Computer Training Center</span></a>
-    <div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:16px">
-      <div class="big" style="font-size:64px">Training<br>Center</div>
-      <div class="en" style="font-size:20px;color:#C9D6E8">Accounting · Office / Computer · Technical · Creative</div>
-      <p style="margin:0;font-size:20px;line-height:1.8;max-width:440px">အလုပ်ရစေမယ့် ကျွမ်းကျင်မှုကို မြန်မာလို ရှင်းရှင်းလင်းလင်း လေ့လာပါ။</p>
+<main class="simple">
+  <form class="card simplecard" method="post" action="/login">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <% if (chosen) { %><input type="hidden" name="course" value="<%= chosen.id %>"><% } %>
+
+    <a href="/" class="back">‹ သင်တန်း ပြန်ရွေးရန်</a>
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+      <span class="logochip big"><img src="/static/pm-logo.png" alt="PM Computer" width="106" height="44"></span>
+      <% if (chosen) { %>
+        <div class="chosen"><%= chosen.title %></div>
+      <% } %>
+      <h1 style="font-size:26px">Login ဝင်ပါ</h1>
+      <p class="muted" style="margin:0">ဖုန်းနံပါတ် (သို့) ID နဲ့ Password</p>
     </div>
-    <div class="ticks">
-      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8B547" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg>သင်ခန်းစာတိုင်းမှာ ဥပမာ နဲ့ လေ့ကျင့်ခန်း</div>
-      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8B547" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg>ကိုယ့် progress ကို အချိန်မရွေး ကြည့်နိုင်</div>
-      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8B547" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg>ဖုန်း၊ ကွန်ပျူတာ ဘယ်ကနေမဆို ဝင်ရောက်နိုင်</div>
+
+    <% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+
+    <div class="field">
+      <label for="username">ဖုန်းနံပါတ် / ID</label>
+      <input id="username" name="username" type="text" autocomplete="username" placeholder="09xxxxxxxxx" value="<%= last %>" required>
     </div>
-  </div>
-  <div class="formside">
-    <form method="post" action="/login">
-      <input type="hidden" name="_csrf" value="<%= csrf %>">
-      <div>
-        <h1>ကျောင်းသား Login</h1>
-        <p class="muted" style="margin:2px 0 0">ဖုန်းနံပါတ် (သို့) ကျောင်းသား ID နဲ့ ဝင်ပါ။ <a href="/courses">သင်တန်းများ ကြည့်ရန်</a></p>
-      </div>
-      <% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
-      <div class="field">
-        <label for="username">ကျောင်းသား ID သို့မဟုတ် ဖုန်းနံပါတ်</label>
-        <input id="username" name="username" type="text" autocomplete="username" placeholder="09xxxxxxxxx သို့မဟုတ် LCCI-0001" value="<%= last %>" required>
-      </div>
-      <div class="field">
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-      </div>
-      <label style="display:flex;gap:10px;align-items:center;color:var(--muted)"><input type="checkbox" name="remember" checked style="width:20px;height:20px;accent-color:#0E2340">ဒီစက်မှာ မှတ်ထားပါ</label>
-      <button class="btn" type="submit" style="min-height:56px;font-size:17px">ဝင်ရောက်မည်</button>
-      <a class="btn ghost" href="/register">အကောင့်မရှိသေးဘူးလား? စာရင်းသွင်းရန်</a>
-      <div class="muted" style="border-top:1px solid var(--line);padding-top:18px;font-size:15px">Password မေ့သွားရင် <b style="color:var(--ink)"><%= schoolPhone %></b> ကို ဆက်သွယ်ပါ။</div>
-    </form>
-  </div>
-</div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--muted)"><input type="checkbox" name="remember" checked style="width:20px;height:20px;accent-color:#0E2340">ဒီစက်မှာ မှတ်ထားပါ</label>
+    <button class="btn" type="submit" style="min-height:56px;font-size:17px">ဝင်ရောက်မည်</button>
+
+    <div style="text-align:center;border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:6px">
+      <div>အကောင့် မရှိသေးဘူးလား? <a href="/register<%= chosen ? '?course=' + chosen.id : '' %>" style="font-weight:700">စာရင်းသွင်းရန်</a></div>
+      <div class="muted" style="font-size:14px">Password မေ့ရင် <%= schoolPhone %></div>
+    </div>
+  </form>
+</main>
 </body>
 </html>

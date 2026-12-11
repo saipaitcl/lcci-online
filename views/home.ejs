@@ -1,42 +1,39 @@
-<%- include('partials/head', { title: 'သင်တန်းများ' }) %>
-<%- include('partials/topbar') %>
-
-<section class="hero2">
-  <div class="in">
-    <div class="en" style="font-size:18px;color:#E8B547;font-weight:700">PM Computer Training Center · Tachileik</div>
-    <h1>အလုပ်ရစေမယ့် ကျွမ်းကျင်မှုကို<br>လက်တွေ့ကျကျ သင်ယူပါ</h1>
-    <p>စာရင်းကိုင်၊ ကွန်ပျူတာ၊ Laptop ပြင်ဆင်ခြင်း — PM Computer ရဲ့ လုပ်ငန်းခွင် အတွေ့အကြုံနဲ့ မြန်မာလို ရှင်းရှင်းလင်းလင်း၊ Online + အတန်းတက် နှစ်မျိုးလုံး။</p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
-      <% if (!user) { %><a class="btn gold" href="/register">စာရင်းသွင်းရန်</a><a class="btn ghost" href="/login">Login</a>
-      <% } else { %><a class="btn gold" href="<%= user.role === 'student' ? '/dashboard' : '/admin' %>">ကျွန်ုပ်၏ စာမျက်နှာ</a><% } %>
-    </div>
+<%- include('partials/head', { title: 'သင်တန်း ရွေးပါ' }) %>
+<%
+  var ICON = {
+    accounting: '<path d="M4 4h16v16H4z"></path><path d="M8 8h8M8 12h3M13 12h3M8 16h3M13 16h3"></path>',
+    office: '<rect x="3" y="4" width="18" height="12" rx="1.5"></rect><path d="M8 20h8M12 16v4"></path>',
+    technical: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"></path>',
+    creative: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-.9-.7-1.2-.7-2 0-.8.6-1.5 1.5-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"></path><circle cx="7.5" cy="11" r="1"></circle><circle cx="10" cy="7" r="1"></circle><circle cx="15" cy="7" r="1"></circle>'
+  };
+  var TINT = { accounting: ['#E8EEF7', '#0E2340'], office: ['#E6F0FB', '#0B4F8A'], technical: ['#E3F4EA', '#1E6B3D'], creative: ['#FDEEE4', '#9A4A12'] };
+%>
+<main class="pick">
+  <div class="pickhead">
+    <span class="logochip big"><img src="/static/pm-logo.png" alt="PM Computer" width="106" height="44"></span>
+    <h1>PM Training Center</h1>
+    <p class="muted">တက်နေတဲ့ (သို့) တက်ချင်တဲ့ သင်တန်းကို ရွေးပါ</p>
   </div>
-</section>
 
-<main class="cats" id="courses">
-  <% categories.forEach(function (cat) { %>
-  <section class="cat" aria-labelledby="cat-<%= cat.id %>">
-    <h2 id="cat-<%= cat.id %>"><%= cat.name %> <% if (cat.note) { %><span class="pill later" style="font-size:13px;vertical-align:middle"><%= cat.note %></span><% } %></h2>
-    <p class="cd"><%= cat.desc %></p>
-    <div class="grid">
-      <% cat.courses.forEach(function (c) { var clickable = c.levels.length > 0; %>
-      <<%= clickable ? 'a' : 'div' %> class="ccard <%= c.status === 'later' ? 'dim' : '' %>" <%- clickable ? 'href="/course/' + c.id + '"' : '' %>>
-        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
-          <div class="ct"><%= c.title %></div>
-          <span class="pill <%= c.status === 'open' ? 'open2' : c.status %>"><%= STATUS[c.status] %></span>
-        </div>
-        <div class="muted" style="font-size:15px;line-height:1.7"><%= c.desc %></div>
-        <% if (c.lessonCount) { %><div style="font-size:14px;font-weight:600">သင်ခန်းစာ <%= c.lessonCount %> ခု<%= c.duration ? ' · ' + c.duration : '' %></div><% } %>
-      </<%= clickable ? 'a' : 'div' %>>
+  <% categories.forEach(function (cat) { var t = TINT[cat.id] || TINT.accounting; %>
+  <section class="pickcat" aria-labelledby="pc-<%= cat.id %>">
+    <h2 id="pc-<%= cat.id %>"><%= cat.name %></h2>
+    <div class="picks">
+      <% cat.courses.forEach(function (c) { %>
+      <a class="tile" href="/login?course=<%= c.id %>">
+        <span class="ticon" style="background:<%= t[0] %>;color:<%= t[1] %>"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><%- ICON[cat.id] || ICON.accounting %></svg></span>
+        <span class="tname"><%= c.short %></span>
+        <% if (c.status !== 'open') { %><span class="tsoon"><%= STATUS[c.status] %></span><% } %>
+      </a>
       <% }) %>
     </div>
   </section>
   <% }) %>
-</main>
 
-<footer class="footer">
-  <b style="color:#fff">PM Computer Training Center</b><br>
-  ဗိုလ်ချုပ်လမ်းမကြီး၊ ဆန်ဆိုင်း၊ တာချီလိတ် · <%= schoolPhone %>
-</footer>
+  <div class="pickfoot">
+    <a href="/courses">သင်တန်း အသေးစိတ် ကြည့်ရန်</a> · <a href="/login">ဝန်ထမ်း Login</a>
+    <div class="muted" style="margin-top:6px">ဗိုလ်ချုပ်လမ်းမကြီး၊ ဆန်ဆိုင်း၊ တာချီလိတ် · <%= schoolPhone %></div>
+  </div>
+</main>
 </body>
 </html>

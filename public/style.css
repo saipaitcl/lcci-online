@@ -212,3 +212,21 @@ a.ccard:hover { border-color: var(--gold); color: var(--ink); }
 .pill.later { background: #E9EDF2; color: var(--muted); } .pill.soon { background: #FFF1CC; color: #7A5200; } .pill.open2 { background: var(--ok-bg); color: var(--ok); }
 .footer { background: var(--navy-2); color: #C9D6E8; padding: 28px clamp(16px, 4vw, 48px); text-align: center; font-size: 15px; line-height: 1.8; }
 .pubmain { max-width: 1080px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 48px) 64px; display: flex; flex-direction: column; gap: 24px; }
+
+/* ---- simple entry: choose a course, then log in ---- */
+.pick { max-width: 880px; margin: 0 auto; padding: 40px 18px 56px; display: flex; flex-direction: column; gap: 28px; }
+.pickhead { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.pickhead h1 { font-size: 30px; } .pickhead p { margin: 0; font-size: 17px; }
+.pickcat h2 { font-size: 16px; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tile { position: relative; background: #fff; border: 1.5px solid var(--line); border-radius: 18px; padding: 20px 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); text-align: center; min-height: 140px; justify-content: center; }
+.tile:hover, .tile:focus-visible { border-color: var(--gold); box-shadow: 0 4px 14px rgba(14,35,64,0.08); color: var(--ink); }
+.ticon { width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+.tname { font-weight: 700; font-size: 16px; line-height: 1.4; font-family: 'Space Grotesk', 'Noto Sans Myanmar', sans-serif; }
+.tsoon { position: absolute; top: 8px; right: 8px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #E9EDF2; color: var(--muted); }
+.pickfoot { text-align: center; font-size: 15px; }
+.simple { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+.simplecard { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 18px; padding: 28px; }
+.simplecard .back { font-size: 15px; font-weight: 600; text-decoration: none; color: var(--muted); }
+.chosen { background: var(--navy); color: #fff; font-weight: 700; padding: 8px 18px; border-radius: 999px; font-family: 'Space Grotesk', 'Noto Sans Myanmar', sans-serif; }
+@media (max-width: 420px) { .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

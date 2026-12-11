@@ -133,32 +133,38 @@ async function studentCourses(uid, done) {
 
 // ---------- auth ----------
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false,
-  handler: (req, res) => res.status(429).render('login', { error: 'ကြိုးစားမှု များလွန်းပါတယ်။ ၁၅ မိနစ်လောက် စောင့်ပြီးမှ ပြန်ဝင်ပါ။', last: '' }) });
+  handler: (req, res) => res.status(429).render('login', { error: 'ကြိုးစားမှု များလွန်းပါတယ်။ ၁၅ မိနစ်လောက် စောင့်ပြီးမှ ပြန်ဝင်ပါ။', last: '', chosen: catalog.courseById[req.body && req.body.course] || null }) });
 
 // Public home page — PM Training Center programs
-app.get('/', (req, res) => res.render('home', { categories: catalog.categories, STATUS: catalog.STATUS_LABEL }));
-app.get('/courses', (req, res) => res.render('home', { categories: catalog.categories, STATUS: catalog.STATUS_LABEL }));
+// Entry page: pick a course first, then log in
+app.get('/', (req, res) => {
+  if (req.session.user) return res.redirect(req.session.user.role === 'student' ? '/dashboard' : req.session.user.role === 'teacher' ? '/staff/batches' : '/admin');
+  res.render('home', { categories: catalog.categories, STATUS: catalog.STATUS_LABEL });
+});
+app.get('/courses', (req, res) => res.render('courses', { categories: catalog.categories, STATUS: catalog.STATUS_LABEL }));
 
 app.get('/login', (req, res) => {
-  if (req.session.user) return res.redirect('/dashboard');
-  res.render('login', { error: null, last: '' });
+  if (req.session.user) return res.redirect('/');
+  const chosen = catalog.courseById[req.query.course] || null;
+  res.render('login', { error: null, last: '', chosen });
 });
 
 app.post('/login', loginLimiter, async (req, res, next) => {
   try {
     const id = String(req.body.username || '').trim();
     const pw = String(req.body.password || '');
+    const chosen = catalog.courseById[req.body.course] || null;
     const { rows } = await db.query(
       'SELECT * FROM users WHERE upper(student_code) = upper($1) OR phone = $2 LIMIT 1', [id, normPhone(id)]);
     const u = rows[0];
     if (!u || !(await bcrypt.compare(pw, u.password_hash))) {
-      return res.status(401).render('login', { error: 'ID သို့မဟုတ် Password မှားနေပါတယ်။', last: id });
+      return res.status(401).render('login', { error: 'ID သို့မဟုတ် Password မှားနေပါတယ်။', last: id, chosen });
     }
     if (u.pending) {
-      return res.status(403).render('login', { error: 'စာရင်းသွင်းမှုကို ဆရာ/ဆရာမ အတည်ပြုရန် စောင့်နေပါတယ်။ အတည်ပြုပြီးမှ ဝင်လို့ရပါမယ်။', last: id });
+      return res.status(403).render('login', { error: 'စာရင်းသွင်းမှုကို ဆရာ/ဆရာမ အတည်ပြုရန် စောင့်နေပါတယ်။ အတည်ပြုပြီးမှ ဝင်လို့ရပါမယ်။', last: id, chosen });
     }
     if (!u.active) {
-      return res.status(403).render('login', { error: `ဒီအကောင့်ကို ပိတ်ထားပါတယ်။ ${SCHOOL_PHONE} ကို ဆက်သွယ်ပါ။`, last: id });
+      return res.status(403).render('login', { error: `ဒီအကောင့်ကို ပိတ်ထားပါတယ်။ ${SCHOOL_PHONE} ကို ဆက်သွယ်ပါ။`, last: id, chosen });
     }
     await db.query('UPDATE users SET last_login_at = now() WHERE id = $1', [u.id]);
     const back = req.session.returnTo; // kept across the session reset below
@@ -167,6 +173,10 @@ app.post('/login', loginLimiter, async (req, res, next) => {
       req.session.user = { id: u.id, name: u.name, code: u.student_code, role: u.role };
       if (req.body.remember !== 'on') req.session.cookie.expires = false; // session cookie only
       if (back && back.startsWith('/c/')) return res.redirect(back);
+      if (u.role === 'student' && chosen) {
+        if (!u.interest) db.query('UPDATE users SET interest = $1 WHERE id = $2', [chosen.id, u.id]).catch(() => {});
+        return res.redirect(`/course/${chosen.id}`);
+      }
       res.redirect(u.role === 'student' ? '/dashboard' : u.role === 'teacher' ? '/staff/batches' : '/admin');
     });
   } catch (e) { next(e); }

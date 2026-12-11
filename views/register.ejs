@@ -1,21 +1,7 @@
 <%- include('partials/head', { title: 'စာရင်းသွင်းရန်' }) %>
-<div class="login">
-  <div class="hero">
-    <div class="brand" style="padding:0;position:relative;z-index:1"><span class="logochip big"><img src="/static/pm-logo.png" alt="PM Computer" width="106" height="44"></span><span class="en">PM Computer Training Center</span></div>
-    <div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:16px">
-      <div class="big" style="font-size:64px">Training<br>Center</div>
-      <div class="en" style="font-size:20px;color:#C9D6E8">Accounting · Office / Computer · Technical</div>
-      <p style="margin:0;font-size:20px;line-height:1.8;max-width:440px">စာရင်းသွင်းပြီး ဆရာ/ဆရာမ အတည်ပြုတာနဲ့ စတင်လေ့လာနိုင်ပါပြီ။</p>
-    </div>
-    <div class="ticks">
-      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8B547" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg>၁။ အမည်၊ ဖုန်း၊ Password ဖြည့်ပါ</div>
-      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8B547" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg>၂။ ဆရာ/ဆရာမ အတည်ပြုတာကို စောင့်ပါ</div>
-      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8B547" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4 10-10"></path></svg>၃။ ဖုန်းနံပါတ် + Password နဲ့ Login ဝင်ပါ</div>
-    </div>
-  </div>
-  <div class="formside">
+<main class="simple">
     <% if (done) { %>
-    <div style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:18px">
+    <div class="card simplecard">
       <h1>စာရင်းသွင်းပြီးပါပြီ</h1>
       <div class="alert ok" role="status">သင့် ကျောင်းသား ID — <b class="en"><%= done.code %></b></div>
       <p style="margin:0;line-height:1.8">ဆရာ/ဆရာမ အတည်ပြုပြီးတာနဲ့ <b><%= done.phone %></b> (သို့) <b class="en"><%= done.code %></b> နဲ့ သင်ထားတဲ့ Password ကို သုံးပြီး Login ဝင်လို့ရပါပြီ။</p>
@@ -23,7 +9,8 @@
       <a class="btn" href="/login">Login စာမျက်နှာသို့</a>
     </div>
     <% } else { %>
-    <form method="post" action="/register">
+    <form class="card simplecard" method="post" action="/register">
+      <a href="/" class="back">‹ သင်တန်း ပြန်ရွေးရန်</a>
       <input type="hidden" name="_csrf" value="<%= csrf %>">
       <div>
         <h1>ကျောင်းသား စာရင်းသွင်းရန်</h1>
@@ -57,7 +44,6 @@
       <div class="muted" style="border-top:1px solid var(--line);padding-top:18px;font-size:15px">အကောင့်ရှိပြီးသားလား? <a href="/login" style="font-weight:700">Login ဝင်ရန်</a></div>
     </form>
     <% } %>
-  </div>
-</div>
+</main>
 </body>
 </html>

@@ -1,0 +1,42 @@
+<%- include('partials/head', { title: 'သင်တန်းများ' }) %>
+<%- include('partials/topbar') %>
+
+<section class="hero2">
+  <div class="in">
+    <div class="en" style="font-size:18px;color:#E8B547;font-weight:700">PM Computer Training Center · Tachileik</div>
+    <h1>အလုပ်ရစေမယ့် ကျွမ်းကျင်မှုကို<br>လက်တွေ့ကျကျ သင်ယူပါ</h1>
+    <p>စာရင်းကိုင်၊ ကွန်ပျူတာ၊ Laptop ပြင်ဆင်ခြင်း — PM Computer ရဲ့ လုပ်ငန်းခွင် အတွေ့အကြုံနဲ့ မြန်မာလို ရှင်းရှင်းလင်းလင်း၊ Online + အတန်းတက် နှစ်မျိုးလုံး။</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+      <% if (!user) { %><a class="btn gold" href="/register">စာရင်းသွင်းရန်</a><a class="btn ghost" href="/login">Login</a>
+      <% } else { %><a class="btn gold" href="<%= user.role === 'student' ? '/dashboard' : '/admin' %>">ကျွန်ုပ်၏ စာမျက်နှာ</a><% } %>
+    </div>
+  </div>
+</section>
+
+<main class="cats" id="courses">
+  <% categories.forEach(function (cat) { %>
+  <section class="cat" aria-labelledby="cat-<%= cat.id %>">
+    <h2 id="cat-<%= cat.id %>"><%= cat.name %> <% if (cat.note) { %><span class="pill later" style="font-size:13px;vertical-align:middle"><%= cat.note %></span><% } %></h2>
+    <p class="cd"><%= cat.desc %></p>
+    <div class="grid">
+      <% cat.courses.forEach(function (c) { var clickable = c.levels.length > 0; %>
+      <<%= clickable ? 'a' : 'div' %> class="ccard <%= c.status === 'later' ? 'dim' : '' %>" <%- clickable ? 'href="/course/' + c.id + '"' : '' %>>
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+          <div class="ct"><%= c.title %></div>
+          <span class="pill <%= c.status === 'open' ? 'open2' : c.status %>"><%= STATUS[c.status] %></span>
+        </div>
+        <div class="muted" style="font-size:15px;line-height:1.7"><%= c.desc %></div>
+        <% if (c.lessonCount) { %><div style="font-size:14px;font-weight:600">သင်ခန်းစာ <%= c.lessonCount %> ခု<%= c.duration ? ' · ' + c.duration : '' %></div><% } %>
+      </<%= clickable ? 'a' : 'div' %>>
+      <% }) %>
+    </div>
+  </section>
+  <% }) %>
+</main>
+
+<footer class="footer">
+  <b style="color:#fff">PM Computer Training Center</b><br>
+  ဗိုလ်ချုပ်လမ်းမကြီး၊ ဆန်ဆိုင်း၊ တာချီလိတ် · <%= schoolPhone %>
+</footer>
+</body>
+</html>
