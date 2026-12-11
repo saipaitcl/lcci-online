@@ -68,6 +68,7 @@ const ROLE_LABEL = { admin: 'MD (Admin)', manager: 'Training Center Manager', ac
 const STAFF_ROLES = ['admin', 'manager', 'academic', 'frontdesk', 'teacher'];
 const TZ = 'Asia/Yangon';
 app.locals.ROLE_LABEL = ROLE_LABEL;
+app.locals.v = Date.now().toString(36); // cache-buster: new CSS/JS after every restart
 app.locals.fmt = {
   dt: (d) => (d ? new Date(d).toLocaleString('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) : '—'),
   d: (d) => (d ? new Date(d).toLocaleDateString('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' }) : '—'),
