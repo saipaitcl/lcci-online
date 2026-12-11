@@ -1,14 +1,17 @@
 <nav class="side" aria-label="Main">
   <div class="brand"><span class="logochip"><img src="/static/pm-logo.png" alt="PM Computer" width="72" height="30"></span><span class="en">LCCI Online</span></div>
   <div class="nav">
-    <% if (user && user.role === 'admin') { %>
+    <% if (user && user.role !== 'student') { %>
     <a href="/admin" class="<%= active === 'admin' ? 'on' : '' %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0M17 11h5M19.5 8.5v5"></path></svg>ကျောင်းသားများ</a>
+    <% } %>
+    <% if (user && user.role === 'admin') { %>
+    <a href="/admin/teachers" class="<%= active === 'teachers' ? 'on' : '' %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"></path><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"></path></svg>ဆရာ/ဆရာမများ</a>
     <% } %>
     <a href="/dashboard" class="<%= active === 'dashboard' ? 'on' : '' %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>ပင်မစာမျက်နှာ</a>
     <a href="/course" class="<%= active === 'course' ? 'on' : '' %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M4 21V5"></path></svg>သင်ရိုးညွှန်းတမ်း</a>
   </div>
   <div class="bottom nav">
-    <div class="who"><%= user.name %> · <%= user.code %></div>
+    <div class="who"><%= user.name %> · <%= { admin: 'Admin', teacher: 'ဆရာ/ဆရာမ', student: user.code }[user.role] %></div>
     <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit">ထွက်မည် (Logout)</button></form>
   </div>
 </nav>

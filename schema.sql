@@ -40,3 +40,7 @@ CREATE TABLE IF NOT EXISTS last_lesson (
 
 -- Self sign-up: new students wait for a teacher to approve them
 ALTER TABLE users ADD COLUMN IF NOT EXISTS pending BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Roles: student, teacher (manages students), admin (manages everything)
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('student', 'teacher', 'admin'));

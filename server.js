@@ -64,8 +64,18 @@ app.use((req, res, next) => {
 });
 
 // ---------- helpers ----------
-const needLogin = (req, res, next) => (req.session.user ? next() : res.redirect('/login'));
-const needAdmin = (req, res, next) => (req.session.user?.role === 'admin' ? next() : res.status(403).send('Admins only'));
+// Also signs out anyone whose account was disabled after they logged in
+async function needLogin(req, res, next) {
+  if (!req.session.user) return res.redirect('/login');
+  try {
+    const { rows } = await db.query('SELECT active, pending FROM users WHERE id = $1', [req.session.user.id]);
+    if (!rows[0] || !rows[0].active || rows[0].pending) return req.session.destroy(() => res.redirect('/login'));
+    next();
+  } catch (e) { next(e); }
+}
+const needAdmin = (req, res, next) => (req.session.user?.role === 'admin' ? next() : res.status(403).render('error', { message: 'Admin သာ ဝင်ခွင့်ရှိပါတယ်။', active: '' }));
+// Teachers and admins: manage students
+const needStaff = (req, res, next) => (['admin', 'teacher'].includes(req.session.user?.role) ? next() : res.status(403).render('error', { message: 'ဆရာ/ဆရာမ သာ ဝင်ခွင့်ရှိပါတယ်။', active: '' }));
 
 async function getProgress(userId) {
   const { rows } = await db.query('SELECT lesson_id, quiz_score, quiz_total FROM progress WHERE user_id = $1', [userId]);
@@ -124,7 +134,7 @@ app.post('/login', loginLimiter, async (req, res, next) => {
       if (err) return next(err);
       req.session.user = { id: u.id, name: u.name, code: u.student_code, role: u.role };
       if (req.body.remember !== 'on') req.session.cookie.expires = false; // session cookie only
-      res.redirect(u.role === 'admin' ? '/admin' : '/dashboard');
+      res.redirect(u.role === 'student' ? '/dashboard' : '/admin');
     });
   } catch (e) { next(e); }
 });
@@ -254,7 +264,7 @@ function randomPassword() {
   return Array.from(crypto.randomBytes(8), (b) => chars[b % chars.length]).join('');
 }
 
-app.get('/admin', needLogin, needAdmin, async (req, res, next) => {
+app.get('/admin', needLogin, needStaff, async (req, res, next) => {
   try {
     const { rows } = await db.query(
       `SELECT u.id, u.student_code, u.name, u.phone, u.active, u.pending, u.created_at, u.last_login_at,
@@ -266,7 +276,7 @@ app.get('/admin', needLogin, needAdmin, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.post('/admin/students', needLogin, needAdmin, async (req, res, next) => {
+app.post('/admin/students', needLogin, needStaff, async (req, res, next) => {
   try {
     const name = String(req.body.name || '').trim();
     const phone = String(req.body.phone || '').trim() || null;
@@ -284,7 +294,7 @@ app.post('/admin/students', needLogin, needAdmin, async (req, res, next) => {
   }
 });
 
-app.post('/admin/students/:id/reset', needLogin, needAdmin, async (req, res, next) => {
+app.post('/admin/students/:id/reset', needLogin, needStaff, async (req, res, next) => {
   try {
     const pw = randomPassword();
     const { rows } = await db.query(`UPDATE users SET password_hash = $1 WHERE id = $2 AND role = 'student' RETURNING student_code`,
@@ -294,7 +304,7 @@ app.post('/admin/students/:id/reset', needLogin, needAdmin, async (req, res, nex
   } catch (e) { next(e); }
 });
 
-app.post('/admin/students/:id/approve', needLogin, needAdmin, async (req, res, next) => {
+app.post('/admin/students/:id/approve', needLogin, needStaff, async (req, res, next) => {
   try {
     const { rows } = await db.query(`UPDATE users SET pending = FALSE, active = TRUE WHERE id = $1 AND role = 'student' RETURNING student_code, name`, [req.params.id]);
     req.session.flash = rows[0] ? { ok: `${rows[0].name} (${rows[0].student_code}) ကို အတည်ပြုပြီးပါပြီ — အခု login ဝင်လို့ရပါပြီ။` } : { error: 'ကျောင်းသား မတွေ့ပါ။' };
@@ -302,7 +312,7 @@ app.post('/admin/students/:id/approve', needLogin, needAdmin, async (req, res, n
   } catch (e) { next(e); }
 });
 
-app.post('/admin/students/:id/reject', needLogin, needAdmin, async (req, res, next) => {
+app.post('/admin/students/:id/reject', needLogin, needStaff, async (req, res, next) => {
   try {
     await db.query(`DELETE FROM users WHERE id = $1 AND role = 'student' AND pending = TRUE`, [req.params.id]);
     req.session.flash = { ok: 'စာရင်းသွင်းမှုကို ပယ်ဖျက်ပြီးပါပြီ။' };
@@ -310,10 +320,58 @@ app.post('/admin/students/:id/reject', needLogin, needAdmin, async (req, res, ne
   } catch (e) { next(e); }
 });
 
-app.post('/admin/students/:id/toggle', needLogin, needAdmin, async (req, res, next) => {
+app.post('/admin/students/:id/toggle', needLogin, needStaff, async (req, res, next) => {
   try {
     await db.query(`UPDATE users SET active = NOT active WHERE id = $1 AND role = 'student'`, [req.params.id]);
     res.redirect('/admin');
+  } catch (e) { next(e); }
+});
+
+// ---------- teachers (admin only) ----------
+app.get('/admin/teachers', needLogin, needAdmin, async (req, res, next) => {
+  try {
+    const { rows } = await db.query(
+      `SELECT id, student_code, name, phone, role, active, last_login_at FROM users
+        WHERE role IN ('teacher', 'admin') ORDER BY role DESC, name`);
+    const flash = req.session.flash; delete req.session.flash;
+    res.render('teachers', { staff: rows, flash, active: 'teachers' });
+  } catch (e) { next(e); }
+});
+
+app.post('/admin/teachers', needLogin, needAdmin, async (req, res, next) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const code = String(req.body.code || '').trim().toLowerCase();
+    const phone = String(req.body.phone || '').trim();
+    if (!name || !/^[a-z0-9._-]{3,30}$/.test(code)) {
+      req.session.flash = { error: 'အမည် နဲ့ Login ID (အင်္ဂလိပ်စာ/ဂဏန်း ၃ လုံးအထက်၊ space မပါ) ထည့်ပါ။' };
+      return res.redirect('/admin/teachers');
+    }
+    const pw = randomPassword();
+    await db.query(`INSERT INTO users (student_code, phone, name, password_hash, role) VALUES ($1, $2, $3, $4, 'teacher')`,
+      [code, phone ? normPhone(phone) : null, name, await bcrypt.hash(pw, 10)]);
+    req.session.flash = { ok: `ဆရာ/ဆရာမ အကောင့် ဖွင့်ပြီးပါပြီ — Login ID: ${code} · Password: ${pw} (ဒီ password ကို နောက်ထပ် မပြတော့ပါ)` };
+    res.redirect('/admin/teachers');
+  } catch (e) {
+    if (e.code === '23505') { req.session.flash = { error: 'ဒီ Login ID သို့မဟုတ် ဖုန်းနံပါတ် ရှိပြီးသားပါ။' }; return res.redirect('/admin/teachers'); }
+    next(e);
+  }
+});
+
+app.post('/admin/teachers/:id/reset', needLogin, needAdmin, async (req, res, next) => {
+  try {
+    const pw = randomPassword();
+    const { rows } = await db.query(`UPDATE users SET password_hash = $1 WHERE id = $2 AND role = 'teacher' RETURNING student_code`,
+      [await bcrypt.hash(pw, 10), req.params.id]);
+    req.session.flash = rows[0] ? { ok: `${rows[0].student_code} ရဲ့ Password အသစ် — ${pw}` } : { error: 'မတွေ့ပါ။' };
+    res.redirect('/admin/teachers');
+  } catch (e) { next(e); }
+});
+
+app.post('/admin/teachers/:id/toggle', needLogin, needAdmin, async (req, res, next) => {
+  try {
+    await db.query(`UPDATE users SET active = NOT active WHERE id = $1 AND role = 'teacher'`, [req.params.id]);
+    res.redirect('/admin/teachers');
   } catch (e) { next(e); }
 });
 
