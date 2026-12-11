@@ -31,6 +31,13 @@
   </div>
   <% }) %>
 
+  <% if (face) { %>
+  <div class="card" style="display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between">
+    <div style="font-size:15px;line-height:1.7"><b>မျက်နှာ Attendance</b> — မှတ်ထားပါတယ် (<%= fmt.d(face.created_at) %>)။ ဓာတ်ပုံ မသိမ်းပါ၊ ဂဏန်း data သာ သိမ်းပါတယ်။</div>
+    <form method="post" action="/me/face/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">မျက်နှာ data ဖျက်မည်</button></form>
+  </div>
+  <% } %>
+
   <% if (cont) { %>
   <a class="continue" href="/lesson/<%= cont.id %>">
     <div style="display:flex;flex-direction:column;gap:6px;min-width:0">

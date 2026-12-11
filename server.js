@@ -262,8 +262,9 @@ app.get('/dashboard', needLogin, async (req, res, next) => {
               (SELECT MIN(starts_at) FROM class_sessions s WHERE s.batch_id = b.id AND s.starts_at > now() - interval '90 minutes') AS next_at
          FROM enrollments e JOIN batches b ON b.id = e.batch_id LEFT JOIN users u ON u.id = b.teacher_id
         WHERE e.user_id = $1 AND e.active AND b.active ORDER BY b.id`, [uid])).rows;
+    const face = (await db.query('SELECT created_at, consent_by FROM face_profiles WHERE user_id = $1', [uid])).rows[0] || null;
     const flash = req.session.flash; delete req.session.flash;
-    res.render('dashboard', { myCourses, cont, week, toRate, myBatches, flash, categories: catalog.categories, active: 'dashboard' });
+    res.render('dashboard', { myCourses, cont, week, toRate, myBatches, face, flash, categories: catalog.categories, active: 'dashboard' });
   } catch (e) { next(e); }
 });
 
@@ -404,6 +405,7 @@ app.post('/admin/students/:id/toggle', needLogin, needStaff, async (req, res, ne
 
 // ---------- training center: batches, QR check-in, KPI, finance, staff ----------
 require('./routes/staff')(app, { db, bcrypt, crypto, needLogin, needStaff, needRole, randomPassword, normPhone, ROLE_LABEL, TZ, catalog });
+require('./routes/face')(app, { db, needLogin, needStaff, TZ });
 app.get('/admin/teachers', (req, res) => res.redirect('/staff/people'));
 
 // ---------- errors ----------

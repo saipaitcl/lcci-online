@@ -1,0 +1,26 @@
+<%- include('../partials/head', { title: 'မျက်နှာ Scan' }) %>
+<div class="qrpage" id="face" data-mode="kiosk" data-post="/staff/sessions/<%= s.id %>/face-match" data-open="<%= open ? '1' : '0' %>">
+  <div class="camwrap kiosk"><video id="cam" playsinline muted></video><canvas id="overlay"></canvas>
+    <div class="hit" id="hit" hidden><div class="n" id="hitname"></div><div class="t" id="hittext"></div></div>
+  </div>
+  <div class="qrside">
+    <div class="en" style="font-size:18px;color:#C9D6E8"><%= s.batch_name %></div>
+    <h1 style="font-size:34px;color:#fff">ကင်မရာကို ကြည့်ပါ</h1>
+    <div style="font-size:18px;line-height:1.7;color:#C9D6E8">တစ်ယောက်ချင်း ကင်မရာရှေ့ လာရပ်ပြီး ၂ စက္ကန့် ကြည့်ပါ။ နာမည် အစိမ်းရောင် ပေါ်ရင် မှတ်ပြီးပါပြီ။</div>
+    <div id="fstatus" class="fstatus dark" role="status">ကင်မရာ ဖွင့်နေပါတယ်…</div>
+    <div><span class="big" id="present"><%= people.filter(function (p) { return p.checked_at; }).length %></span> <span style="font-size:24px">/ <span id="total"><%= people.length %></span> ရောက်ပြီ</span></div>
+    <div class="plist" id="plist"><% people.forEach(function (p) { %><span class="<%= p.checked_at ? 'ok' : '' %>"><%= p.name %><%= p.has_face ? '' : ' ·QR' %></span><% }) %></div>
+    <% var noface = people.filter(function (p) { return !p.has_face; }).length; %>
+    <% if (noface) { %><div style="font-size:14px;color:#F3CD75">·QR ပါတဲ့ <%= noface %> ယောက်က မျက်နှာ မမှတ်ရသေးလို့ QR နဲ့ check-in လုပ်ရပါမယ်။</div><% } %>
+    <% if (!open) { %><div style="font-size:15px;color:#F3CD75">အတန်းချိန် မဟုတ်လို့ check-in ပိတ်ထားပါတယ်။</div><% } %>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn ghost" href="/staff/sessions/<%= s.id %>/qr">QR သို့</a>
+      <a class="btn gold" href="/staff/sessions/<%= s.id %>/attendance">စာရင်း ကြည့်/ပြင်ရန်</a>
+      <a class="btn ghost" href="/staff/batches/<%= s.batch_id %>">နောက်သို့</a>
+    </div>
+  </div>
+</div>
+<script src="/static/vendor/face/face-api.js?v=<%= v %>"></script>
+<script src="/static/face.js?v=<%= v %>"></script>
+</body>
+</html>

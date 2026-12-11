@@ -243,3 +243,30 @@ a.ccard:hover { border-color: var(--gold); color: var(--ink); }
 /* inline code in lessons */
 .sec code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; background: #EEF2F7; color: #0E2340; padding: 1px 6px; border-radius: 5px; word-break: break-word; }
 .rule.dark code { background: rgba(255,255,255,.14); color: #fff; }
+
+/* ===== Face attendance ===== */
+.facegrid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .facegrid { grid-template-columns: 1fr; } }
+.camwrap { position: relative; background: #0B1A30; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 3; width: 100%; }
+.camwrap video, .camwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.camwrap.kiosk { width: min(92vw, 760px); flex: 0 1 760px; border: 4px solid rgba(255,255,255,.12); }
+.camwrap .ring { position: absolute; left: 50%; top: 46%; width: 42%; aspect-ratio: 3 / 4; transform: translate(-50%, -50%); border: 3px dashed rgba(255,255,255,.45); border-radius: 50%; pointer-events: none; }
+.fstatus { font-size: 17px; font-weight: 600; padding: 12px 14px; border-radius: 12px; background: #EEF2F7; color: var(--navy); line-height: 1.6; }
+.fstatus.good { background: #E3F4EA; color: #14532D; }
+.fstatus.warn { background: #FFF6DA; color: #7A5200; }
+.fstatus.bad { background: #FDE7E5; color: #8A1C12; }
+.fstatus.dark { background: rgba(255,255,255,.1); color: #fff; }
+.fstatus.dark.good { background: var(--ok); color: #fff; }
+.fstatus.dark.warn { background: rgba(242,183,5,.2); color: #F3CD75; }
+.fstatus.dark.bad { background: rgba(180,35,24,.35); color: #fff; }
+.progress { height: 8px; background: #E6EBF2; border-radius: 99px; overflow: hidden; }
+.progress div { height: 100%; background: var(--ok); transition: width .3s; }
+.consent { border: 1px solid #DCE3EC; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.consent legend { font-weight: 700; padding: 0 6px; }
+.consent .chk { display: flex; gap: 10px; align-items: flex-start; line-height: 1.7; font-size: 15px; }
+.consent .chk input { margin-top: 6px; width: 20px; height: 20px; flex: none; }
+.hit { position: absolute; left: 16px; right: 16px; bottom: 16px; border-radius: 16px; padding: 16px 20px; text-align: center; }
+.hit.good { background: rgba(30,122,70,.94); }
+.hit.bad { background: rgba(180,35,24,.92); }
+.hit .n { font-size: 34px; font-weight: 800; color: #fff; line-height: 1.3; }
+.hit .t { font-size: 18px; color: #fff; opacity: .95; }

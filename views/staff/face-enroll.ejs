@@ -1,0 +1,37 @@
+<%- include('../partials/head', { title: 'မျက်နှာ မှတ်ရန်' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+  <div>
+    <div class="crumb"><a href="/staff/batches/<%= b.id %>"><%= b.name %></a> › <a href="/staff/batches/<%= b.id %>/faces">မျက်နှာ စာရင်း</a> ›</div>
+    <h1><%= st.name %> <span class="en muted" style="font-size:18px"><%= st.student_code %></span></h1>
+    <% if (has) { %><p class="muted" style="margin:2px 0 0">မှတ်ပြီးသား ရှိပါတယ် — ပြန်မှတ်ရင် အဟောင်းကို အစားထိုးပါမယ်။</p><% } %>
+  </div>
+
+  <div id="face" class="facegrid" data-mode="enroll" data-post="/staff/batches/<%= b.id %>/faces/<%= st.id %>">
+    <div class="camwrap"><video id="cam" playsinline muted></video><canvas id="overlay"></canvas><div class="ring" id="ring"></div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div id="fstatus" class="fstatus" role="status">ကင်မရာ ဖွင့်နေပါတယ်…</div>
+      <div class="progress" aria-hidden="true"><div id="fbar" style="width:0%"></div></div>
+
+      <fieldset class="consent">
+        <legend>သဘောတူညီချက် (မဖြစ်မနေ)</legend>
+        <label class="chk"><input type="checkbox" id="consent"> <span>ကျောင်းသား (အသက် ၁၈ နှစ်အောက်ဆိုရင် မိဘ / အုပ်ထိန်းသူ) က မျက်နှာ data ကို PM Training Center ရဲ့ <b>တက်ရောက်မှု မှတ်ရန်အတွက်သာ</b> သုံးဖို့ သဘောတူပါတယ်။ ဓာတ်ပုံ မသိမ်းပါ။ အချိန်မရွေး ဖျက်ခိုင်းနိုင်ပါတယ်။</span></label>
+        <div class="field"><label for="consent_by">သဘောတူသူ အမည် (ကျောင်းသား / မိဘ)</label><input id="consent_by" maxlength="120" placeholder="ဥပမာ — Ma Aye Aye (ကိုယ်တိုင်) / U Ba (ဖခင်)"></div>
+      </fieldset>
+
+      <ol class="muted" style="margin:0;padding-left:20px;line-height:1.8">
+        <li>ကျောင်းသားကို ကင်မရာရှေ့ ၅၀ စင်တီမီတာ လောက်မှာ ထိုင်ခိုင်းပါ</li>
+        <li>မျက်မှန်တပ်ရင် ဆက်တပ်ထားလို့ရပါတယ်၊ နှာခေါင်းစည်း ချွတ်ပါ</li>
+        <li>"စတင်မှတ်မည်" နှိပ်ပြီး ခေါင်းကို ဖြည်းဖြည်း နည်းနည်း ဘယ်ညာ လှည့်ခိုင်းပါ</li>
+      </ol>
+      <button class="btn gold" id="go" type="button" disabled>စတင်မှတ်မည်</button>
+      <a class="btn ghost" href="/staff/batches/<%= b.id %>/faces">နောက်သို့</a>
+    </div>
+  </div>
+</div></main>
+</div>
+<script src="/static/vendor/face/face-api.js?v=<%= v %>"></script>
+<script src="/static/face.js?v=<%= v %>"></script>
+</body>
+</html>

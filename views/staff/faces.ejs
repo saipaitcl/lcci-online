@@ -1,0 +1,40 @@
+<%- include('../partials/head', { title: 'မျက်နှာ စာရင်း' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+  <div>
+    <div class="crumb"><a href="/staff/batches">အတန်းများ</a> › <a href="/staff/batches/<%= b.id %>"><%= b.name %></a> ›</div>
+    <h1>မျက်နှာ Attendance — ကျောင်းသား မျက်နှာ မှတ်ရန်</h1>
+    <p class="muted" style="margin:2px 0 0">ကျောင်းသား တစ်ယောက်ကို တစ်ကြိမ်ပဲ မှတ်ရပါတယ်။ ဓာတ်ပုံ မသိမ်းပါ — မျက်နှာကို ဂဏန်း ၁၂၈ လုံးအဖြစ် ပြောင်းပြီး အဲဒီ ဂဏန်းသာ သိမ်းပါတယ်။</p>
+  </div>
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+  <% if (flash && flash.error) { %><div class="alert error" role="alert"><%= flash.error %></div><% } %>
+  <% var done = rows.filter(function (r) { return r.face_at; }).length; %>
+  <div class="stats">
+    <div class="stat"><div class="v"><%= done %> / <%= rows.length %></div><div class="l">မျက်နှာ မှတ်ပြီး</div></div>
+  </div>
+  <div class="card tablewrap" style="padding:8px">
+    <table class="list">
+      <thead><tr><th scope="col">ID</th><th scope="col">အမည်</th><th scope="col">မျက်နှာ</th><th scope="col">သဘောတူသူ</th><th scope="col"></th></tr></thead>
+      <tbody>
+      <% if (!rows.length) { %><tr><td colspan="5" class="muted">ဒီအတန်းမှာ ကျောင်းသား မရှိသေးပါ။</td></tr><% } %>
+      <% rows.forEach(function (r) { %>
+      <tr>
+        <td class="en"><%= r.student_code %></td><td><%= r.name %></td>
+        <td><% if (r.face_at) { %><span class="pill done">မှတ်ပြီး · <%= fmt.d(r.face_at) %></span><% } else { %><span class="pill locked">မမှတ်ရသေး</span><% } %></td>
+        <td><%= r.consent_by || '—' %></td>
+        <td style="white-space:nowrap">
+          <a class="btn <%= r.face_at ? 'ghost' : 'gold' %> small" href="/staff/batches/<%= b.id %>/faces/<%= r.id %>"><%= r.face_at ? 'ပြန်မှတ်' : 'မျက်နှာ မှတ်မည်' %></a>
+          <% if (r.face_at) { %>
+          <form method="post" action="/staff/batches/<%= b.id %>/faces/<%= r.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">ဖျက်</button></form>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div></main>
+</div>
+</body>
+</html>

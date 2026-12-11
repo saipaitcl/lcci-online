@@ -38,7 +38,9 @@
         <td><%= s.rating ? s.rating + ' ★' : '—' %></td>
         <td style="white-space:nowrap">
           <% if (live) { %>
-          <form method="post" action="/staff/sessions/<%= s.id %>/start"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn gold small" type="submit"><%= s.teacher_checkin_at ? 'QR ပြန်ပြမည်' : 'အတန်းစမည်' %></button></form>
+          <form method="post" action="/staff/sessions/<%= s.id %>/start"><input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn gold small" type="submit" name="mode" value="face"><%= s.teacher_checkin_at ? 'မျက်နှာ Scan' : 'အတန်းစ · မျက်နှာ' %></button>
+            <button class="btn ghost small" type="submit" name="mode" value="qr"><%= s.teacher_checkin_at ? 'QR' : 'အတန်းစ · QR' %></button></form>
           <% } %>
           <% if (past || live || s.present) { %><a class="btn ghost small" href="/staff/sessions/<%= s.id %>/attendance">စာရင်း</a><% } %>
           <% if (canManage && !s.teacher_checkin_at && !s.present && !past) { %>
@@ -69,7 +71,7 @@
   <% } %>
 
   <!-- students -->
-  <h2 style="font-size:19px">ကျောင်းသားများ (<%= students.length %>)</h2>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="font-size:19px;margin:0">ကျောင်းသားများ (<%= students.length %>)</h2><a class="btn ghost small" href="/staff/batches/<%= b.id %>/faces">မျက်နှာ မှတ်ရန် စာရင်း</a></div>
   <div class="card tablewrap" style="padding:8px">
     <table class="list">
       <thead><tr><th scope="col">ID</th><th scope="col">အမည်</th><th scope="col">ဖုန်း</th><th scope="col">တက်ရောက်</th><th scope="col"></th></tr></thead>

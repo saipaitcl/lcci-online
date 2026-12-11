@@ -239,7 +239,7 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
         `UPDATE class_sessions SET teacher_checkin_at = COALESCE(teacher_checkin_at, now()),
                 teacher_id = CASE WHEN teacher_checkin_at IS NULL AND $2 = 'teacher' THEN $3 ELSE teacher_id END
           WHERE id = $1`, [s.id, req.session.user.role, req.session.user.id]);
-      res.redirect(`/staff/sessions/${s.id}/qr`);
+      res.redirect(`/staff/sessions/${s.id}/${req.body.mode === 'face' ? 'face' : 'qr'}`);
     } catch (e) { next(e); }
   });
 
@@ -272,7 +272,7 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
       if (!s) return res.redirect('/staff/batches');
       const uid = int(req.body.user_id);
       if (req.body.present === '1') {
-        await db.query('INSERT INTO attendance (session_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [s.id, uid]);
+        await db.query("INSERT INTO attendance (session_id, user_id, method) VALUES ($1, $2, 'manual') ON CONFLICT DO NOTHING", [s.id, uid]);
       } else {
         await db.query('DELETE FROM attendance WHERE session_id = $1 AND user_id = $2', [s.id, uid]);
       }
@@ -285,7 +285,7 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
       const s = await loadSession(req, req.params.id);
       if (!s) return res.status(404).render('error', { message: 'အတန်းချိန် မတွေ့ပါ။', active: '' });
       const { rows } = await db.query(
-        `SELECT u.id, u.name, u.student_code, a.checked_at, r.score, r.comment
+        `SELECT u.id, u.name, u.student_code, a.checked_at, a.method, r.score, r.comment
            FROM enrollments e JOIN users u ON u.id = e.user_id
            LEFT JOIN attendance a ON a.session_id = $1 AND a.user_id = u.id
            LEFT JOIN ratings r ON r.session_id = $1 AND r.user_id = u.id
@@ -312,7 +312,7 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
       if (!sessionWindowOpen(s)) return show(false, 'အတန်းချိန် မဟုတ်ပါ', 'အတန်းစချိန် မိနစ် ၁၅ အလိုကနေ အတန်းပြီးချိန်အထိသာ check-in လုပ်လို့ရပါတယ်။', s);
       const enrolled = (await db.query('SELECT 1 FROM enrollments WHERE batch_id = $1 AND user_id = $2 AND active', [s.batch_id, u.id])).rows[0];
       if (!enrolled) return show(false, 'ဒီအတန်းမှာ စာရင်းမရှိပါ', 'Front Desk ကို ပြောပြီး ဒီအတန်းထဲ ထည့်ခိုင်းပါ။', s);
-      await db.query('INSERT INTO attendance (session_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [s.id, u.id]);
+      await db.query("INSERT INTO attendance (session_id, user_id, method) VALUES ($1, $2, 'qr') ON CONFLICT DO NOTHING", [s.id, u.id]);
       show(true, 'တက်ရောက်မှု မှတ်ပြီးပါပြီ', `${s.batch_name} — ${new Date().toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true })}`, s);
     } catch (e) { next(e); }
   });

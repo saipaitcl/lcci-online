@@ -132,3 +132,15 @@ CREATE TABLE IF NOT EXISTS teacher_payouts (
 -- ===== PM Training Center: several programs =====
 ALTER TABLE users   ADD COLUMN IF NOT EXISTS interest TEXT;                          -- course chosen at sign-up
 ALTER TABLE batches ADD COLUMN IF NOT EXISTS course_id TEXT NOT NULL DEFAULT 'lcci'; -- see content/catalog.js
+
+-- ===== Face attendance =====
+-- Only a 128-number face descriptor is stored — never a photo.
+CREATE TABLE IF NOT EXISTS face_profiles (
+  user_id     INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  descriptor  REAL[] NOT NULL,
+  samples     INTEGER NOT NULL DEFAULT 1,
+  consent_by  TEXT NOT NULL,
+  enrolled_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE attendance ADD COLUMN IF NOT EXISTS method TEXT;
