@@ -12,21 +12,24 @@
  *   quiz     — [[question, [opts], rightIndex, ok, no], ...]
  *   take     — မှတ်ရန် အချက်များ
  */
+// quiz / check / takeaways / headings are rendered as plain text — strip tags, decode entities
+const plain = (t) => (t == null ? t : String(t).replace(/<\/?[a-zA-Z][^<>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+
 module.exports = function L(o) {
-  const ex = { title: o.et, steps: o.steps || [] };
+  const ex = { title: plain(o.et), steps: o.steps || [] };
   if (o.table) ex.table = { headers: o.table[0], rows: o.table.slice(1) };
   if (o.tAccounts) ex.tAccounts = o.tAccounts;
-  if (o.check) ex.check = o.check;
+  if (o.check) ex.check = plain(o.check);
   return {
-    what: { heading: o.wh, body: o.w, example: o.wx ? '<b>နေ့စဉ်ဘဝ ဥပမာ —</b> ' + o.wx : undefined },
-    why: { heading: o.yh, body: o.y },
+    what: { heading: plain(o.wh), body: o.w, example: o.wx ? '<b>နေ့စဉ်ဘဝ ဥပမာ —</b> ' + o.wx : undefined },
+    why: { heading: plain(o.yh), body: o.y },
     how: {
-      heading: o.hh,
-      rules: (o.rules || []).map(([title, lines, dark], i) => ({ title, lines, dark: dark === undefined ? i % 2 === 0 : dark })),
+      heading: plain(o.hh),
+      rules: (o.rules || []).map(([title, lines, dark], i) => ({ title: plain(title), lines, dark: dark === undefined ? i % 2 === 0 : dark })),
       example: o.et ? ex : null,
-      glossary: o.gl || []
+      glossary: (o.gl || []).map(([a, b]) => [plain(a), plain(b)])
     },
-    quiz: o.quiz.map(([text, opts, right, ok, no]) => ({ text, opts, right, ok: 'မှန်ပါတယ်! ' + ok, no })),
-    takeaways: o.take
+    quiz: o.quiz.map(([text, opts, right, ok, no]) => ({ text: plain(text), opts: opts.map(plain), right, ok: 'မှန်ပါတယ်! ' + plain(ok), no: plain(no) })),
+    takeaways: o.take.map(plain)
   };
 };

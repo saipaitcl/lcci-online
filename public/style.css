@@ -239,3 +239,7 @@ a.ccard:hover { border-color: var(--gold); color: var(--ink); }
 .perks li { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
 .perks .pk { width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .tile, .ticon { transition: none; } .tile:hover { transform: none; } }
+
+/* inline code in lessons */
+.sec code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; background: #EEF2F7; color: #0E2340; padding: 1px 6px; border-radius: 5px; word-break: break-word; }
+.rule.dark code { background: rgba(255,255,255,.14); color: #fff; }
