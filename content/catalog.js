@@ -142,12 +142,14 @@ const categories = [
 ];
 
 // ---------- lookups ----------
+const written = require('./written');
 const courses = [];
 const allLessons = [];
 for (const cat of categories) {
   for (const c of cat.courses) {
     c.category = cat.id;
     c.categoryName = cat.name;
+    c.levels.forEach((lv) => lv.lessons.forEach((ls) => { if (!ls.content && written[ls.id]) ls.content = written[ls.id]; }));
     c.lessonCount = c.levels.reduce((a, l) => a + l.lessons.length, 0);
     c.writtenCount = c.levels.reduce((a, l) => a + l.lessons.filter((x) => x.content).length, 0);
     courses.push(c);
