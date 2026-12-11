@@ -13,6 +13,7 @@
   <div class="brand"><span class="logochip"><img src="/static/pm-logo.png" alt="PM Computer" width="72" height="30"></span><span class="en">PM Training Center</span></div>
   <div class="nav">
     <% if (staffRole) { %>
+      <%- item('/home', 'home', 'ပင်မစာမျက်နှာ', I.home) %>
       <%- item('/staff/batches', 'batches', r === 'teacher' ? 'ကျွန်ုပ်၏ အတန်းများ' : 'အတန်းများ', I.cal) %>
       <%- item('/admin', 'admin', 'ကျောင်းသားများ', I.users) %>
       <%- item('/staff/usage', 'usage', 'လေ့လာချိန်', '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>') %>

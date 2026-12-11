@@ -1,0 +1,70 @@
+<%- include('../partials/head', { title: 'MD Dashboard' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+  <div class="rolehead">
+    <div><span class="rolechip md">MD</span><h1>မင်္ဂလာပါ <%= user.name %></h1><p class="muted" style="margin:2px 0 0">PM Training Center အနှစ်ချုပ် · <%= month %></p></div>
+    <img src="/static/img/hero.svg?v=<%= v %>" alt="" width="200" height="142" class="roleart">
+  </div>
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+
+  <div class="stats">
+    <a class="stat link" href="/admin"><div class="v"><%= counts.students %></div><div class="l">ကျောင်းသား (ဒီလ အသစ် <%= counts.new_month %>)</div></a>
+    <a class="stat link <%= counts.pending ? 'warn' : '' %>" href="/admin"><div class="v"><%= counts.pending %></div><div class="l">အတည်ပြုရန် စောင့်နေ</div></a>
+    <a class="stat link" href="/staff/batches"><div class="v"><%= counts.batches %></div><div class="l">အတန်း · ဆရာ <%= counts.teachers %></div></a>
+    <a class="stat link" href="/staff/usage"><div class="v"><%= counts.learners7 %></div><div class="l">၇ ရက် Online လေ့လာသူ · <%= fmt.dur(counts.study7) %></div></a>
+    <div class="stat"><div class="v"><%= fmt.pct(att.seats ? att.present / att.seats * 100 : null) %></div><div class="l">၇ ရက် အတန်းတက်ရောက်နှုန်း</div></div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+    <a class="card money link" href="/staff/finance?tab=summary">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:19px;margin:0">ဒီလ ငွေကြေး</h2><span class="muted" style="font-size:14px">အသေးစိတ် ›</span></div>
+      <div class="mrow"><span>ကျောင်းလခ ရငွေ</span><b style="color:#1E7A46"><%= fmt.thb(money.income) %></b></div>
+      <div class="mrow"><span>အသုံးစရိတ်</span><b><%= fmt.thb(money.expenses) %></b></div>
+      <div class="mrow"><span>ဆရာ လစာ</span><b><%= fmt.thb(money.teacherPay) %></b></div>
+      <div class="mrow total"><span>အမြတ်</span><b style="color:<%= money.profit < 0 ? '#B42318' : '#1E7A46' %>"><%= fmt.thb(money.profit) %></b></div>
+      <div class="muted" style="font-size:14px">ရရန်ကျန် ကျောင်းလခ — <b style="color:var(--ink)"><%= fmt.thb(money.outstanding) %></b> (ရသင့် <%= fmt.thb(money.due) %>)</div>
+    </a>
+    <%- include('_today', { sessions: sessions, showTeacher: true }) %>
+  </div>
+
+  <div class="card tablewrap" style="padding:8px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px 4px"><h2 style="font-size:19px;margin:0">ဆရာ/ဆရာမ KPI · <%= month %></h2><a href="/staff/kpi" style="font-size:14px;font-weight:600">အသေးစိတ် ›</a></div>
+    <table class="list">
+      <thead><tr><th scope="col">ဆရာ</th><th scope="col">သင်ပြီး</th><th scope="col">အချိန်မှန်</th><th scope="col">တက်ရောက်</th><th scope="col">Rating</th><th scope="col">KPI</th></tr></thead>
+      <tbody>
+      <% if (!teachers.length) { %><tr><td colspan="6" class="muted">ဆရာ မရှိသေးပါ။</td></tr><% } %>
+      <% teachers.forEach(function (t) { %>
+      <tr><td style="font-weight:700"><%= t.name %></td><td><%= t.taught %> / <%= t.scheduled %></td><td><%= fmt.pct(t.punctual) %></td><td><%= fmt.pct(t.attendance) %></td>
+        <td><%= t.rating ? t.rating + ' ★' : '—' %></td>
+        <td><% if (t.score === null) { %>—<% } else { %><span class="pill <%= t.score >= 80 ? 'done' : t.score >= 60 ? 'now' : 'locked' %>"><%= fmt.pct(t.score) %></span><% } %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="font-size:19px;margin:0">သင်တန်းအလိုက် ကျောင်းသား</h2>
+      <div class="legend"><span><i style="background:var(--navy)"></i>အတန်းတက်နေ</span><span><i style="background:var(--gold)"></i>စာရင်းသွင်းစဉ် စိတ်ဝင်စား</span></div>
+      <% courses.forEach(function (c) { %>
+      <div class="cbar">
+        <div class="cn"><img src="/static/img/c/<%= c.id %>.svg?v=<%= v %>" alt="" width="40" height="25"><span><%= c.short %></span></div>
+        <div class="cb"><span class="e" style="width:<%= c.pe %>%;background:<%= COURSE_COLOR[c.id] || '#0E2340' %>"></span><span class="i" style="width:<%= c.pi %>%"></span></div>
+        <b class="en" style="font-size:14px;min-width:46px;text-align:right"><%= c.enrolled %> · <%= c.interest %></b>
+      </div>
+      <% }) %>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:19px;margin:0">အတည်ပြုရန် ကျောင်းသားသစ်</h2><a href="/admin" style="font-size:14px;font-weight:600">အားလုံး ›</a></div>
+      <% if (!pending.length) { %><p class="muted" style="margin:0">စောင့်နေသူ မရှိပါ။</p><% } %>
+      <% pending.forEach(function (p) { %>
+      <div class="prow"><div><b><%= p.name %></b> <span class="en muted" style="font-size:13px"><%= p.student_code %></span><div class="muted" style="font-size:14px"><%= p.phone %><%= p.course ? ' · ' + p.course : '' %> · <%= fmt.ago(p.created_at) %></div></div>
+        <form method="post" action="/admin/students/<%= p.id %>/approve"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="/home"><button class="btn gold small" type="submit">အတည်ပြု</button></form></div>
+      <% }) %>
+    </div>
+  </div>
+</div></main>
+</div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<%# Today's classes — used on every staff home page. needs: sessions, showTeacher %>
+<div class="card" style="display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+    <h2 style="font-size:19px;margin:0">ယနေ့ အတန်းများ</h2>
+    <a href="/staff/batches" style="font-size:14px;font-weight:600">အတန်းများ အားလုံး ›</a>
+  </div>
+  <% if (!sessions.length) { %><p class="muted" style="margin:0">ယနေ့ အတန်း မရှိပါ။</p><% } %>
+  <% sessions.forEach(function (x) { %>
+  <div class="today <%= x.state %>">
+    <div class="tt"><b class="en"><%= fmt.time(x.starts_at) %></b><span class="muted" style="font-size:13px"><%= x.duration_min %> မိနစ်</span></div>
+    <span class="cdot" style="background:<%= COURSE_COLOR[x.course_id] || '#0E2340' %>"></span>
+    <div class="tb">
+      <a href="/staff/batches/<%= x.batch_id %>" style="font-weight:700"><%= x.batch %></a>
+      <div class="muted" style="font-size:14px"><%= [showTeacher ? (x.teacher || 'ဆရာ မသတ်မှတ်ရသေး') : '', x.room, x.topic].filter(Boolean).join(' · ') %></div>
+    </div>
+    <div class="ts">
+      <% if (x.state === 'done') { %><span class="pill done">ပြီး · <%= x.present %>/<%= x.enrolled %></span>
+      <% } else if (x.teacher_checkin_at) { %><span class="pill now">စနေပြီ · <%= x.present %>/<%= x.enrolled %></span>
+      <% } else if (x.state === 'live') { %><span class="pill locked">ဆရာ မရောက်သေး</span>
+      <% } else { %><span class="pill idle">မစရသေး</span><% } %>
+      <% if (x.canStart) { %>
+      <form method="post" action="/staff/sessions/<%= x.id %>/start" style="display:flex;gap:6px"><input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn gold small" type="submit" name="mode" value="face"><%= x.teacher_checkin_at ? 'မျက်နှာ Scan' : 'စ · မျက်နှာ' %></button>
+        <button class="btn ghost small" type="submit" name="mode" value="qr">QR</button></form>
+      <% } %>
+    </div>
+  </div>
+  <% }) %>
+</div>

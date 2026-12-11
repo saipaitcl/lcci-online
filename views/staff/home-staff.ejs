@@ -1,0 +1,64 @@
+<%- include('../partials/head', { title: 'Staff' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+  <div class="rolehead">
+    <div><span class="rolechip staff"><%= ROLE_LABEL[user.role] %></span><h1>မင်္ဂလာပါ <%= user.name %></h1><p class="muted" style="margin:2px 0 0">ယနေ့ လုပ်ရန်များ</p></div>
+    <div class="qa">
+      <a class="btn gold" href="/admin">+ ကျောင်းသားသစ်</a>
+      <% if (user.role === 'frontdesk') { %><a class="btn ghost" href="/staff/finance">ကျောင်းလခ လက်ခံ</a><% } %>
+      <% if (user.role === 'academic') { %><a class="btn ghost" href="/staff/kpi">ဆရာ KPI</a><% } %>
+    </div>
+  </div>
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+  <div class="stats">
+    <div class="stat"><div class="v"><%= sessions.length %></div><div class="l">ယနေ့ အတန်း</div></div>
+    <div class="stat <%= pending.length ? 'warn' : '' %>"><div class="v"><%= pending.length %></div><div class="l">အတည်ပြုရန်</div></div>
+    <% if (user.role === 'frontdesk') { %><div class="stat <%= unpaid.length ? 'warn' : '' %>"><div class="v"><%= unpaid.length %></div><div class="l"><%= month %> လခ မပြည့်သေး</div></div><% } %>
+    <div class="stat"><div class="v"><%= idle.length %><%= idle.length >= 10 ? '+' : '' %></div><div class="l">၇ ရက် မလေ့လာသူ</div></div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+    <%- include('_today', { sessions: sessions, showTeacher: true }) %>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:19px;margin:0">အတည်ပြုရန် ကျောင်းသားသစ်</h2><a href="/admin" style="font-size:14px;font-weight:600">အားလုံး ›</a></div>
+      <% if (!pending.length) { %><p class="muted" style="margin:0">စောင့်နေသူ မရှိပါ။</p><% } %>
+      <% pending.forEach(function (p) { %>
+      <div class="prow"><div><b><%= p.name %></b> <span class="en muted" style="font-size:13px"><%= p.student_code %></span><div class="muted" style="font-size:14px"><%= p.phone %><%= p.course ? ' · ' + p.course : '' %> · <%= fmt.ago(p.created_at) %></div></div>
+        <form method="post" action="/admin/students/<%= p.id %>/approve"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="/home"><button class="btn gold small" type="submit">အတည်ပြု</button></form></div>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+    <% if (user.role === 'frontdesk') { %>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:19px;margin:0"><%= month %> ကျောင်းလခ မပြည့်သေး</h2><a href="/staff/finance" style="font-size:14px;font-weight:600">လက်ခံရန် ›</a></div>
+      <% if (!unpaid.length) { %><p class="muted" style="margin:0">အားလုံး ပေးပြီးပါပြီ 🎉</p><% } %>
+      <% unpaid.slice(0, 8).forEach(function (r) { %>
+      <div class="prow"><div><b><%= r.name %></b> <span class="en muted" style="font-size:13px"><%= r.student_code %></span><div class="muted" style="font-size:14px"><%= r.batch %> · <%= r.phone || '' %></div></div>
+        <b style="color:#B42318;white-space:nowrap"><%= fmt.thb(r.due - r.paid) %></b></div>
+      <% }) %>
+      <% if (unpaid.length > 8) { %><div class="muted" style="font-size:14px">နောက်ထပ် <%= unpaid.length - 8 %> ယောက်</div><% } %>
+    </div>
+    <% } %>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:19px;margin:0">ဖုန်းဆက် မေးမြန်းရန် (၇ ရက် Online မလေ့လာ)</h2><a href="/staff/usage" style="font-size:14px;font-weight:600">လေ့လာချိန် ›</a></div>
+      <% if (!idle.length) { %><p class="muted" style="margin:0">အားလုံး လေ့လာနေကြပါတယ် 👍</p><% } %>
+      <% idle.forEach(function (r) { %>
+      <div class="prow"><div><a href="/staff/usage/<%= r.id %>" style="font-weight:700"><%= r.name %></a> <span class="en muted" style="font-size:13px"><%= r.student_code %></span><div class="muted" style="font-size:14px"><%= r.batch %> · နောက်ဆုံး <%= fmt.ago(r.last_seen) %></div></div>
+        <% if (r.phone) { %><a class="btn ghost small" href="tel:<%= r.phone %>">📞 ဖုန်းဆက်</a><% } %></div>
+      <% }) %>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <h2 style="font-size:19px;margin:0">လာမည့် ၇ ရက် အတန်းများ</h2>
+      <% if (!week.length) { %><p class="muted" style="margin:0">အတန်း မရှိသေးပါ။</p><% } %>
+      <% week.forEach(function (w) { %>
+      <div class="prow"><div><a href="/staff/batches/<%= w.batch_id %>" style="font-weight:700"><%= w.batch %></a><div class="muted" style="font-size:14px"><%= fmt.dt(w.starts_at) %> · <%= w.teacher || 'ဆရာ မသတ်မှတ်ရသေး' %></div></div></div>
+      <% }) %>
+    </div>
+  </div>
+</div></main>
+</div>
+</body>
+</html>

@@ -330,3 +330,53 @@ a.ccard:hover { border-color: var(--gold); color: var(--ink); }
 .spark span { flex: 1; background: #1E7A46; border-radius: 2px; min-width: 2px; }
 .spark span.z { background: #E6EBF2; }
 tr.idle td { background: #FFFBEF; }
+
+/* ===== Role home pages ===== */
+.rolehead { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.rolehead h1 { margin: 6px 0 0; }
+.roleart { width: 200px; height: auto; }
+@media (max-width: 640px) { .roleart { display: none; } }
+.rolechip { display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; letter-spacing: .02em; }
+.rolechip.md { background: var(--navy); color: var(--gold); }
+.rolechip.staff { background: #E6F0FB; color: #0B63B6; }
+.rolechip.teacher { background: #E3F4EA; color: #1E6B3D; }
+.qa { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat.link { text-decoration: none; color: var(--ink); transition: border-color .15s; }
+.stat.link:hover { border-color: var(--gold); }
+.stat.warn { background: #FFF8E6; border-color: #F3D58A; }
+.card.link { text-decoration: none; color: var(--ink); }
+.card.link:hover { border-color: var(--gold); }
+.money { display: flex; flex-direction: column; gap: 10px; }
+.mrow { display: flex; justify-content: space-between; font-size: 16px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.mrow.total { font-size: 19px; border-bottom: 0; }
+.today { display: grid; grid-template-columns: 76px 10px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.today .tt { display: flex; flex-direction: column; }
+.today .cdot { width: 10px; height: 36px; border-radius: 5px; }
+.today .ts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.today.done { opacity: .7; }
+@media (max-width: 560px) { .today { grid-template-columns: 64px 8px minmax(0, 1fr); } .today .ts { grid-column: 1 / -1; justify-content: flex-start; } }
+.prow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+.cbar { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.cbar .cn { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; min-width: 0; }
+.cbar .cn img { width: 40px; height: 25px; border-radius: 5px; object-fit: cover; flex: none; }
+.cbar .cb { position: relative; height: 18px; background: #EEF2F7; border-radius: 6px; overflow: hidden; }
+.cbar .cb .e { position: absolute; left: 0; top: 0; bottom: 6px; border-radius: 6px 6px 0 0; }
+.cbar .cb .i { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--gold); }
+.nextclass { display: flex; gap: 20px; align-items: center; background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--cc); border-radius: 20px; padding: 18px 20px; flex-wrap: wrap; }
+.nextclass img { width: 200px; height: auto; border-radius: 14px; }
+.nc-body { flex: 1 1 280px; display: flex; flex-direction: column; gap: 6px; }
+.nc-tag { font-size: 13px; font-weight: 700; color: var(--cc); text-transform: none; }
+.nc-body h2 { font-size: 24px; margin: 0; }
+.nc-time { font-size: 17px; font-weight: 600; }
+.bcard { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: var(--ink); }
+.bcard:hover { border-color: var(--gold); }
+.bcard img { width: 64px; height: 40px; border-radius: 8px; object-fit: cover; flex: none; }
+.quote { padding: 10px 12px; background: #F7F9FC; border-radius: 12px; line-height: 1.7; }
+.today { grid-template-columns: 92px 10px minmax(0, 1fr) auto; }
+.bstat { text-align: right; font-size: 13px; line-height: 1.6; flex: none; max-width: 140px; }
+@media (max-width: 560px) { .today { grid-template-columns: 80px 8px minmax(0, 1fr); } }
+.bcard { flex-wrap: wrap; }
+.bcard > div:nth-child(2) { flex: 1 1 160px !important; }
+@media (max-width: 560px) { .bstat { max-width: none; text-align: left; flex: 1 1 100%; padding-left: 76px; } }

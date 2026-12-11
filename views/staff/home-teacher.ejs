@@ -1,0 +1,85 @@
+<%- include('../partials/head', { title: 'ဆရာ' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+  <div class="rolehead">
+    <div><span class="rolechip teacher">ဆရာ/ဆရာမ</span><h1>မင်္ဂလာပါ <%= user.name %></h1><p class="muted" style="margin:2px 0 0">ကိုယ့်အတန်း၊ ကိုယ့်ကျောင်းသား၊ ကိုယ့် KPI</p></div>
+  </div>
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+  <% if (flash && flash.error) { %><div class="alert error" role="alert"><%= flash.error %></div><% } %>
+
+  <% var n = next[0]; %>
+  <% if (n) { %>
+  <div class="nextclass" style="--cc:<%= COURSE_COLOR[n.course_id] || '#0E2340' %>">
+    <img src="/static/img/c/<%= n.course_id %>.svg?v=<%= v %>" alt="" width="200" height="125">
+    <div class="nc-body">
+      <div class="nc-tag"><%= n.state === 'live' ? (n.teacher_checkin_at ? 'အတန်း စနေပြီ' : 'အခု စရမယ့် အတန်း') : 'နောက်အတန်း' %></div>
+      <h2><%= n.batch %></h2>
+      <div class="nc-time"><%= fmt.dt(n.starts_at) %> · <%= n.duration_min %> မိနစ်<%= n.room ? ' · ' + n.room : '' %></div>
+      <% if (n.topic) { %><div class="muted"><%= n.topic %></div><% } %>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        <% if (n.canStart) { %>
+        <form method="post" action="/staff/sessions/<%= n.id %>/start" style="display:flex;gap:8px;flex-wrap:wrap"><input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn gold" type="submit" name="mode" value="face"><%= n.teacher_checkin_at ? 'မျက်နှာ Scan' : 'အတန်းစ · မျက်နှာ Scan' %></button>
+          <button class="btn ghost" type="submit" name="mode" value="qr"><%= n.teacher_checkin_at ? 'QR ပြ' : 'အတန်းစ · QR' %></button></form>
+        <% if (n.teacher_checkin_at) { %><a class="btn ghost" href="/staff/sessions/<%= n.id %>/attendance">တက်ရောက်စာရင်း (<%= n.present %>/<%= n.enrolled %>)</a><% } %>
+        <% } else { %><span class="muted">စတင်ချိန် မတိုင်ခင် ၃၀ မိနစ်ကစပြီး "အတန်းစ" ခလုတ် ပေါ်ပါမယ်</span><% } %>
+      </div>
+    </div>
+  </div>
+  <% } else { %>
+  <div class="card note">လာမည့် အတန်း မရှိသေးပါ — Front Desk / Academic Lead က အချိန်ဇယား ထည့်ပေးပါမယ်။</div>
+  <% } %>
+
+  <% if (kpi) { %>
+  <div class="stats">
+    <a class="stat link" href="/staff/kpi"><div class="v"><%= fmt.pct(kpi.score) %></div><div class="l">ကျွန်ုပ် KPI · <%= month %></div></a>
+    <div class="stat"><div class="v"><%= kpi.taught %> / <%= kpi.scheduled %></div><div class="l">သင်ပြီး အတန်း</div></div>
+    <div class="stat"><div class="v"><%= fmt.pct(kpi.punctual) %></div><div class="l">အချိန်မှန်</div></div>
+    <div class="stat"><div class="v"><%= fmt.pct(kpi.attendance) %></div><div class="l">ကျောင်းသား တက်ရောက်</div></div>
+    <div class="stat"><div class="v"><%= kpi.rating ? kpi.rating + ' ★' : '—' %></div><div class="l">Rating (<%= kpi.ratings %>)</div></div>
+  </div>
+  <% } %>
+
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:19px;margin:0">ကျွန်ုပ်၏ အတန်းများ</h2><a href="/staff/batches" style="font-size:14px;font-weight:600">အားလုံး ›</a></div>
+      <% if (!batches.length) { %><p class="muted" style="margin:0">အတန်း မရှိသေးပါ။</p><% } %>
+      <% batches.forEach(function (b) { %>
+      <a class="bcard" href="/staff/batches/<%= b.id %>">
+        <img src="/static/img/c/<%= b.course_id %>.svg?v=<%= v %>" alt="" width="64" height="40">
+        <div style="flex:1;min-width:0"><b><%= b.name %></b><div class="muted" style="font-size:14px"><%= b.students %> ယောက် · <%= b.schedule || '' %></div></div>
+        <div class="bstat"><div>တက်ရောက် <b><%= fmt.pct(b.att) %></b></div><div class="muted">Online ၇ ရက် · <%= fmt.dur(b.study7) %></div></div>
+      </a>
+      <% }) %>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <h2 style="font-size:19px;margin:0">လာမည့် အတန်းချိန်များ</h2>
+      <% if (next.length <= 1) { %><p class="muted" style="margin:0">နောက်ထပ် အတန်း မရှိသေးပါ။</p><% } %>
+      <% next.slice(1).forEach(function (w) { %>
+      <div class="prow"><div><a href="/staff/batches/<%= w.batch_id %>" style="font-weight:700"><%= w.batch %></a><div class="muted" style="font-size:14px"><%= fmt.dt(w.starts_at) %><%= w.topic ? ' · ' + w.topic : '' %></div></div></div>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:19px;margin:0">ဂရုစိုက်ရန် ကျောင်းသား (၇ ရက် Online မလေ့လာ)</h2><a href="/staff/usage" style="font-size:14px;font-weight:600">လေ့လာချိန် ›</a></div>
+      <% if (!idle.length) { %><p class="muted" style="margin:0">အားလုံး လေ့လာနေကြပါတယ် 👍</p><% } %>
+      <% idle.forEach(function (r) { %>
+      <div class="prow"><div><a href="/staff/usage/<%= r.id %>" style="font-weight:700"><%= r.name %></a> <span class="en muted" style="font-size:13px"><%= r.student_code %></span><div class="muted" style="font-size:14px"><%= r.batch %> · နောက်ဆုံး <%= fmt.ago(r.last_seen) %></div></div>
+        <% if (r.phone) { %><a class="btn ghost small" href="tel:<%= r.phone %>">📞</a><% } %></div>
+      <% }) %>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <h2 style="font-size:19px;margin:0">ကျောင်းသား မှတ်ချက်များ</h2>
+      <% if (!ratings.length) { %><p class="muted" style="margin:0">မှတ်ချက် မရှိသေးပါ။</p><% } %>
+      <% ratings.forEach(function (r) { %>
+      <div class="quote"><div><b style="color:#B7791F"><%= '★'.repeat(r.score) %></b><span class="muted" style="font-size:13px"> · <%= r.batch %> · <%= fmt.d(r.created_at) %></span></div>“<%= r.comment %>”</div>
+      <% }) %>
+    </div>
+  </div>
+</div></main>
+</div>
+</body>
+</html>

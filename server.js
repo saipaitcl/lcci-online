@@ -69,11 +69,12 @@ const STAFF_ROLES = ['admin', 'manager', 'academic', 'frontdesk', 'teacher'];
 const TZ = 'Asia/Yangon';
 app.locals.ROLE_LABEL = ROLE_LABEL;
 app.locals.v = Date.now().toString(36); // cache-buster: new CSS/JS after every restart
+app.locals.COURSE_COLOR = { 'computer-basic': '#0B63B6', lcci: '#0E2340', excel: '#1E7A46', 'advanced-office': '#0F766E', 'graphic-design': '#C2410C', autocad: '#5B3CC4', coding: '#334155', 'digital-marketing': '#9333EA', kids: '#BE185D' };
 app.locals.fmt = {
   dt: (d) => (d ? new Date(d).toLocaleString('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) : '—'),
   d: (d) => (d ? new Date(d).toLocaleDateString('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' }) : '—'),
   time: (d) => (d ? new Date(d).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }) : '—'),
-  thb: (n) => '฿' + Number(n || 0).toLocaleString('en-US'),
+  thb: (n) => (Number(n) < 0 ? '-' : '') + '฿' + Math.abs(Number(n || 0)).toLocaleString('en-US'),
   pct: (n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : Math.round(n) + '%'),
   // seconds → "1 နာရီ 25 မိနစ်"
   dur: (sec) => { const m = Math.round((sec || 0) / 60); if (!m) return '0 မိနစ်'; const h = Math.floor(m / 60); return (h ? h + ' နာရီ ' : '') + (m % 60 ? (m % 60) + ' မိနစ်' : '').trim(); },
@@ -145,7 +146,7 @@ const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHe
 // Public home page — PM Training Center programs
 // Entry page: pick a course first, then log in
 app.get('/', (req, res) => {
-  if (req.session.user) return res.redirect(req.session.user.role === 'student' ? '/dashboard' : req.session.user.role === 'teacher' ? '/staff/batches' : '/admin');
+  if (req.session.user) return res.redirect(req.session.user.role === 'student' ? '/dashboard' : '/home');
   res.render('home', { categories: catalog.categories, STATUS: catalog.STATUS_LABEL });
 });
 app.get('/courses', (req, res) => res.render('courses', { categories: catalog.categories, STATUS: catalog.STATUS_LABEL }));
@@ -185,7 +186,7 @@ app.post('/login', loginLimiter, async (req, res, next) => {
         if (!u.interest) db.query('UPDATE users SET interest = $1 WHERE id = $2', [chosen.id, u.id]).catch(() => {});
         return res.redirect(`/course/${chosen.id}`);
       }
-      res.redirect(u.role === 'student' ? '/dashboard' : u.role === 'teacher' ? '/staff/batches' : '/admin');
+      res.redirect(u.role === 'student' ? '/dashboard' : '/home');
     });
   } catch (e) { next(e); }
 });
@@ -247,7 +248,7 @@ app.get('/dashboard', needLogin, async (req, res, next) => {
   try {
     const uid = req.session.user.id;
     const done = await getProgress(uid);
-    if (req.session.user.role !== 'student' && req.query.view !== 'student') return res.redirect(req.session.user.role === 'teacher' ? '/staff/batches' : '/admin');
+    if (req.session.user.role !== 'student' && req.query.view !== 'student') return res.redirect('/home');
     const mine = await studentCourses(uid, done);
     const myCourses = mine.map((c) => ({ course: c, levels: levelSummary(c, done) }));
     const last = (await db.query('SELECT lesson_id FROM last_lesson WHERE user_id = $1', [uid])).rows[0];
@@ -395,7 +396,7 @@ app.post('/admin/students/:id/reset', needLogin, needStaff, async (req, res, nex
     const { rows } = await db.query(`UPDATE users SET password_hash = $1 WHERE id = $2 AND role = 'student' RETURNING student_code`,
       [await bcrypt.hash(pw, 10), req.params.id]);
     req.session.flash = rows[0] ? { ok: `${rows[0].student_code} ရဲ့ Password အသစ် — ${pw}` } : { error: 'ကျောင်းသား မတွေ့ပါ။' };
-    res.redirect('/admin');
+    res.redirect(req.body.back === '/home' ? '/home' : '/admin');
   } catch (e) { next(e); }
 });
 
@@ -403,7 +404,7 @@ app.post('/admin/students/:id/approve', needLogin, needStaff, async (req, res, n
   try {
     const { rows } = await db.query(`UPDATE users SET pending = FALSE, active = TRUE WHERE id = $1 AND role = 'student' RETURNING student_code, name`, [req.params.id]);
     req.session.flash = rows[0] ? { ok: `${rows[0].name} (${rows[0].student_code}) ကို အတည်ပြုပြီးပါပြီ — အခု login ဝင်လို့ရပါပြီ။` } : { error: 'ကျောင်းသား မတွေ့ပါ။' };
-    res.redirect('/admin');
+    res.redirect(req.body.back === '/home' ? '/home' : '/admin');
   } catch (e) { next(e); }
 });
 

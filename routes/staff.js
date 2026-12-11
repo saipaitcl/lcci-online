@@ -564,4 +564,134 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
       res.redirect('/staff/people');
     } catch (e) { next(e); }
   });
+
+  // =====================================================================
+  // HOME — one page per role (MD / Staff / Teacher). Students use /dashboard.
+  // =====================================================================
+  const LOCAL_NOW = `(now() AT TIME ZONE '${TZ}')`;
+  async function todaySessions(teacherId) {
+    return (await db.query(
+      `SELECT s.id, s.batch_id, s.starts_at, s.duration_min, s.topic, s.teacher_checkin_at, b.name AS batch, b.room, b.course_id,
+              t.name AS teacher,
+              (SELECT COUNT(*) FROM enrollments e WHERE e.batch_id = s.batch_id AND e.active)::int AS enrolled,
+              (SELECT COUNT(*) FROM attendance a WHERE a.session_id = s.id)::int AS present
+         FROM class_sessions s JOIN batches b ON b.id = s.batch_id LEFT JOIN users t ON t.id = s.teacher_id
+        WHERE (s.starts_at AT TIME ZONE '${TZ}')::date = ${LOCAL_NOW}::date
+          AND ($1::int IS NULL OR s.teacher_id = $1 OR b.teacher_id = $1)
+        ORDER BY s.starts_at`, [teacherId || null])).rows.map(sessionState);
+  }
+  function sessionState(x) {
+    const st = new Date(x.starts_at).getTime(); const en = st + x.duration_min * 60000; const now = Date.now();
+    x.state = now > en ? 'done' : now >= st - 30 * 60000 ? 'live' : 'later';
+    x.canStart = now >= st - 30 * 60000 && now <= en;
+    return x;
+  }
+  async function pendingSignups() {
+    return (await db.query(
+      `SELECT id, name, phone, student_code, interest, created_at FROM users
+        WHERE role = 'student' AND pending ORDER BY created_at DESC LIMIT 8`)).rows
+      .map((u) => ({ ...u, course: (catalog.courseById[u.interest] || {}).short || '' }));
+  }
+  async function idleStudents(teacherId, limit) {
+    return (await db.query(
+      `SELECT u.id, u.name, u.student_code, u.phone, GREATEST(u.last_seen_at, u.last_login_at) AS last_seen, b.name AS batch
+         FROM enrollments e JOIN users u ON u.id = e.user_id JOIN batches b ON b.id = e.batch_id
+        WHERE e.active AND b.active AND u.active AND ($1::int IS NULL OR b.teacher_id = $1)
+          AND NOT EXISTS (SELECT 1 FROM study_time t WHERE t.user_id = u.id AND t.day >= ${LOCAL_NOW}::date - 6)
+        ORDER BY GREATEST(u.last_seen_at, u.last_login_at) NULLS FIRST LIMIT $2`, [teacherId || null, limit])).rows;
+  }
+
+  app.get('/home', needLogin, needStaff, async (req, res, next) => {
+    try {
+      const u = req.session.user;
+      const { month, start } = monthOf();
+      const sessions = await todaySessions(u.role === 'teacher' ? u.id : null);
+      const flashMsg = takeFlash(req);
+
+      // ---------------- TEACHER ----------------
+      if (u.role === 'teacher') {
+        const next = (await db.query(
+          `SELECT s.id, s.batch_id, s.starts_at, s.duration_min, s.topic, s.teacher_checkin_at, b.name AS batch, b.room, b.course_id,
+                  (SELECT COUNT(*) FROM enrollments e WHERE e.batch_id = s.batch_id AND e.active)::int AS enrolled,
+                  (SELECT COUNT(*) FROM attendance a WHERE a.session_id = s.id)::int AS present
+             FROM class_sessions s JOIN batches b ON b.id = s.batch_id
+            WHERE (s.teacher_id = $1 OR b.teacher_id = $1) AND s.starts_at + make_interval(mins => s.duration_min) > now()
+            ORDER BY s.starts_at LIMIT 6`, [u.id])).rows.map(sessionState);
+        const batches = (await db.query(
+          `SELECT b.id, b.name, b.schedule, b.course_id,
+                  (SELECT COUNT(*) FROM enrollments e WHERE e.batch_id = b.id AND e.active)::int AS students,
+                  (SELECT COUNT(*) FROM class_sessions s WHERE s.batch_id = b.id AND s.starts_at < now())::int AS held,
+                  (SELECT COUNT(*) FROM attendance a JOIN class_sessions s ON s.id = a.session_id WHERE s.batch_id = b.id)::int AS present_total,
+                  (SELECT COALESCE(SUM(t.seconds), 0) FROM study_time t JOIN enrollments e ON e.user_id = t.user_id
+                    WHERE e.batch_id = b.id AND e.active AND t.day >= ${LOCAL_NOW}::date - 6)::int AS study7
+             FROM batches b WHERE b.teacher_id = $1 AND b.active ORDER BY b.name`, [u.id])).rows;
+        batches.forEach((b) => { b.att = b.held && b.students ? (b.present_total / (b.held * b.students)) * 100 : null; });
+        const kpi = (await teacherKpi(start, u.id))[0] || null;
+        const ratings = (await db.query(
+          `SELECT r.score, r.comment, r.created_at, b.name AS batch FROM ratings r
+             JOIN class_sessions s ON s.id = r.session_id JOIN batches b ON b.id = s.batch_id
+            WHERE s.teacher_id = $1 AND r.comment IS NOT NULL AND r.comment <> '' ORDER BY r.created_at DESC LIMIT 4`, [u.id])).rows;
+        const idle = await idleStudents(u.id, 8);
+        return res.render('staff/home-teacher', { next, batches, kpi, ratings, idle, month, flash: flashMsg, active: 'home' });
+      }
+
+      // ---------------- MD (admin / manager) ----------------
+      if (['admin', 'manager'].includes(u.role)) {
+        const counts = (await db.query(
+          `SELECT (SELECT COUNT(*) FROM users WHERE role = 'student' AND active AND NOT pending)::int AS students,
+                  (SELECT COUNT(*) FROM users WHERE role = 'student' AND pending)::int AS pending,
+                  (SELECT COUNT(*) FROM batches WHERE active)::int AS batches,
+                  (SELECT COUNT(*) FROM users WHERE role IN ('teacher','academic') AND active)::int AS teachers,
+                  (SELECT COUNT(*) FROM users WHERE role = 'student' AND created_at >= $1::date)::int AS new_month,
+                  (SELECT COUNT(DISTINCT user_id) FROM study_time WHERE day >= ${LOCAL_NOW}::date - 6)::int AS learners7,
+                  (SELECT COALESCE(SUM(seconds), 0) FROM study_time WHERE day >= ${LOCAL_NOW}::date - 6)::int AS study7`, [start])).rows[0];
+        const att = (await db.query(
+          `SELECT COALESCE(SUM((SELECT COUNT(*) FROM attendance a WHERE a.session_id = s.id)), 0)::int AS present,
+                  COALESCE(SUM((SELECT COUNT(*) FROM enrollments e WHERE e.batch_id = s.batch_id AND e.active)), 0)::int AS seats
+             FROM class_sessions s WHERE s.starts_at >= now() - interval '7 days' AND s.starts_at < now()`)).rows[0];
+        const money = (await db.query(
+          `SELECT (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE for_month = $1::date)::int AS income,
+                  (SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE spent_on >= $1::date AND spent_on < $1::date + interval '1 month')::int AS expenses,
+                  (SELECT COALESCE(SUM(b.monthly_fee), 0) FROM enrollments e JOIN batches b ON b.id = e.batch_id
+                    WHERE e.active AND b.active AND (b.start_date IS NULL OR b.start_date < $1::date + interval '1 month'))::int AS due`, [start])).rows[0];
+        const teachers = await teacherKpi(start, null);
+        money.teacherPay = teachers.reduce((a, t) => a + t.pay, 0);
+        money.profit = money.income - money.expenses - money.teacherPay;
+        money.outstanding = Math.max(0, money.due - money.income);
+        const byCourse = (await db.query(
+          `SELECT b.course_id, COUNT(DISTINCT e.user_id)::int AS n FROM enrollments e JOIN batches b ON b.id = e.batch_id
+            WHERE e.active AND b.active GROUP BY b.course_id`)).rows;
+        const interest = (await db.query(
+          `SELECT interest AS course_id, COUNT(*)::int AS n FROM users WHERE role = 'student' AND interest IS NOT NULL GROUP BY interest`)).rows;
+        const courses = catalog.courses.map((c) => ({
+          id: c.id, no: c.no, short: c.short,
+          enrolled: (byCourse.find((x) => x.course_id === c.id) || {}).n || 0,
+          interest: (interest.find((x) => x.course_id === c.id) || {}).n || 0
+        }));
+        const cMax = Math.max(1, ...courses.map((c) => Math.max(c.enrolled, c.interest)));
+        courses.forEach((c) => { c.pe = Math.round(c.enrolled / cMax * 100); c.pi = Math.round(c.interest / cMax * 100); });
+        const pending = await pendingSignups();
+        return res.render('staff/home-md', { counts, att, money, teachers, courses, sessions, pending, month, flash: flashMsg, active: 'home' });
+      }
+
+      // ---------------- STAFF (front desk / academic lead) ----------------
+      const pending = await pendingSignups();
+      let unpaid = [];
+      if (u.role === 'frontdesk') {
+        unpaid = (await db.query(
+          `SELECT u.id AS user_id, u.name, u.student_code, u.phone, b.name AS batch, b.monthly_fee AS due,
+                  COALESCE((SELECT SUM(amount) FROM payments p WHERE p.user_id = u.id AND p.batch_id = b.id AND p.for_month = $1::date), 0)::int AS paid
+             FROM enrollments e JOIN users u ON u.id = e.user_id JOIN batches b ON b.id = e.batch_id
+            WHERE e.active AND b.active AND b.monthly_fee > 0 AND (b.start_date IS NULL OR b.start_date < ($1::date + interval '1 month'))
+            ORDER BY b.name, u.name`, [start])).rows.filter((r) => r.paid < r.due);
+      }
+      const idle = await idleStudents(null, 10);
+      const week = (await db.query(
+        `SELECT s.id, s.batch_id, s.starts_at, b.name AS batch, t.name AS teacher, s.teacher_checkin_at
+           FROM class_sessions s JOIN batches b ON b.id = s.batch_id LEFT JOIN users t ON t.id = s.teacher_id
+          WHERE s.starts_at > now() AND s.starts_at < now() + interval '7 days' AND (s.starts_at AT TIME ZONE '${TZ}')::date > ${LOCAL_NOW}::date
+          ORDER BY s.starts_at LIMIT 10`)).rows;
+      res.render('staff/home-staff', { sessions, pending, unpaid, idle, week, month, flash: flashMsg, active: 'home' });
+    } catch (e) { next(e); }
+  });
 };
