@@ -106,6 +106,28 @@ const categories = [
     ]
   },
   {
+    id: 'marketing', name: 'Marketing & Content', en: 'Marketing & Content',
+    desc: 'ဖုန်း / Camera နဲ့ ရိုက်၊ Edit လုပ်၊ TikTok / Facebook မှာ ရောင်းအား တက်အောင်',
+    courses: [
+      {
+        id: 'digital-marketing', no: '09', title: 'Digital Marketing & Content Creation', short: 'Digital Marketing', status: 'open',
+        desc: 'Camera / ဖုန်းဖြင့် ဓာတ်ပုံ၊ ဗီဒီယို ရိုက်နည်း၊ အလင်း၊ အသံ၊ Script၊ CapCut Editing၊ TikTok နဲ့ Facebook အသုံးပြုနည်း၊ Content Plan — လက်တွေ့', duration: '',
+        levels: [{ n: 1, name: 'Digital Marketing & Content Creation', desc: 'ရိုက် → Edit → တင် → တိုင်းတာ', lessons: outline('mk', [
+          ['Digital Marketing အခြေခံ', 'Digital Marketing Basics', 'ဘယ်သူ့ကို၊ ဘယ် Platform မှာ၊ ဘာပြောမလဲ'],
+          ['Camera အခြေခံ', 'Camera Basics — Exposure', 'ISO၊ Shutter၊ Aperture — အလင်း သုံးချက်'],
+          ['ဖုန်းဖြင့် ရိုက်နည်း', 'Mobile Photography & Video', 'Setting၊ Focus/Exposure lock၊ 9:16 ဒေါင်လိုက်'],
+          ['အလင်းနဲ့ Composition', 'Lighting & Composition', 'ပစ္စည်းပုံ၊ လူပုံ လှအောင် နေရာချ'],
+          ['အသံ ကောင်းအောင်', 'Audio for Video', 'Mic ရွေးနည်း၊ ဆူညံသံ ရှောင်နည်း'],
+          ['Script နဲ့ Hook', 'Scriptwriting & Hooks', 'ပထမ ၃ စက္ကန့်မှာ လူကို ရပ်ကြည့်စေ'],
+          ['CapCut နဲ့ Edit လုပ်နည်း', 'Video Editing with CapCut', 'ဖြတ်၊ စာတန်းထိုး၊ သီချင်း၊ Export'],
+          ['TikTok အသုံးပြုနည်း', 'TikTok for Business', 'Account၊ Profile၊ တင်နည်း၊ Hashtag၊ LIVE'],
+          ['Facebook Page နဲ့ Boost', 'Facebook Page, Reels & Ads', 'Page ပြင်ဆင်၊ Reels၊ Boost ပိုက်ဆံ မဖြုန်းနည်း'],
+          ['Content Plan နဲ့ Analytics', 'Content Calendar & Analytics', 'လစဉ် အစီအစဉ်၊ ကိန်းဂဏန်း ဖတ်ပြီး ပြင်']
+        ]) }]
+      }
+    ]
+  },
+  {
     id: 'coding', name: 'Coding & Kids', en: 'Coding & Kids',
     desc: 'ယုတ္တိ စဉ်းစားမှု နဲ့ ကလေးများအတွက် ကွန်ပျူတာ',
     courses: [
