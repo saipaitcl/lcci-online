@@ -512,6 +512,7 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
       const name = String(req.body.name || '').trim();
       const code = String(req.body.code || '').trim().toLowerCase();
       const role = String(req.body.role || 'teacher');
+      if (/^pm\d+$/.test(code)) { flash(req, 'error', 'PM + ဂဏန်း ပုံစံ ID ကို ကျောင်းသားများအတွက် သီးသန့် ထားပါတယ် — တခြား Login ID ရွေးပါ။'); return res.redirect('/staff/people'); }
       if (!name || !/^[a-z0-9._-]{3,30}$/.test(code) || !['manager', 'academic', 'frontdesk', 'teacher'].includes(role) || !canTouch(req, role)) {
         flash(req, 'error', 'အမည်၊ Login ID (အင်္ဂလိပ်စာ/ဂဏန်း ၃ လုံးအထက်၊ space မပါ) နဲ့ ရာထူး မှန်အောင် ထည့်ပါ။');
         return res.redirect('/staff/people');

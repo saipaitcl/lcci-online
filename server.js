@@ -162,7 +162,8 @@ app.post('/login', loginLimiter, async (req, res, next) => {
     const pw = String(req.body.password || '');
     const chosen = catalog.courseById[req.body.course] || null;
     const { rows } = await db.query(
-      'SELECT * FROM users WHERE upper(student_code) = upper($1) OR phone = $2 LIMIT 1', [id, normPhone(id)]);
+      `SELECT * FROM users WHERE upper(student_code) = upper($1) OR upper(old_code) = upper($3) OR phone = $2
+       ORDER BY (upper(student_code) = upper($1)) DESC LIMIT 1`, [normCode(id), normPhone(id), id]);
     const u = rows[0];
     if (!u || !(await bcrypt.compare(pw, u.password_hash))) {
       return res.status(401).render('login', { error: 'ID သို့မဟုတ် Password မှားနေပါတယ်။', last: id, chosen });
@@ -193,10 +194,21 @@ app.post('/logout', (req, res) => req.session.destroy(() => res.redirect('/login
 
 // ---------- self sign-up (teacher approves before first login) ----------
 function normPhone(v) { return String(v || '').replace(/[\s-]/g, '').replace(/^\+?95/, '0'); }
+// Student IDs: PM001, PM002 … (PM1000 after PM999). Skips any number already taken by hand.
 async function giveCode(userId) {
-  const code = 'LCCI-' + String(userId).padStart(4, '0');
-  await db.query('UPDATE users SET student_code = $1 WHERE id = $2', [code, userId]);
-  return code;
+  for (let i = 0; i < 50; i++) {
+    const n = (await db.query("SELECT nextval('student_no_seq')::int AS n")).rows[0].n;
+    const code = 'PM' + String(n).padStart(3, '0');
+    const r = await db.query(
+      'UPDATE users SET student_code = $1 WHERE id = $2 AND NOT EXISTS (SELECT 1 FROM users WHERE upper(student_code) = $1) RETURNING id', [code, userId]);
+    if (r.rowCount) return code;
+  }
+  throw new Error('could not assign student code');
+}
+// "pm1", "PM 01", "pm001" → "PM001"
+function normCode(v) {
+  const m = String(v || '').trim().match(/^pm\s*-?\s*0*(\d+)$/i);
+  return m ? 'PM' + m[1].padStart(3, '0') : String(v || '').trim();
 }
 const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false,
   handler: (req, res) => res.status(429).render('register', { error: 'ကြိုးစားမှု များလွန်းပါတယ်။ ခဏနေမှ ပြန်ကြိုးစားပါ။', done: null, form: {}, courses: catalog.courses.filter((c) => c.status === 'open') }) });
@@ -364,7 +376,7 @@ app.post('/admin/students', needLogin, needStaff, async (req, res, next) => {
     const name = String(req.body.name || '').trim();
     const phone = String(req.body.phone || '').trim() || null;
     if (!name) { req.session.flash = { error: 'အမည် ထည့်ပါ။' }; return res.redirect('/admin'); }
-    const wanted = String(req.body.code || '').trim();
+    const wanted = normCode(req.body.code);
     const pw = randomPassword();
     const ins = await db.query('INSERT INTO users (student_code, phone, name, password_hash) VALUES ($1, $2, $3, $4) RETURNING id',
       [wanted || 'TMP-' + crypto.randomBytes(6).toString('hex'), phone ? normPhone(phone) : null, name, await bcrypt.hash(pw, 10)]);

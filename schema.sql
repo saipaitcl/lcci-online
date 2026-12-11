@@ -157,3 +157,18 @@ CREATE TABLE IF NOT EXISTS study_time (
 );
 CREATE INDEX IF NOT EXISTS study_time_day ON study_time (day);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;
+
+-- ===== Student IDs: PM001, PM002 … =====
+-- Old auto IDs (LCCI-0001) are renumbered once, in sign-up order; the old ID is kept in old_code so it still logs in.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS old_code TEXT;
+CREATE SEQUENCE IF NOT EXISTS student_no_seq;
+DO $$
+DECLARE r RECORD; n INT;
+BEGIN
+  SELECT COALESCE(MAX(substring(student_code FROM '^PM(\d+)$')::int), 0) INTO n FROM users WHERE student_code ~ '^PM\d+$';
+  FOR r IN SELECT id FROM users WHERE role = 'student' AND student_code ~ '^LCCI-\d+$' ORDER BY id LOOP
+    n := n + 1;
+    UPDATE users SET old_code = COALESCE(old_code, student_code), student_code = 'PM' || lpad(n::text, 3, '0') WHERE id = r.id;
+  END LOOP;
+  IF n > 0 THEN PERFORM setval('student_no_seq', n, true); ELSE PERFORM setval('student_no_seq', 1, false); END IF;
+END $$;
