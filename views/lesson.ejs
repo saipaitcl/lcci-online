@@ -60,6 +60,13 @@
     <% } %>
   </section>
 
+  <% if (c.visualsHtml) { %>
+  <section id="vis" class="card sec infog">
+    <div class="k">ပုံနဲ့ မြင်အောင် · Infographic နဲ့ နမူနာ စာရွက်များ</div>
+    <div class="vz-wrap"><%- c.visualsHtml %></div>
+  </section>
+  <% } %>
+
   <section id="s2" class="card sec">
     <div class="k">အဆင့် ၂ · ဘာကြောင့်လဲ</div>
     <h2><%= c.why.heading %></h2>
