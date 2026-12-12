@@ -496,3 +496,22 @@ tr.idle td { background: #FFFBEF; }
 .qopt { display: flex; gap: 10px; align-items: center; }
 .qopt input[type=radio] { width: 22px; height: 22px; flex: none; accent-color: #1E7A46; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ===== Detailed lessons ===== */
+.deep { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+.dsec h3 { font-size: 18px; margin: 0 0 6px; display: flex; gap: 10px; align-items: center; }
+.dsec .dn { width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: var(--gold); font-size: 14px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.dsec p { margin: 0; line-height: 1.9; }
+.subh { font-size: 18px; margin: 18px 0 4px; }
+.mistakes { display: flex; flex-direction: column; gap: 12px; }
+.mk { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.mk > div { display: flex; gap: 10px; padding: 12px 14px; line-height: 1.75; }
+.mk span { font-weight: 800; font-size: 18px; flex: none; }
+.mk .bad { background: #FDF1F0; } .mk .bad span { color: #B42318; }
+.mk .good { background: #EEF8F2; } .mk .good span { color: #1E7A46; }
+@media (max-width: 640px) { .mk { grid-template-columns: 1fr; } }
+.practice { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 14px; }
+.practice li { line-height: 1.8; }
+.practice details { margin-top: 6px; }
+.practice summary { cursor: pointer; font-weight: 700; color: #0B63B6; min-height: 32px; }
+.practice .pa { background: #F7F9FC; border-radius: 12px; padding: 10px 14px; margin-top: 6px; }

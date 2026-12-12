@@ -165,13 +165,22 @@ const categories = [
 
 // ---------- lookups ----------
 const written = require('./written');
+const deep = require('./deep');
 const courses = [];
 const allLessons = [];
 for (const cat of categories) {
   for (const c of cat.courses) {
     c.category = cat.id;
     c.categoryName = cat.name;
-    c.levels.forEach((lv) => lv.lessons.forEach((ls) => { if (!ls.content && written[ls.id]) ls.content = written[ls.id]; }));
+    c.levels.forEach((lv) => lv.lessons.forEach((ls) => {
+      if (!ls.content && written[ls.id]) ls.content = written[ls.id];
+      const d = deep[ls.id];
+      if (ls.content && d && !ls.content.deep) {
+        ls.content.deep = d.deep; ls.content.examples = d.examples; ls.content.mistakes = d.mistakes; ls.content.practice = d.practice;
+        ls.content.quiz = ls.content.quiz.concat(d.quiz);
+        ls.minutes = Math.max(ls.minutes || 0, 30);
+      }
+    }));
     c.lessonCount = c.levels.reduce((a, l) => a + l.lessons.length, 0);
     c.writtenCount = c.levels.reduce((a, l) => a + l.lessons.filter((x) => x.content).length, 0);
     courses.push(c);

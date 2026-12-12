@@ -1,0 +1,22 @@
+<%# one worked example: needs ex %>
+    <div class="example">
+      <div style="font-size:17px;font-weight:700"><%= ex.title %></div>
+      <ol><% ex.steps.forEach(function (s) { %><li><%- s %></li><% }) %></ol>
+      <% if (ex.tAccounts) { %>
+      <div class="taccs">
+        <% ex.tAccounts.forEach(function (t) { %>
+        <div class="tacc"><div class="h"><%= t.name %></div><div class="b">
+          <div><small>Dr</small><% t.dr.forEach(function (x) { %><b><%= x %></b><br><% }) %></div>
+          <div><small>Cr</small><% t.cr.forEach(function (x) { %><b><%= x %></b><br><% }) %></div>
+        </div></div>
+        <% }) %>
+      </div>
+      <% } %>
+      <% if (ex.table) { %>
+      <div class="tbl"><table>
+        <thead><tr><% ex.table.headers.forEach(function (h) { %><th scope="col"><%= h %></th><% }) %></tr></thead>
+        <tbody><% ex.table.rows.forEach(function (r) { %><tr><% r.forEach(function (cell) { %><td><%= cell %></td><% }) %></tr><% }) %></tbody>
+      </table></div>
+      <% } %>
+      <% if (ex.check) { %><div class="check"><%= ex.check %></div><% } %>
+    </div>

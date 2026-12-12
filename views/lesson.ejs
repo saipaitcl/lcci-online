@@ -51,6 +51,13 @@
     <h2><%= c.what.heading %></h2>
     <p><%- c.what.body %></p>
     <% if (c.what.example) { %><div class="tip"><%- c.what.example %></div><% } %>
+    <% if (c.deep && c.deep.length) { %>
+    <div class="deep">
+      <% c.deep.forEach(function (d, di) { %>
+      <div class="dsec"><h3><span class="dn"><%= di + 1 %></span><%= d.h %></h3><p><%- d.b %></p></div>
+      <% }) %>
+    </div>
+    <% } %>
   </section>
 
   <section id="s2" class="card sec">
@@ -70,28 +77,10 @@
       <% }) %>
     </div>
     <% } %>
-    <% var ex = c.how.example; if (ex) { %>
-    <div class="example">
-      <div style="font-size:17px;font-weight:700"><%= ex.title %></div>
-      <ol><% ex.steps.forEach(function (s) { %><li><%- s %></li><% }) %></ol>
-      <% if (ex.tAccounts) { %>
-      <div class="taccs">
-        <% ex.tAccounts.forEach(function (t) { %>
-        <div class="tacc"><div class="h"><%= t.name %></div><div class="b">
-          <div><small>Dr</small><% t.dr.forEach(function (x) { %><b><%= x %></b><br><% }) %></div>
-          <div><small>Cr</small><% t.cr.forEach(function (x) { %><b><%= x %></b><br><% }) %></div>
-        </div></div>
-        <% }) %>
-      </div>
-      <% } %>
-      <% if (ex.table) { %>
-      <div class="tbl"><table>
-        <thead><tr><% ex.table.headers.forEach(function (h) { %><th scope="col"><%= h %></th><% }) %></tr></thead>
-        <tbody><% ex.table.rows.forEach(function (r) { %><tr><% r.forEach(function (cell) { %><td><%= cell %></td><% }) %></tr><% }) %></tbody>
-      </table></div>
-      <% } %>
-      <% if (ex.check) { %><div class="check"><%= ex.check %></div><% } %>
-    </div>
+    <% if (c.how.example) { %><%- include('partials/example', { ex: c.how.example }) %><% } %>
+    <% if (c.examples && c.examples.length) { %>
+    <h3 class="subh">ထပ်ဆောင်း ဥပမာများ</h3>
+    <% c.examples.forEach(function (ex2) { %><%- include('partials/example', { ex: ex2 }) %><% }) %>
     <% } %>
     <% if (c.how.glossary) { %>
     <details class="gloss"><summary>စကားလုံး အဓိပ္ပာယ် (Glossary)</summary>
@@ -99,6 +88,29 @@
     </details>
     <% } %>
   </section>
+
+  <% if (c.mistakes && c.mistakes.length) { %>
+  <section class="card sec">
+    <div class="k">သတိ · အဖြစ်များတဲ့ အမှားများ</div>
+    <div class="mistakes">
+      <% c.mistakes.forEach(function (m) { %>
+      <div class="mk"><div class="bad"><span>✗</span><div><%- m.wrong %></div></div><div class="good"><span>✓</span><div><%- m.right %></div></div></div>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (c.practice && c.practice.length) { %>
+  <section class="card sec">
+    <div class="k">လက်တွေ့ လေ့ကျင့်ခန်း</div>
+    <p class="muted" style="margin:0">စာရွက်ပေါ်မှာ (သို့) Excel မှာ ကိုယ်တိုင် အရင်တွက်ပါ — ပြီးမှ အဖြေကို ဖွင့်ကြည့်ပါ။</p>
+    <ol class="practice">
+      <% c.practice.forEach(function (pq) { %>
+      <li><div class="pq"><%- pq.q %></div><details><summary>အဖြေ ကြည့်ရန်</summary><div class="pa"><%- pq.a %></div></details></li>
+      <% }) %>
+    </ol>
+  </section>
+  <% } %>
 
   <% if (c.note) { %>
   <section class="card sec tnote">
