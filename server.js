@@ -33,7 +33,9 @@ app.use(helmet({
       styleSrcAttr: ["'unsafe-inline'"], // small inline style="" attributes in the templates
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
       scriptSrc: ["'self'"],
-      imgSrc: ["'self'", 'data:']
+      imgSrc: ["'self'", 'data:', 'https://i.ytimg.com'],
+      mediaSrc: ["'self'", 'blob:'],
+      frameSrc: ['https://www.youtube-nocookie.com', 'https://www.youtube.com']
     }
   }
 }));
@@ -306,7 +308,7 @@ app.get('/course/:id', async (req, res, next) => {
       ...l, n: i + 1,
       state: lv.locked ? 'locked' : done[l.id] ? 'done' : (firstOpen && firstOpen.id === l.id && req.session.user ? 'now' : 'open')
     })) : [];
-    res.render('course', { c, levels, lv, lessons, STATUS: catalog.STATUS_LABEL, active: 'course' });
+    res.render('course', { c, levels, lv, lessons, vcount: await app.locals.videoCounts(), STATUS: catalog.STATUS_LABEL, active: 'course' });
   } catch (e) { next(e); }
 });
 
@@ -324,7 +326,9 @@ app.get('/lesson/:id', needLogin, async (req, res, next) => {
     const c = catalog.courseById[lesson.courseId];
     const lv = c.levels.find((l) => l.n === lesson.level);
     const { prev, next: nxt } = catalog.neighbours(lesson.id);
-    res.render('lesson', { lesson, crs: c, lv, prev, next: nxt, done: !!done[lesson.id], active: 'course' });
+    const videos = await app.locals.lessonVideos(lesson.id);
+    const canEdit = ['admin', 'manager', 'academic', 'teacher'].includes(req.session.user.role);
+    res.render('lesson', { lesson, crs: c, lv, prev, next: nxt, done: !!done[lesson.id], videos, canEdit, active: 'course' });
   } catch (e) { next(e); }
 });
 
@@ -430,6 +434,7 @@ require('./routes/staff')(app, { db, bcrypt, crypto, needLogin, needStaff, needR
 require('./routes/face')(app, { db, needLogin, needStaff, TZ });
 require('./routes/usage')(app, { db, needLogin, needStaff, TZ, catalog });
 require('./routes/vouchers')(app, { db, needLogin, TZ, catalog, STAFF_ROLES });
+require('./routes/lessons-admin')(app, { db, needLogin, needRole, catalog });
 app.get('/admin/teachers', (req, res) => res.redirect('/staff/people'));
 
 // ---------- errors ----------
@@ -440,5 +445,9 @@ app.use((err, req, res, _next) => {
 });
 
 db.migrate()
-  .then(() => app.listen(PORT, () => console.log(`LCCI Online running on http://localhost:${PORT}`)))
+  .then(() => app.locals.loadLessonEdits())
+  .then(() => {
+    const server = app.listen(PORT, () => console.log(`LCCI Online running on http://localhost:${PORT}`));
+    server.requestTimeout = 60 * 60 * 1000; // big video uploads on slow connections
+  })
   .catch((e) => { console.error('Database error:', e.message); process.exit(1); });

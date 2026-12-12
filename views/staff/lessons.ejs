@@ -1,0 +1,41 @@
+<%- include('../partials/head', { title: 'သင်ခန်းစာ ပြင်ရန်' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap">
+  <div>
+    <h1>သင်ခန်းစာ ပြင်ရန် နှင့် ဗီဒီယို ထည့်ရန်</h1>
+    <p class="muted" style="margin:2px 0 0">သင်ခန်းစာ တစ်ခုချင်းကို ဝင်ပြီး ဗီဒီယို ထည့်၊ စာသား နဲ့ Quiz ပြင်လို့ရပါတယ်။ သိမ်းတာနဲ့ ကျောင်းသားတွေ ချက်ချင်း မြင်ရပါမယ်။</p>
+  </div>
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+  <nav class="ctabs" aria-label="သင်တန်း">
+    <% courses.forEach(function (c) { %><a href="/staff/lessons?course=<%= c.id %>" class="<%= c.id === course.id ? 'on' : '' %>" style="--cc:<%= COURSE_COLOR[c.id] || '#0E2340' %>"><span class="en"><%= c.no %></span> <%= c.short %></a><% }) %>
+  </nav>
+  <% var all = 0, withV = 0, ed = 0; course.levels.forEach(function (lv) { lv.lessons.forEach(function (ls) { all++; if (counts[ls.id]) withV++; if (ls.edited) ed++; }); }); %>
+  <div class="stats">
+    <div class="stat"><div class="v"><%= all %></div><div class="l">သင်ခန်းစာ</div></div>
+    <div class="stat"><div class="v"><%= withV %> / <%= all %></div><div class="l">ဗီဒီယို ပါပြီး</div></div>
+    <div class="stat"><div class="v"><%= ed %></div><div class="l">ပြင်ဆင်ပြီး</div></div>
+  </div>
+  <% course.levels.forEach(function (lv) { %>
+  <div class="card tablewrap" style="padding:8px">
+    <% if (course.levels.length > 1) { %><h2 style="font-size:18px;padding:8px 12px 0;margin:0">Level <%= lv.n %> — <%= lv.name %></h2><% } %>
+    <table class="list">
+      <thead><tr><th scope="col">#</th><th scope="col">သင်ခန်းစာ</th><th scope="col">ဗီဒီယို</th><th scope="col">ပြင်ဆင်မှု</th><th scope="col"></th></tr></thead>
+      <tbody>
+      <% lv.lessons.forEach(function (ls, i) { %>
+      <tr>
+        <td class="en"><%= i + 1 %></td>
+        <td><b><%= ls.title %></b><div class="en muted" style="font-size:13px"><%= ls.en %></div></td>
+        <td><% if (counts[ls.id]) { %><span class="pill done">▶ <%= counts[ls.id] %></span><% } else { %><span class="pill locked">မရှိသေး</span><% } %></td>
+        <td style="font-size:14px"><% if (ls.edited) { %><span class="pill now">ပြင်ပြီး</span> <span class="muted"><%= ls.edited.by || '' %> · <%= fmt.d(ls.edited.at) %></span><% } else { %><span class="muted">မူလ</span><% } %></td>
+        <td style="white-space:nowrap"><a class="btn gold small" href="/staff/lessons/<%= ls.id %>">✏️ ပြင်မည်</a> <a class="btn ghost small" href="/lesson/<%= ls.id %>">ကြည့်မည်</a></td>
+      </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% }) %>
+</div></main>
+</div>
+</body>
+</html>

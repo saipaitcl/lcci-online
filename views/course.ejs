@@ -44,7 +44,7 @@
       <% if (link) { %><a href="/lesson/<%= ls.id %>" class="<%= ls.state %>"><% } else { %><div class="row"><% } %>
         <div class="num <%= ls.state %>"><%= ls.n %></div>
         <div class="txt">
-          <div class="tt"><%= ls.title %> <span class="en">· <%= ls.en %></span></div>
+          <div class="tt"><%= ls.title %> <span class="en">· <%= ls.en %></span><% if (vcount[ls.id]) { %> <span class="vbadge">▶ ဗီဒီယို <%= vcount[ls.id] %></span><% } %></div>
           <div class="muted" style="font-size:15px"><%= ls.simple %></div>
         </div>
         <span class="pill <%= ls.state %>"><%= label %></span>

@@ -16,6 +16,7 @@
       <%- item('/home', 'home', 'ပင်မစာမျက်နှာ', I.home) %>
       <%- item('/staff/batches', 'batches', r === 'teacher' ? 'ကျွန်ုပ်၏ အတန်းများ' : 'အတန်းများ', I.cal) %>
       <%- item('/admin', 'admin', 'ကျောင်းသားများ', I.users) %>
+      <% if (['admin', 'manager', 'academic', 'teacher'].indexOf(user.role) > -1) { %><%- item('/staff/lessons', 'lessons', 'သင်ခန်းစာ ပြင်ရန်', '<path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path>') %><% } %>
       <%- item('/staff/usage', 'usage', 'လေ့လာချိန်', '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>') %>
       <% if (r !== 'frontdesk') { %><%- item('/staff/kpi', 'kpi', r === 'teacher' ? 'ကျွန်ုပ်၏ KPI' : 'ဆရာ KPI', I.chart) %><% } %>
       <% if (['admin','manager','frontdesk'].includes(r)) { %><%- item('/staff/finance', 'finance', 'ငွေကြေး', I.money) %><% } %>

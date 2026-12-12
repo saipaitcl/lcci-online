@@ -188,3 +188,27 @@ BEGIN
   SELECT MAX(voucher_no) INTO m FROM enrollments;
   IF m IS NOT NULL THEN PERFORM setval('enroll_voucher_seq', m, true); END IF;
 END $$;
+
+-- ===== Lesson videos & lesson edits (staff can revise lessons on the website) =====
+CREATE TABLE IF NOT EXISTS lesson_videos (
+  id          SERIAL PRIMARY KEY,
+  lesson_id   TEXT NOT NULL,
+  title       TEXT NOT NULL,
+  kind        TEXT NOT NULL CHECK (kind IN ('file', 'youtube')),
+  file_name   TEXT,
+  orig_name   TEXT,
+  mime        TEXT,
+  size_bytes  BIGINT,
+  youtube_id  TEXT,
+  duration_sec INTEGER,
+  sort        INTEGER NOT NULL DEFAULT 0,
+  uploaded_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS lesson_videos_lesson ON lesson_videos (lesson_id, sort);
+CREATE TABLE IF NOT EXISTS lesson_edits (
+  lesson_id  TEXT PRIMARY KEY,
+  data       JSONB NOT NULL,
+  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

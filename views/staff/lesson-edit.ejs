@@ -1,0 +1,114 @@
+<%- include('../partials/head', { title: 'ပြင်ရန် — ' + ls.title }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap narrow">
+  <div>
+    <div class="crumb"><a href="/staff/lessons?course=<%= crs.id %>">သင်ခန်းစာ ပြင်ရန်</a> › <%= crs.short %><%= crs.levels.length > 1 ? ' · Level ' + ls.level : '' %> · သင်ခန်းစာ <%= ls.index + 1 %></div>
+    <h1><%= ls.title %></h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+      <a class="btn ghost small" href="/lesson/<%= ls.id %>" target="_blank" rel="noopener">👁 ကျောင်းသား မြင်ကွင်း</a>
+      <a class="btn ghost small" href="#videos">📺 ဗီဒီယို (<%= videos.length %>)</a><a class="btn ghost small" href="#text">📝 စာသား</a><a class="btn ghost small" href="#quiz">❓ Quiz</a>
+    </div>
+  </div>
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+  <% if (flash && flash.error) { %><div class="alert error" role="alert"><%= flash.error %></div><% } %>
+
+  <!-- ===== Videos ===== -->
+  <section id="videos" class="card" style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="font-size:20px;margin:0">📺 ဗီဒီယို</h2>
+    <% if (!videos.length) { %><p class="muted" style="margin:0">ဗီဒီယို မရှိသေးပါ။ အောက်မှာ ဖိုင်တင် (သို့) YouTube link ထည့်ပါ။</p><% } %>
+    <% videos.forEach(function (vd, i) { %>
+    <div class="vrow">
+      <div class="vthumb"><% if (vd.kind === 'youtube') { %><img src="https://i.ytimg.com/vi/<%= vd.youtube_id %>/mqdefault.jpg" alt="" width="120" height="68"><% } else { %><span>▶</span><% } %></div>
+      <div style="flex:1;min-width:0">
+        <form method="post" action="/staff/videos/<%= vd.id %>/rename" class="vrename"><input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input name="title" value="<%= vd.title %>" maxlength="150" aria-label="ဗီဒီယို ခေါင်းစဉ်"><button class="btn ghost small" type="submit">သိမ်း</button></form>
+        <div class="muted" style="font-size:13px"><%= vd.kind === 'youtube' ? 'YouTube' : (vd.orig_name || 'ဖိုင်') %><%= vd.size_bytes ? ' · ' + (vd.size_bytes / 1048576).toFixed(1) + ' MB' : '' %><%= vd.duration_sec ? ' · ' + Math.floor(vd.duration_sec / 60) + ':' + String(vd.duration_sec % 60).padStart(2, '0') : '' %> · <%= vd.uploader || '' %> · <%= fmt.d(vd.created_at) %></div>
+      </div>
+      <div class="vact">
+        <form method="post" action="/staff/videos/<%= vd.id %>/up"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit" <%= i === 0 ? 'disabled' : '' %> aria-label="အပေါ်ရွှေ့">↑</button></form>
+        <form method="post" action="/staff/videos/<%= vd.id %>/down"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit" <%= i === videos.length - 1 ? 'disabled' : '' %> aria-label="အောက်ရွှေ့">↓</button></form>
+        <form method="post" action="/staff/videos/<%= vd.id %>/delete" class="confirm" data-msg="ဒီဗီဒီယိုကို ဖျက်မှာ သေချာလား?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">ဖျက်</button></form>
+      </div>
+    </div>
+    <% }) %>
+
+    <div class="vadd">
+      <form id="upform" class="vbox" action="/staff/lessons/<%= ls.id %>/videos/upload" data-max="<%= maxMb %>">
+        <h3>ဗီဒီယိုဖိုင် တင်ရန်</h3>
+        <div class="field"><label for="vfile">ဖိုင် (MP4 အကြံပြု · အများဆုံး <%= maxMb %> MB)</label><input id="vfile" name="video" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" required></div>
+        <div class="field"><label for="vtitle">ခေါင်းစဉ်</label><input id="vtitle" name="title" maxlength="150" placeholder="<%= ls.title %>"></div>
+        <div class="upbar" hidden><div></div><span>0%</span></div>
+        <div id="upmsg" class="muted" role="status" style="font-size:14px"></div>
+        <button class="btn gold" type="submit" id="upbtn">⬆ တင်မည်</button>
+        <p class="muted" style="font-size:13px;margin:0">ဖုန်းနဲ့ ရိုက်ထားရင် CapCut ကနေ 1080p · MP4 နဲ့ Export လုပ်ပြီးမှ တင်ပါ — ဖိုင် သေးပြီး ကျောင်းသားတွေ ဖုန်းနဲ့ ကြည့်ရ မြန်ပါတယ်။</p>
+      </form>
+      <form class="vbox" method="post" action="/staff/lessons/<%= ls.id %>/videos/link">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <h3>YouTube link ထည့်ရန်</h3>
+        <div class="field"><label for="yurl">YouTube link</label><input id="yurl" name="url" required placeholder="https://youtu.be/…"></div>
+        <div class="field"><label for="ytitle">ခေါင်းစဉ်</label><input id="ytitle" name="title" maxlength="150" placeholder="<%= ls.title %>"></div>
+        <button class="btn ghost" type="submit">+ ထည့်မည်</button>
+        <p class="muted" style="font-size:13px;margin:0">ဗီဒီယို ရှည်/ကြီး ရင် YouTube မှာ <b>Unlisted</b> နဲ့ တင်ပြီး link ထည့်ရင် Server နေရာ မကုန်ပါ။</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Text ===== -->
+  <form id="text" class="card ledit" method="post" action="/staff/lessons/<%= ls.id %>/text">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+      <h2 style="font-size:20px;margin:0">📝 စာသား</h2>
+      <span class="muted" style="font-size:13px"><b>**စာလုံးထူ**</b> · <code>`code`</code> · Enter = စာကြောင်းအသစ်</span>
+    </div>
+    <div class="g2">
+      <div class="field"><label>ခေါင်းစဉ် (မြန်မာ)</label><input name="title" value="<%= form.title %>" maxlength="120" required></div>
+      <div class="field"><label>ခေါင်းစဉ် (English)</label><input name="en" value="<%= form.en %>" maxlength="120"></div>
+    </div>
+    <div class="field"><label>အကျဉ်း (သင်တန်းစာမျက်နှာမှာ ပြ)</label><input name="simple" value="<%= form.simple %>" maxlength="200"></div>
+    <fieldset><legend>၁ · ဘာလဲ</legend>
+      <div class="field"><label>ခေါင်းစဉ်</label><input name="whatHeading" value="<%= form.whatHeading %>" maxlength="200"></div>
+      <div class="field"><label>ရှင်းလင်းချက်</label><textarea name="whatBody" rows="6" required><%= form.whatBody %></textarea></div>
+      <div class="field"><label>နေ့စဉ်ဘဝ ဥပမာ</label><textarea name="whatExample" rows="3"><%= form.whatExample %></textarea></div>
+    </fieldset>
+    <fieldset><legend>၂ · ဘာကြောင့်လဲ</legend>
+      <div class="field"><label>ခေါင်းစဉ်</label><input name="whyHeading" value="<%= form.whyHeading %>" maxlength="200"></div>
+      <div class="field"><label>ရှင်းလင်းချက်</label><textarea name="whyBody" rows="4"><%= form.whyBody %></textarea></div>
+    </fieldset>
+    <fieldset><legend>၃ · ဘယ်လိုလုပ်လဲ — ဥပမာ</legend>
+      <div class="field"><label>ဥပမာ ခေါင်းစဉ်</label><input name="exTitle" value="<%= form.exTitle %>" maxlength="200"></div>
+      <div class="field"><label>အဆင့်များ (တစ်ကြောင်း = တစ်ဆင့်)</label><textarea name="steps" rows="6"><%= form.steps %></textarea></div>
+      <div class="field"><label>အဖြေစစ်နည်း / မှတ်ချက်</label><input name="check" value="<%= form.check %>" maxlength="400"></div>
+      <p class="muted" style="font-size:13px;margin:0">စည်းမျဉ်းကတ်၊ ဇယား၊ Glossary တွေကို မူလအတိုင်း ထားပါတယ်။</p>
+    </fieldset>
+    <div class="field"><label>မှတ်ရန် အချက်များ (တစ်ကြောင်း = တစ်ချက်)</label><textarea name="takeaways" rows="3"><%= form.takeaways %></textarea></div>
+    <div class="field"><label>ဆရာ/ဆရာမ ထပ်ဖြည့်ချက် (Quiz အပေါ်မှာ ပြ — မလိုရင် ဗလာထား)</label><textarea name="note" rows="4" placeholder="ဥပမာ — အတန်းထဲမှာ မေးကြတဲ့ မေးခွန်းများ၊ ထပ်ဖြည့် ဥပမာ၊ အိမ်စာ"><%= form.note %></textarea></div>
+
+    <h2 id="quiz" style="font-size:20px;margin:10px 0 0">❓ Quiz</h2>
+    <p class="muted" style="font-size:13px;margin:0">မေးခွန်း ဗလာထားရင် ဖယ်ပါမယ်။ အဖြေမှန်ကို ◉ နဲ့ ရွေးပါ။</p>
+    <% for (var qi = 0; qi < Math.max(form.quiz.length + 1, 4) && qi < 8; qi++) { var q = form.quiz[qi] || { text: '', opts: [], right: 0, ok: '', no: '' }; %>
+    <fieldset class="qedit"><legend>မေးခွန်း <%= qi + 1 %></legend>
+      <div class="field"><label class="sr">မေးခွန်း</label><input name="q<%= qi %>_text" value="<%= q.text %>" maxlength="400" placeholder="မေးခွန်း"></div>
+      <% for (var oi = 0; oi < 4; oi++) { %>
+      <label class="qopt"><input type="radio" name="q<%= qi %>_right" value="<%= oi %>" <%= q.right === oi ? 'checked' : '' %> aria-label="အဖြေမှန်"><input name="q<%= qi %>_o<%= oi %>" value="<%= q.opts[oi] || '' %>" maxlength="200" placeholder="အဖြေ <%= oi + 1 %><%= oi > 1 ? ' (မလိုရင် ဗလာ)' : '' %>"></label>
+      <% } %>
+      <div class="g2">
+        <div class="field"><label>မှန်ရင် ရှင်းပြချက်</label><input name="q<%= qi %>_ok" value="<%= q.ok %>" maxlength="500"></div>
+        <div class="field"><label>မှားရင် သဲလွန်စ</label><input name="q<%= qi %>_no" value="<%= q.no %>" maxlength="300"></div>
+      </div>
+    </fieldset>
+    <% } %>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;background:#fff;padding:12px 0;border-top:1px solid var(--line)">
+      <button class="btn gold" type="submit">💾 သိမ်းမည်</button>
+      <a class="btn ghost" href="/lesson/<%= ls.id %>" target="_blank" rel="noopener">👁 ကြည့်မည်</a>
+    </div>
+  </form>
+  <% if (edited && ['admin', 'manager', 'academic'].indexOf(user.role) > -1) { %>
+  <form method="post" action="/staff/lessons/<%= ls.id %>/reset" class="confirm" data-msg="ပြင်ထားတာ အားလုံး ဖယ်ပြီး မူလ သင်ခန်းစာ အတိုင်း ပြန်ထားမှာ သေချာလား? (ဗီဒီယို မပျက်ပါ)">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">↺ မူလ သင်ခန်းစာ အတိုင်း ပြန်ထားမည်</button></form>
+  <% } %>
+</div></main>
+</div>
+<script src="/static/lesson-edit.js?v=<%= v %>"></script>
+</body>
+</html>

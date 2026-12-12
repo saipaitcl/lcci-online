@@ -7,6 +7,7 @@
   <div style="display:flex;flex-direction:column;gap:10px">
     <div class="crumb"><a href="/course/<%= crs.id %>?level=<%= lesson.level %>"><%= crs.short %><%= crs.levels.length > 1 ? ' · Level ' + lesson.level : '' %></a> › သင်ခန်းစာ <%= lesson.index + 1 %> / <%= lv.lessons.length %> <% if (done) { %><span class="pill done" style="margin-left:8px">ပြီးပြီ</span><% } %></div>
     <h1><%= lesson.title %> <span class="en muted" style="font-size:24px;font-weight:600">(<%= lesson.en %>)</span></h1>
+    <% if (canEdit) { %><div><a class="btn ghost small" href="/staff/lessons/<%= lesson.id %>">✏️ သင်ခန်းစာ / ဗီဒီယို ပြင်ရန်</a></div><% } %>
     <% if (c) { %>
     <div class="muted" style="font-size:15px">ကြာချိန် <%= lesson.minutes %> မိနစ် · မေးခွန်း <%= c.quiz.length %> ခု</div>
     <div class="steps">
@@ -14,6 +15,28 @@
     </div>
     <% } %>
   </div>
+
+<% if (videos && videos.length) { %>
+  <section class="card vplayer" id="video" data-count="<%= videos.length %>">
+    <div class="k">📺 ဗီဒီယို သင်ခန်းစာ</div>
+    <div class="vstage">
+      <% videos.forEach(function (vd, i) { %>
+      <div class="vslot" data-i="<%= i %>" <%= i ? 'hidden' : '' %>>
+        <% if (vd.kind === 'youtube') { %>
+        <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/<%= vd.youtube_id %>?rel=0" title="<%= vd.title %>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+        <% } else { %>
+        <video controls playsinline preload="<%= i ? 'none' : 'metadata' %>" controlslist="nodownload"><source src="/media/video/<%= vd.id %>" type="<%= vd.mime === 'video/quicktime' ? 'video/mp4' : (vd.mime || 'video/mp4') %>">ဒီ Browser က ဗီဒီယို မဖွင့်နိုင်ပါ။</video>
+        <% } %>
+      </div>
+      <% }) %>
+    </div>
+    <% if (videos.length > 1) { %>
+    <ol class="vlist">
+      <% videos.forEach(function (vd, i) { %><li><button type="button" class="vpick <%= i ? '' : 'on' %>" data-i="<%= i %>"><span class="n"><%= i + 1 %></span><span class="t"><%= vd.title %></span><% if (vd.duration_sec) { %><span class="d en"><%= Math.floor(vd.duration_sec / 60) %>:<%= String(vd.duration_sec % 60).padStart(2, '0') %></span><% } %></button></li><% }) %>
+    </ol>
+    <% } else { %><div class="vtitle"><%= videos[0].title %></div><% } %>
+  </section>
+<% } %>
 
 <% if (!c) { %>
   <div class="card" style="display:flex;flex-direction:column;gap:10px">
@@ -77,6 +100,13 @@
     <% } %>
   </section>
 
+  <% if (c.note) { %>
+  <section class="card sec tnote">
+    <div class="k">ဆရာ/ဆရာမ ထပ်ဖြည့်ချက်</div>
+    <p><%- c.note %></p>
+  </section>
+  <% } %>
+
   <section id="s4" class="card sec">
     <div class="k">အဆင့် ၄ · စမ်းကြည့်</div>
     <% c.quiz.forEach(function (q, qi) { %>
@@ -103,5 +133,6 @@
 </article></main>
 </div>
 <script src="/static/quiz.js?v=<%= v %>"></script>
+<script src="/static/player.js?v=<%= v %>"></script>
 </body>
 </html>
