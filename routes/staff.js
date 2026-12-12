@@ -96,7 +96,7 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
       const b = await loadBatch(req, req.params.id);
       if (!b) return res.status(404).render('error', { message: 'အတန်း မတွေ့ပါ။', active: '' });
       const students = (await db.query(
-        `SELECT u.id, u.name, u.student_code, u.phone, e.joined_on,
+        `SELECT u.id, u.name, u.student_code, u.phone, e.joined_on, e.voucher_no,
                 (SELECT COUNT(*) FROM attendance a JOIN class_sessions s ON s.id = a.session_id WHERE s.batch_id = $1 AND a.user_id = u.id)::int AS attended
            FROM enrollments e JOIN users u ON u.id = e.user_id
           WHERE e.batch_id = $1 AND e.active ORDER BY u.name`, [b.id])).rows;
@@ -139,9 +139,10 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
       const uid = int(req.body.user_id);
       if (uid) {
         await db.query(
-          `INSERT INTO enrollments (batch_id, user_id) VALUES ($1, $2)
-           ON CONFLICT (batch_id, user_id) DO UPDATE SET active = TRUE`, [req.params.id, uid]);
-        flash(req, 'ok', 'ကျောင်းသား ထည့်ပြီးပါပြီ။');
+          `INSERT INTO enrollments (batch_id, user_id, voucher_no, enrolled_by, enrolled_at) VALUES ($1, $2, nextval('enroll_voucher_seq'), $3, now())
+           ON CONFLICT (batch_id, user_id) DO UPDATE SET active = TRUE`, [req.params.id, uid, req.session.user.id]);
+        flash(req, 'ok', 'ကျောင်းသား ထည့်ပြီးပါပြီ — သင်တန်းလက်ခံ ဘောင်ချာ ပရင့်ထုတ်ပေးပါ။');
+        return res.redirect(`/vouchers/enroll/${req.params.id}/${uid}?back=/staff/batches/${req.params.id}`);
       }
       res.redirect(`/staff/batches/${req.params.id}`);
     } catch (e) { next(e); }
@@ -436,11 +437,11 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
       const { month, start } = monthOf(req.body.month);
       const amount = int(req.body.amount);
       if (amount <= 0) { flash(req, 'error', 'ငွေပမာဏ ထည့်ပါ။'); return res.redirect(`/staff/finance?month=${month}`); }
-      await db.query(
-        `INSERT INTO payments (user_id, batch_id, for_month, amount, method, note, received_by) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      const ins = await db.query(
+        `INSERT INTO payments (user_id, batch_id, for_month, amount, method, note, received_by) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
         [int(req.body.user_id), int(req.body.batch_id) || null, start, amount, req.body.method || 'Cash', req.body.note || null, req.session.user.id]);
-      flash(req, 'ok', `ငွေလက်ခံ ${'฿' + amount.toLocaleString('en-US')} မှတ်ပြီးပါပြီ။`);
-      res.redirect(`/staff/finance?month=${month}`);
+      flash(req, 'ok', `ငွေလက်ခံ ${'฿' + amount.toLocaleString('en-US')} မှတ်ပြီးပါပြီ — ဘောင်ချာ ပရင့်ထုတ်ပေးပါ။`);
+      res.redirect(`/vouchers/receipt/${ins.rows[0].id}?back=/staff/finance?month=${month}`);
     } catch (e) { next(e); }
   });
 

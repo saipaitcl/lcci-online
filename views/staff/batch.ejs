@@ -81,7 +81,8 @@
       <tr>
         <td class="en"><%= st.student_code %></td><td><%= st.name %></td><td><%= st.phone || '—' %></td>
         <td><%= st.attended %> / <%= held %> <%= held ? '(' + Math.round(st.attended / held * 100) + '%)' : '' %></td>
-        <td><% if (canEnroll) { %><form method="post" action="/staff/batches/<%= b.id %>/unenroll/<%= st.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">ဖယ်မည်</button></form><% } %></td>
+        <td style="white-space:nowrap"><a class="btn ghost small" href="/vouchers/enroll/<%= b.id %>/<%= st.id %>?back=/staff/batches/<%= b.id %>">🧾 ဘောင်ချာ</a>
+          <% if (canEnroll) { %><form method="post" action="/staff/batches/<%= b.id %>/unenroll/<%= st.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">ဖယ်မည်</button></form><% } %></td>
       </tr>
       <% }) %>
       </tbody>

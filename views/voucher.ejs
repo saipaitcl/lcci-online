@@ -1,0 +1,85 @@
+<%- include('partials/head', { title: number + (kind === 'enroll' ? ' — သင်တန်းလက်ခံ ဘောင်ချာ' : ' — ငွေလက်ခံ ဘောင်ချာ') }) %>
+<div class="vpage">
+  <div class="vbar no-print">
+    <a class="btn ghost" href="<%= back %>">‹ နောက်သို့</a>
+    <% if (flash && flash.ok) { %><div class="alert ok" role="status" style="margin:0;flex:1"><%= flash.ok %></div><% } %>
+    <button class="btn gold" type="button" id="printbtn">🖨 ပရင့်ထုတ် / PDF သိမ်း</button>
+  </div>
+
+  <article class="voucher <%= kind %>">
+    <header class="vhead">
+      <img class="vlogo" src="/static/pm-logo.png" alt="PM" width="96" height="40">
+      <div class="vorg">
+        <div class="vname">PM Training Center</div>
+        <div class="vsub"><%= schoolAddress %> · ☎ <%= schoolPhone %></div>
+      </div>
+      <div class="vno">
+        <div class="vtype"><%= kind === 'enroll' ? 'သင်တန်းလက်ခံ ဘောင်ချာ' : 'ငွေလက်ခံ ဘောင်ချာ' %></div>
+        <div class="en vtype-en"><%= kind === 'enroll' ? 'ENROLLMENT VOUCHER' : 'PAYMENT RECEIPT' %></div>
+        <div class="vnum en"><%= number %></div>
+        <div class="vdate"><%= fmt.dt(date) %></div>
+      </div>
+    </header>
+
+    <section class="vblock">
+      <div class="vgrid">
+        <div><span>ကျောင်းသား အမည်</span><b><%= r.name || '—' %></b></div>
+        <div><span>ကျောင်းသား ID</span><b class="en"><%= r.student_code || '—' %></b></div>
+        <div><span>ဖုန်း</span><b class="en"><%= r.phone || '—' %></b></div>
+      </div>
+    </section>
+
+    <section class="vblock vcourse">
+      <% if (course) { %><img src="/static/img/c/<%= course.id %>.svg?v=<%= v %>" alt="" width="120" height="75"><% } %>
+      <div class="vgrid" style="flex:1">
+        <div class="wide"><span>သင်တန်း</span><b><%= course ? (course.no ? course.no + ' · ' : '') + course.title : '—' %></b></div>
+        <div><span>အတန်း (Batch)</span><b><%= r.batch || '—' %></b></div>
+        <% if (kind === 'enroll') { %>
+        <div><span>အချိန်</span><b><%= r.schedule || '—' %></b></div>
+        <div><span>အခန်း</span><b><%= r.room || '—' %></b></div>
+        <div><span>စတင်မည့်ရက်</span><b><%= r.start_date ? fmt.d(r.start_date) : '—' %></b></div>
+        <div><span>ဆရာ/ဆရာမ</span><b><%= r.teacher || '—' %></b></div>
+        <div><span>လစဉ် သင်တန်းကြေး</span><b><%= fmt.thb(r.monthly_fee) %></b></div>
+        <% } else { %>
+        <div><span>ပေးသွင်းသည့်လ</span><b class="en"><%= monthLabel(r.for_month) %></b></div>
+        <div><span>ငွေပေးချေနည်း</span><b><%= r.method || 'Cash' %></b></div>
+        <% } %>
+      </div>
+    </section>
+
+    <% if (kind === 'receipt') { %>
+    <section class="vamount">
+      <div class="vam-l">လက်ခံရရှိငွေ<br><span class="en">Amount received</span></div>
+      <div class="vam-v en"><%= fmt.thb(r.amount) %></div>
+    </section>
+    <table class="vtable">
+      <tr><td>လစဉ် သင်တန်းကြေး (<span class="en"><%= monthLabel(r.for_month) %></span>)</td><td class="en"><%= fmt.thb(r.monthly_fee || 0) %></td></tr>
+      <tr><td>ဒီလအတွက် ပေးပြီးငွေ စုစုပေါင်း<%= month.n > 1 ? ' (' + month.n + ' ကြိမ်)' : '' %></td><td class="en"><%= fmt.thb(month.total) %></td></tr>
+      <tr class="bal"><td>ပေးရန် ကျန်ငွေ</td><td class="en"><%= balance ? fmt.thb(balance) : 'ပေးပြီးပါပြီ ✓' %></td></tr>
+      <% if (r.note) { %><tr><td>မှတ်ချက်</td><td><%= r.note %></td></tr><% } %>
+    </table>
+    <% } else { %>
+    <section class="vlogin">
+      <div class="vqr" aria-hidden="true"><%- qrSvg %></div>
+      <div>
+        <div style="font-weight:700;font-size:15px">Online သင်ခန်းစာ လေ့လာရန်</div>
+        <div class="en" style="font-size:15px"><%= site %></div>
+        <div>Login ID — <b class="en"><%= r.student_code %></b> (သို့) ဖုန်းနံပါတ်</div>
+        <div class="vsmall">QR ကို ဖုန်းကင်မရာနဲ့ Scan ဖတ်ပါ · Password မေ့ရင် Front Desk ကို ပြောပါ</div>
+      </div>
+      <div class="vpaid">
+        <span>ပေးပြီး သင်တန်းကြေး</span><b class="en"><%= fmt.thb(paid) %></b>
+      </div>
+    </section>
+    <% } %>
+
+    <footer class="vsign">
+      <div><span class="line"></span><%= kind === 'enroll' ? 'လက်ခံသူ' : 'ငွေလက်ခံသူ' %><br><b><%= (kind === 'enroll' ? r.enrolled_by : r.receiver) || '' %></b></div>
+      <div><span class="line"></span>ကျောင်းသား / မိဘ<br><b><%= r.name || '' %></b></div>
+    </footer>
+    <div class="vthanks">PM Training Center ကို ရွေးချယ်တဲ့အတွက် ကျေးဇူးတင်ပါတယ် · ဒီဘောင်ချာကို သေချာ သိမ်းထားပေးပါ</div>
+  </article>
+</div>
+<script src="/static/voucher.js?v=<%= v %>"></script>
+</body>
+</html>

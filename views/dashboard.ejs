@@ -31,6 +31,16 @@
   </div>
   <% }) %>
 
+  <% if (vouchers && (vouchers.enr.length || vouchers.pay.length)) { %>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="font-size:18px;margin:0">ကျွန်ုပ်၏ ဘောင်ချာများ</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <% vouchers.enr.forEach(function (x) { %><a class="vchip" href="/vouchers/enroll/<%= x.batch_id %>/<%= user.id %>">🎓 <span class="en"><%= x.no %></span> · <%= x.batch %></a><% }) %>
+      <% vouchers.pay.forEach(function (x) { %><a class="vchip" href="/vouchers/receipt/<%= x.id %>">🧾 <span class="en"><%= x.no %></span> · <%= fmt.thb(x.amount) %> · <%= fmt.d(x.paid_at) %></a><% }) %>
+    </div>
+  </div>
+  <% } %>
+
   <% if (face) { %>
   <div class="card" style="display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between">
     <div style="font-size:15px;line-height:1.7"><b>မျက်နှာ Attendance</b> — မှတ်ထားပါတယ် (<%= fmt.d(face.created_at) %>)။ ဓာတ်ပုံ မသိမ်းပါ၊ ဂဏန်း data သာ သိမ်းပါတယ်။</div>

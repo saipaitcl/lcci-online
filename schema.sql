@@ -172,3 +172,19 @@ BEGIN
   END LOOP;
   IF n > 0 THEN PERFORM setval('student_no_seq', n, true); ELSE PERFORM setval('student_no_seq', 1, false); END IF;
 END $$;
+
+-- ===== Vouchers =====
+-- Enrollment voucher EN-00001 (one per enrollment), payment receipt RC-00001 (from payments.id)
+ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS voucher_no INTEGER;
+ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS enrolled_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS enrolled_at TIMESTAMPTZ;
+CREATE SEQUENCE IF NOT EXISTS enroll_voucher_seq;
+DO $$
+DECLARE r RECORD; m INT;
+BEGIN
+  FOR r IN SELECT batch_id, user_id FROM enrollments WHERE voucher_no IS NULL ORDER BY joined_on, batch_id, user_id LOOP
+    UPDATE enrollments SET voucher_no = nextval('enroll_voucher_seq') WHERE batch_id = r.batch_id AND user_id = r.user_id;
+  END LOOP;
+  SELECT MAX(voucher_no) INTO m FROM enrollments;
+  IF m IS NOT NULL THEN PERFORM setval('enroll_voucher_seq', m, true); END IF;
+END $$;

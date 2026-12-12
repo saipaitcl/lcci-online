@@ -55,6 +55,7 @@ app.use((req, res, next) => {
   if (!req.session.csrf) req.session.csrf = crypto.randomBytes(24).toString('hex');
   res.locals.csrf = req.session.csrf;
   res.locals.schoolPhone = SCHOOL_PHONE;
+  res.locals.schoolAddress = process.env.SCHOOL_ADDRESS || 'ဗိုလ်ချုပ်လမ်းမကြီး၊ ဆန်ဆိုင်း၊ တာချီလိတ်';
   res.locals.user = req.session.user || null;
   if (req.method === 'POST') {
     const sent = req.body?._csrf || req.get('x-csrf-token');
@@ -283,8 +284,9 @@ app.get('/dashboard', needLogin, async (req, res, next) => {
          FROM enrollments e JOIN batches b ON b.id = e.batch_id LEFT JOIN users u ON u.id = b.teacher_id
         WHERE e.user_id = $1 AND e.active AND b.active ORDER BY b.id`, [uid])).rows;
     const face = (await db.query('SELECT created_at, consent_by FROM face_profiles WHERE user_id = $1', [uid])).rows[0] || null;
+    const vouchers = await app.locals.studentVouchers(uid);
     const flash = req.session.flash; delete req.session.flash;
-    res.render('dashboard', { myCourses, cont, week, weekMin, toRate, myBatches, face, flash, categories: catalog.categories, active: 'dashboard' });
+    res.render('dashboard', { myCourses, cont, week, weekMin, toRate, myBatches, face, vouchers, flash, categories: catalog.categories, active: 'dashboard' });
   } catch (e) { next(e); }
 });
 
@@ -427,6 +429,7 @@ app.post('/admin/students/:id/toggle', needLogin, needStaff, async (req, res, ne
 require('./routes/staff')(app, { db, bcrypt, crypto, needLogin, needStaff, needRole, randomPassword, normPhone, ROLE_LABEL, TZ, catalog });
 require('./routes/face')(app, { db, needLogin, needStaff, TZ });
 require('./routes/usage')(app, { db, needLogin, needStaff, TZ, catalog });
+require('./routes/vouchers')(app, { db, needLogin, TZ, catalog, STAFF_ROLES });
 app.get('/admin/teachers', (req, res) => res.redirect('/staff/people'));
 
 // ---------- errors ----------
