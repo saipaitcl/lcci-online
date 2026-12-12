@@ -515,3 +515,12 @@ tr.idle td { background: #FFFBEF; }
 .practice details { margin-top: 6px; }
 .practice summary { cursor: pointer; font-weight: 700; color: #0B63B6; min-height: 32px; }
 .practice .pa { background: #F7F9FC; border-radius: 12px; padding: 10px 14px; margin-top: 6px; }
+
+/* ===== Study links ===== */
+.links { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.links a { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line, #e5e7eb); border-radius: 12px; text-decoration: none; color: inherit; background: #fff; }
+.links a:hover { border-color: var(--navy); }
+.links .li { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: none; font-size: 14px; }
+.links .yt .li { background: #ff0033; color: #fff; }
+.links .ref .li { background: var(--navy); color: var(--gold); }
+.links small { display: block; color: #6b7280; font-size: 13px; margin-top: 2px; }

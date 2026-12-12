@@ -112,6 +112,18 @@
   </section>
   <% } %>
 
+  <% if (c.links && c.links.length) { %>
+  <section class="card sec">
+    <div class="k">ဆက်လေ့လာရန် · Video နဲ့ Link များ</div>
+    <p class="muted" style="margin:0">YouTube ခလုတ်က အဲဒီ ခေါင်းစဉ်နဲ့ ရှာထားတဲ့ Video စာရင်းကို ဖွင့်ပေးတယ်။ ကျန်တာက တရားဝင် လမ်းညွှန်နဲ့ လေ့ကျင့်ရေး ဆိုက်များ။</p>
+    <ul class="links">
+      <% c.links.forEach(function (l) { %>
+      <li class="<%= l.yt ? 'yt' : 'ref' %>"><a href="<%= l.url %>" target="_blank" rel="noopener noreferrer"><span class="li"><%= l.yt ? '▶' : '↗' %></span><span><b><%= l.label %></b><% if (l.note) { %><small><%= l.note %></small><% } %></span></a></li>
+      <% }) %>
+    </ul>
+  </section>
+  <% } %>
+
   <% if (c.note) { %>
   <section class="card sec tnote">
     <div class="k">ဆရာ/ဆရာမ ထပ်ဖြည့်ချက်</div>

@@ -166,6 +166,7 @@ const categories = [
 // ---------- lookups ----------
 const written = require('./written');
 const deep = require('./deep');
+const links = require('./links');
 const courses = [];
 const allLessons = [];
 for (const cat of categories) {
@@ -180,6 +181,7 @@ for (const cat of categories) {
         ls.content.quiz = ls.content.quiz.concat(d.quiz);
         ls.minutes = Math.max(ls.minutes || 0, 30);
       }
+      if (ls.content && links[ls.id] && !ls.content.links) ls.content.links = links[ls.id];
     }));
     c.lessonCount = c.levels.reduce((a, l) => a + l.lessons.length, 0);
     c.writtenCount = c.levels.reduce((a, l) => a + l.lessons.filter((x) => x.content).length, 0);
