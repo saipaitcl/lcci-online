@@ -15,7 +15,7 @@ const levels = [
   {
     n: 1,
     name: 'Level 1 — Book-keeping',
-    desc: 'စာရင်း လုံးဝမသိသေးသူများအတွက် အခြေခံ',
+    desc: 'စာရင်း လုံးဝမသိသေးသူများအတွက် အခြေခံ — ချိန်ညှိမှုများ၊ Control Account အထိ',
     lessons: [
       {
         id: 'l1-01',
@@ -154,29 +154,22 @@ const levels = [
       { id: 'l1-05', title: 'ငွေသားစာအုပ်နဲ့ အသုံးစရိတ်ငွေ', en: 'Cash Book & Petty Cash', simple: 'လက်ထဲငွေ၊ ဘဏ်ငွေကို တစ်စာအုပ်တည်းမှာ ခြေရာခံ', minutes: 15, content: null },
       { id: 'l1-06', title: 'ဘဏ်စာရင်း ညှိခြင်း', en: 'Bank Reconciliation', simple: 'ကိုယ့်စာရင်းနဲ့ ဘဏ်စာရင်း ဘာလို့ မတူတာလဲ', minutes: 15, content: null },
       { id: 'l1-07', title: 'စမ်းသပ်ချိန်ခွင်', en: 'Trial Balance', simple: 'Debit စုစုပေါင်း = Credit စုစုပေါင်း ဟုတ်မဟုတ် စစ်ဆေး', minutes: 15, content: null },
-      { id: 'l1-08', title: 'ရိုးရှင်းသော ဘဏ္ဍာရေးရှင်းတမ်း', en: 'Financial Statements', simple: 'အမြတ်အရှုံးနဲ့ လုပ်ငန်းရဲ့ ငွေကြေးအခြေအနေ', minutes: 15, content: null }
+      { id: 'l1-08', title: 'ရိုးရှင်းသော ဘဏ္ဍာရေးရှင်းတမ်း', en: 'Financial Statements', simple: 'အမြတ်အရှုံးနဲ့ လုပ်ငန်းရဲ့ ငွေကြေးအခြေအနေ', minutes: 15, content: null },
+      { id: 'l2-01', title: 'ကြိုပေး / ပေးရန်ကျန်', en: 'Accruals & Prepayments', simple: 'ဒီလအတွက် ကုန်ကျစရိတ်ကို ဒီလမှာပဲ မှတ်', minutes: 20, content: null },
+      { id: 'l2-02', title: 'တန်ဖိုးလျော့ခြင်း', en: 'Depreciation', simple: 'ကွန်ပျူတာ၊ ကား စတာတွေ နှစ်စဉ် တန်ဖိုးကျတာ', minutes: 20, content: null },
+      { id: 'l2-03', title: 'ပြန်မရနိုင်သော ကြွေး', en: 'Irrecoverable Debts', simple: 'ဝယ်သူ မပေးနိုင်တော့တဲ့ ငွေကို ဘယ်လိုမှတ်မလဲ', minutes: 20, content: null },
+      { id: 'l2-04', title: 'ထိန်းချုပ်စာရင်း', en: 'Control Accounts', simple: 'ဝယ်သူ၊ ရောင်းသူ အားလုံးကို စုစုပေါင်း ထိန်းချုပ်', minutes: 20, content: null }
     ]
   },
   {
     n: 2,
-    name: 'Level 2 — Book-keeping & Accounts',
-    desc: 'လုပ်ငန်းခွင်မှာ တကယ်တွေ့ရမယ့် ချိန်ညှိမှုများ',
+    name: 'Level 2 — Accounts',
+    desc: 'အမှားပြင်ခြင်း၊ နှစ်ချုပ်စာရင်းမှ ကုမ္ပဏီ၊ အစုစပ်နဲ့ ခွဲခြမ်းစိတ်ဖြာမှုအထိ',
     lessons: [
-      { id: 'l2-01', title: 'ကြိုပေး / ပေးရန်ကျန်', en: 'Accruals & Prepayments', simple: 'ဒီလအတွက် ကုန်ကျစရိတ်ကို ဒီလမှာပဲ မှတ်', minutes: 20, content: null },
-      { id: 'l2-02', title: 'တန်ဖိုးလျော့ခြင်း', en: 'Depreciation', simple: 'ကွန်ပျူတာ၊ ကား စတာတွေ နှစ်စဉ် တန်ဖိုးကျတာ', minutes: 20, content: null },
-      { id: 'l2-03', title: 'ပြန်မရနိုင်သော ကြွေး', en: 'Irrecoverable Debts', simple: 'ဝယ်သူ မပေးနိုင်တော့တဲ့ ငွေကို ဘယ်လိုမှတ်မလဲ', minutes: 20, content: null },
-      { id: 'l2-04', title: 'ထိန်းချုပ်စာရင်း', en: 'Control Accounts', simple: 'ဝယ်သူ၊ ရောင်းသူ အားလုံးကို စုစုပေါင်း ထိန်းချုပ်', minutes: 20, content: null },
       { id: 'l2-05', title: 'အမှားပြင်ခြင်းနဲ့ Suspense', en: 'Correction of Errors', simple: 'Trial Balance မညီတဲ့အခါ အမှားရှာနည်း', minutes: 20, content: null },
       { id: 'l2-06', title: 'တစ်ဦးတည်းပိုင် လုပ်ငန်းရှင်းတမ်း', en: 'Sole Trader Accounts', simple: 'ဆိုင်ပိုင်ရှင် တစ်ယောက်ရဲ့ နှစ်ချုပ်စာရင်း', minutes: 20, content: null },
       { id: 'l2-07', title: 'မပြည့်စုံသော မှတ်တမ်းများ', en: 'Incomplete Records', simple: 'စာရင်း မစုံတဲ့ ဆိုင်ကနေ အမြတ်ကို ပြန်တွက်', minutes: 20, content: null },
-      { id: 'l2-08', title: 'အသင်း / အဖွဲ့ စာရင်း', en: 'Clubs & Societies', simple: 'အမြတ်မယူတဲ့ အဖွဲ့အစည်းတွေရဲ့ စာရင်း', minutes: 20, content: null }
-    ]
-  },
-  {
-    n: 3,
-    name: 'Level 3 — Accounting',
-    desc: 'ကုမ္ပဏီ၊ အစုစပ်နဲ့ ခွဲခြမ်းစိတ်ဖြာမှု',
-    lessons: [
+      { id: 'l2-08', title: 'အသင်း / အဖွဲ့ စာရင်း', en: 'Clubs & Societies', simple: 'အမြတ်မယူတဲ့ အဖွဲ့အစည်းတွေရဲ့ စာရင်း', minutes: 20, content: null },
       { id: 'l3-01', title: 'အစုစပ်လုပ်ငန်း', en: 'Partnerships', simple: 'အမြတ်ခွဲဝေမှု၊ အစုရှယ်ယာဝင် ဝင်/ထွက်', minutes: 25, content: null },
       { id: 'l3-02', title: 'အများပိုင် ကုမ္ပဏီ စာရင်း', en: 'Limited Companies', simple: 'ရှယ်ယာ၊ အမြတ်ဝေစု နဲ့ ကုမ္ပဏီ ရှင်းတမ်း', minutes: 25, content: null },
       { id: 'l3-03', title: 'ငွေသားစီးဆင်းမှု ရှင်းတမ်း', en: 'Statement of Cash Flows', simple: 'အမြတ်ရှိပေမဲ့ ငွေမရှိတာ ဘာကြောင့်လဲ', minutes: 25, content: null },

@@ -244,7 +244,7 @@ module.exports = {
     { type: 'stmt', title: 'Income & Expenditure account', sub: 'PM Computer Club · year ended 31 Dec', co: 'PM Computer Club', lines: [
       ['Income', '', '', 'h'], ['Subscriptions', 2010000, '', 'i'], ['Bar profit', 370000, '', 'i'], ['Competition fees', 150000, '', 'i'], ['', '', 2530000, 'u'],
       ['Expenditure', '', '', 'h'], ['Rent', 900000, '', 'i'], ['Wages', 600000, '', 'i'], ['Electricity', 180000, '', 'i'], ['Depreciation', 120000, '', 'i'], ['', '', -1800000, 'u'],
-      ['Surplus for the year', '', 730000, 'b uu']], note: 'Subscriptions 2,010,000 နဲ့ Bar profit 370,000 က Level 2 သင်ခန်းစာ ၈ ဥပမာများမှ။' }
+      ['Surplus for the year', '', 730000, 'b uu']], note: 'Subscriptions 2,010,000 နဲ့ Bar profit 370,000 က ဒီသင်ခန်းစာ ဥပမာများမှ။' }
   ],
 
   // ───────────── LEVEL 3 ─────────────

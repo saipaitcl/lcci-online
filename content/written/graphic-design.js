@@ -61,7 +61,7 @@ module.exports = {
       ['ဖတ်ရလွယ်အောင်', ['ခေါင်းစဉ် : စာကိုယ် ≈ 3 : 1 အရွယ်', 'Line spacing — မြန်မာစာ 1.6–1.8', 'စာကြောင်း တစ်ကြောင်း စာလုံး 45–75 လုံး']]
     ],
     et: 'ဥပမာ — သင်တန်း ပိုစတာ Hierarchy',
-    steps: ['Level 1 — "LCCI စာရင်းကိုင်" · 72pt Bold', 'Level 2 — "Level 1 · 2 · 3" · 32pt Medium', 'Level 3 — အချိန်၊ နေရာ · 20pt Regular', 'Level 4 — ဖုန်း · 24pt Bold Accent အရောင်'],
+    steps: ['Level 1 — "LCCI စာရင်းကိုင်" · 72pt Bold', 'Level 2 — "Level 1 · 2" · 32pt Medium', 'Level 3 — အချိန်၊ နေရာ · 20pt Regular', 'Level 4 — ဖုန်း · 24pt Bold Accent အရောင်'],
     table: [['အမျိုးအစား', 'ခံစားချက်', 'သုံးနေရာ'], ['Serif', 'တရားဝင်၊ ယုံကြည်', 'Certificate၊ စာအုပ်'], ['Sans-serif', 'ခေတ်မီ၊ ရှင်းလင်း', 'Web၊ Social၊ ဆိုင်းဘုတ်'], ['Script', 'နူးညံ့၊ ကြော့ရှင်း', 'ဖိတ်စာ'], ['Display', 'ထူးခြား၊ ဆွဲဆောင်', 'ခေါင်းစဉ်ပဲ']],
     check: 'Script / Display font ကို စာကိုယ် ရှည်ရှည်အတွက် မသုံးပါ',
     gl: [['Typography', 'စာလုံးဒီဇိုင်း'], ['Serif', 'ခြေထောက်ပါ Font'], ['Sans-serif', 'ခြေထောက်မပါ Font'], ['Hierarchy', 'အဆင့်ဆင့် အရေးပါမှု'], ['Leading', 'စာကြောင်း အကွာ'], ['Kerning', 'စာလုံးကြား အကွာ']],
