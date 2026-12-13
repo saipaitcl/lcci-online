@@ -66,7 +66,7 @@ const categories = [
     courses: [
       {
         id: 'lcci', no: '02', title: 'LCCI စာရင်းကိုင် သင်တန်း', short: 'LCCI', status: 'open',
-        desc: 'နိုင်ငံတကာ အသိအမှတ်ပြု စာရင်းကိုင် — Level 1 → 2 · စတင်မည် 1.1.2027 · တလ ฿1,500', duration: 'Level 1 · 2',
+        desc: 'နိုင်ငံတကာ အသိအမှတ်ပြု စာရင်းကိုင် — Level 1 → 2 → 3 · စတင်မည် 1.1.2027 · တလ ฿1,500', duration: 'Level 1 · 2 · 3',
         levels: lcciLevels
       }
     ]
@@ -168,7 +168,7 @@ const written = require('./written');
 const deep = require('./deep');
 const links = require('./links');
 const renderVisuals = require('./visuals/render');
-const visuals = Object.assign({}, require('./visuals/lcci'));
+const visuals = Object.assign({}, require('./visuals/lcci'), require('./visuals/lcci-adv'));
 const courses = [];
 const allLessons = [];
 for (const cat of categories) {

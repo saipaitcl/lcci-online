@@ -103,7 +103,7 @@
       <input type="hidden" name="_csrf" value="<%= csrf %>">
       <div class="field" style="flex-basis:220px"><label for="ec">သင်တန်း</label><select id="ec" name="course_id"><% courses.forEach(function (c) { %><option value="<%= c.id %>" <%= b.course_id === c.id ? 'selected' : '' %>><%= c.title %></option><% }) %></select></div>
       <div class="field" style="flex-basis:260px"><label for="en">အမည်</label><input id="en" name="name" value="<%= b.name %>"></div>
-      <div class="field" style="flex:0 1 110px"><label for="el">Level</label><select id="el" name="level"><% (b.level > 2 ? [1,2,b.level] : [1,2]).forEach(function (l) { %><option <%= b.level === l ? 'selected' : '' %>><%= l %></option><% }) %></select></div>
+      <div class="field" style="flex:0 1 110px"><label for="el">Level</label><select id="el" name="level"><% [1,2,3].forEach(function (l) { %><option <%= b.level === l ? 'selected' : '' %>><%= l %></option><% }) %></select></div>
       <div class="field"><label for="et">ဆရာ/ဆရာမ</label><select id="et" name="teacher_id"><option value="">—</option><% teachers.forEach(function (t) { %><option value="<%= t.id %>" <%= b.teacher_id === t.id ? 'selected' : '' %>><%= t.name %></option><% }) %></select></div>
       <div class="field"><label for="ed">စမည့်ရက်</label><input id="ed" name="start_date" type="date" value="<%= b.start_date ? new Date(b.start_date).toISOString().slice(0,10) : '' %>"></div>
       <div class="field" style="flex-basis:220px"><label for="es">အချိန်ဇယား</label><input id="es" name="schedule" value="<%= b.schedule %>"></div>

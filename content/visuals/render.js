@@ -87,7 +87,7 @@ const R = {
       b.series.forEach((s, si) => {
         const pts = s.v.map((v, i) => [L + cw * i + cw / 2, y(v)]);
         body += `<polyline points="${pts.map((p) => p.join(',')).join(' ')}" fill="none" stroke="${tone(s.c)}" stroke-width="3" stroke-linejoin="round"/>`;
-        body += pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff" stroke="${tone(s.c)}" stroke-width="3"/><text x="${p[0]}" y="${si % 2 ? p[1] + 22 : p[1] - 10}" class="vl" text-anchor="middle" fill="${tone(s.c)}">${n(s.v[i])}</text>`).join('');
+        body += pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff" stroke="${tone(s.c)}" stroke-width="3"/><text x="${p[0]}" y="${(() => { const others = b.series.filter((o, oi) => oi !== si).map((o) => o.v[i]); const below = others.some((ov) => ov > s.v[i] || (ov === s.v[i] && si % 2)); return below && p[1] + 22 < H - B - 4 ? p[1] + 22 : p[1] - 10; })()}" class="vl" text-anchor="middle" fill="${tone(s.c)}">${n(s.v[i])}</text>`).join('');
       });
     } else {
       const k = b.series.length, bw = Math.min(56, (cw * 0.7) / k);

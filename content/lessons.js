@@ -179,6 +179,23 @@ const levels = [
       { id: 'l3-07', title: 'ဌာနခွဲ စာရင်း', en: 'Departmental Accounts', simple: 'ဌာနတစ်ခုချင်းစီရဲ့ အမြတ်ကို ခွဲတွက်', minutes: 25, content: null },
       { id: 'l3-08', title: 'စာမေးပွဲ ပြင်ဆင်ခြင်း', en: 'Exam Practice', simple: 'Past Paper နဲ့ အချိန်မှတ် လေ့ကျင့်', minutes: 25, content: null }
     ]
+  },
+  {
+    n: 3,
+    name: 'Level 3 — Advanced Accounting',
+    desc: 'အစုစပ် ပြောင်းလဲမှု၊ IFRS ကုမ္ပဏီရှင်းတမ်း၊ Costing နဲ့ Budget',
+    lessons: [
+      { id: 'a3-01', title: 'အစုစပ် ပြောင်းလဲမှု', en: 'Partnership Changes', simple: 'Partner ဝင်/ထွက် — Revaluation နဲ့ Goodwill', minutes: 30, content: null },
+      { id: 'a3-02', title: 'အစုစပ် ဖျက်သိမ်းခြင်း', en: 'Partnership Dissolution', simple: 'ဆိုင်ပိတ်ရင် Realisation account နဲ့ ပြန်ခွဲ', minutes: 30, content: null },
+      { id: 'a3-03', title: 'ကုမ္ပဏီ ထုတ်ပြန် ရှင်းတမ်း', en: 'Published Financial Statements (IAS 1)', simple: 'နိုင်ငံတကာ ပုံစံ P/L, SFP, SOCE', minutes: 30, content: null },
+      { id: 'a3-04', title: 'ပိုင်ဆိုင်မှု — Revaluation နဲ့ Impairment', en: 'PPE — IAS 16 & 36', simple: 'Cost ထဲ ဘာပါလဲ၊ တန်ဖိုး တက်/ကျ', minutes: 30, content: null },
+      { id: 'a3-05', title: 'Provisions နဲ့ နှစ်ကုန်ပြီး ဖြစ်ရပ်', en: 'Provisions & Events (IAS 37, 10)', simple: 'မသေချာတဲ့ ကြွေးနဲ့ နှစ်ကုန်ပြီး သိရတာ', minutes: 30, content: null },
+      { id: 'a3-06', title: 'Inventory — FIFO နဲ့ AVCO', en: 'Inventory Valuation', simple: 'ဈေးပြောင်းရင် ရောင်းကုန် ကုန်ကျ ဘယ်လောက်လဲ', minutes: 30, content: null },
+      { id: 'a3-07', title: 'Marginal vs Absorption Costing', en: 'Costing Methods', simple: 'Fixed overhead ကို ဘယ်လို ဆက်ဆံလဲ', minutes: 30, content: null },
+      { id: 'a3-08', title: 'Break-even နဲ့ CVP', en: 'Cost-Volume-Profit', simple: 'ဘယ်လောက် ရောင်းမှ အရင်းကြေလဲ', minutes: 30, content: null },
+      { id: 'a3-09', title: 'ဘတ်ဂျက်နဲ့ Cash Budget', en: 'Budgets & Cash Budget', simple: 'ငွေပြတ်မယ့်လကို ကြိုသိ', minutes: 30, content: null },
+      { id: 'a3-10', title: 'စာမေးပွဲ Case — ကုမ္ပဏီ ရှင်းတမ်း', en: 'Exam Case: Company Accounts', simple: 'ချိန်ညှိ ၅ ခုပါ P/L အပြည့်', minutes: 30, content: null }
+    ]
   }
 ];
 

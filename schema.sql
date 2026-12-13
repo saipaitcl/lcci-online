@@ -213,5 +213,3 @@ CREATE TABLE IF NOT EXISTS lesson_edits (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- LCCI now has 2 levels (old Level 3 merged into Level 2)
-UPDATE batches SET level = 2 WHERE course_id = 'lcci' AND level > 2;
