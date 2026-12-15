@@ -6,6 +6,7 @@
     <div><span class="rolechip staff"><%= ROLE_LABEL[user.role] %></span><h1>မင်္ဂလာပါ <%= user.name %></h1><p class="muted" style="margin:2px 0 0">ယနေ့ လုပ်ရန်များ</p></div>
     <div class="qa">
       <a class="btn gold" href="/admin">+ ကျောင်းသားသစ်</a>
+      <a class="btn ghost" href="/staff/teacher-qr" target="_blank" rel="noopener">ဆရာ Check-in QR</a>
       <% if (user.role === 'frontdesk') { %><a class="btn ghost" href="/staff/finance">ကျောင်းလခ လက်ခံ</a><% } %>
       <% if (user.role === 'academic') { %><a class="btn ghost" href="/staff/kpi">ဆရာ KPI</a><% } %>
     </div>

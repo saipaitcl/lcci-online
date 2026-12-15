@@ -434,6 +434,7 @@ require('./routes/staff')(app, { db, bcrypt, crypto, needLogin, needStaff, needR
 require('./routes/face')(app, { db, needLogin, needStaff, TZ });
 require('./routes/usage')(app, { db, needLogin, needStaff, TZ, catalog });
 require('./routes/vouchers')(app, { db, needLogin, TZ, catalog, STAFF_ROLES });
+require('./routes/teacher-checkin')(app, { db, crypto, needLogin, needStaff, needRole, TZ });
 require('./routes/lessons-admin')(app, { db, needLogin, needRole, catalog });
 app.get('/admin/teachers', (req, res) => res.redirect('/staff/people'));
 

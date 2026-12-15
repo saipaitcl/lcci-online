@@ -213,3 +213,15 @@ CREATE TABLE IF NOT EXISTS lesson_edits (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+
+-- Teacher / staff QR check-in (front-desk QR; first scan = in, next scan = out)
+CREATE TABLE IF NOT EXISTS staff_checkins (
+  id          SERIAL PRIMARY KEY,
+  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  in_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  out_at      TIMESTAMPTZ,
+  in_method   TEXT NOT NULL DEFAULT 'qr',
+  out_method  TEXT,
+  created_by  INT REFERENCES users(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS staff_checkins_user_in ON staff_checkins (user_id, in_at);

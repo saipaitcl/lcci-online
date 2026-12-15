@@ -633,7 +633,8 @@ module.exports = function (app, { db, bcrypt, crypto, needLogin, needStaff, need
              JOIN class_sessions s ON s.id = r.session_id JOIN batches b ON b.id = s.batch_id
             WHERE s.teacher_id = $1 AND r.comment IS NOT NULL AND r.comment <> '' ORDER BY r.created_at DESC LIMIT 4`, [u.id])).rows;
         const idle = await idleStudents(u.id, 8);
-        return res.render('staff/home-teacher', { next, batches, kpi, ratings, idle, month, flash: flashMsg, active: 'home' });
+        const checkin = await app.locals.staffCheckinToday(u.id);
+        return res.render('staff/home-teacher', { next, batches, kpi, ratings, idle, month, checkin, flash: flashMsg, active: 'home' });
       }
 
       // ---------------- MD (admin / manager) ----------------

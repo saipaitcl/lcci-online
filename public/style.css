@@ -636,3 +636,17 @@ tr.idle td { background: #FFFBEF; }
   .vz-stmt { font-size: 14px; } .vz-stmt td.r { width: 84px; } .vz-stmt tr.i td.lab { padding-left: 12px; }
   .vz-paper { padding: 16px 14px; }
 }
+
+/* Teacher QR check-in */
+.tqr-list { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow: auto; }
+.tqr-list span { font-size: 15px; padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,0.1); }
+.tqr-list span.ok { background: var(--ok); }
+.tqr-list .muted-l { background: none; color: #C9D6E8; padding: 0; }
+.ckpill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--ok-bg); color: #1E6B3D; font-weight: 600; }
+.ckpill.late { background: var(--warn-bg); color: #8A3D06; }
+.ckpill.open { background: #E7EEF8; color: #0E2340; }
+.ckform { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+.ckform label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.cktoday { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.ckform select, .ckform input { height: 40px; border: 1.5px solid var(--field); border-radius: 10px; padding: 0 10px; font: inherit; background: #fff; min-width: 150px; }
+td form input[type=time] { height: 38px; border: 1.5px solid var(--field); border-radius: 10px; padding: 0 8px; font: inherit; }

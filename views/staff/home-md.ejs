@@ -6,6 +6,7 @@
     <div><span class="rolechip md">MD</span><h1>မင်္ဂလာပါ <%= user.name %></h1><p class="muted" style="margin:2px 0 0">PM Training Center အနှစ်ချုပ် · <%= month %></p></div>
     <img src="/static/img/hero.svg?v=<%= v %>" alt="" width="200" height="142" class="roleart">
   </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn ghost" href="/staff/teacher-qr" target="_blank" rel="noopener">ဆရာ Check-in QR Screen</a><a class="btn ghost" href="/staff/checkins">ဆရာ ရုံးတက်/ဆင်း Report</a></div>
   <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
 
   <div class="stats">

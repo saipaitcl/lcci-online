@@ -1,0 +1,22 @@
+<%- include('../partials/head', { title: 'ဆရာ Check-in QR' }) %>
+<div class="qrpage tqr">
+  <div class="qrbox" id="qrbox" role="img" aria-label="Teacher check-in QR code"><%- svg %></div>
+  <div class="qrside">
+    <div class="en" style="font-size:18px;color:#C9D6E8">PM Training Center · Teacher Check-in</div>
+    <h1 style="font-size:34px;color:#fff">ဆရာများ ရုံးတက်/ဆင်း QR</h1>
+    <div style="font-size:18px;line-height:1.7;color:#C9D6E8">ရောက်တာနဲ့ ဖုန်း Camera နဲ့ scan → <b style="color:#fff">ရုံးတက်</b>။ ပြန်ခါနီး ထပ် scan → <b style="color:#fff">ရုံးဆင်း</b>။ ကိုယ့် ဆရာ account နဲ့ login ဝင်ထားဖို့ လိုပါတယ်။</div>
+    <div><span class="big" id="present"><%= list.filter(function (r) { return !r.out_at; }).length %></span> <span style="font-size:22px">ယခု ရုံးမှာ ရှိ</span></div>
+    <div class="tqr-list" id="plist">
+      <% if (!list.length) { %><span class="muted-l">ဒီနေ့ check-in မရှိသေးပါ</span><% } %>
+      <% list.forEach(function (r) { %><span class="<%= r.out_at ? 'out' : 'ok' %>"><%= r.name %> · <%= fmt.time(r.in_at) %><%= r.out_at ? ' – ' + fmt.time(r.out_at) : '' %></span><% }) %>
+    </div>
+    <div style="font-size:15px;color:#C9D6E8">QR က စက္ကန့် ၃၀ တိုင်း ပြောင်းပါတယ် — ဓာတ်ပုံရိုက်ပြီး နောက်မှ scan လို့ မရပါ။</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn gold" href="/staff/checkins">မှတ်တမ်း / Report</a>
+      <a class="btn ghost" href="/home">နောက်သို့</a>
+    </div>
+  </div>
+</div>
+<script src="/static/teacher-qr.js?v=<%= v %>"></script>
+</body>
+</html>
