@@ -24,7 +24,7 @@
       <b style="font-size:18px">ဂိမ်းထဲမှာ ကစားရန် — <span class="en"><%= lesson.en %></span></b>
       <div class="muted" style="font-size:14px;margin-top:4px">အောက်က လမ်းညွှန်ကို ဖတ်ပြီး ဂိမ်းထဲမှာ ဒီကမ္ဘာ (Level) တွေကို ကစားပါ။ Progress က ဒီ ဖုန်း/ကွန်ပျူတာ ရဲ့ Browser မှာ သိမ်းပါတယ်။</div>
     </div>
-    <% if (canPlay) { %><a class="btn gold gp-btn" href="<%= gameUrl(crs.game) %>" target="_blank" rel="noopener">▶ ဂိမ်း ဖွင့်ရန်</a>
+    <% if (canPlay || freeGames) { %><a class="btn gold gp-btn" href="<%= gameUrl(crs.game) %>" target="_blank" rel="noopener">▶ ဂိမ်း ဖွင့်ရန်</a>
     <% } else if (user) { %><span class="pill paid">🔒 သင်တန်းကြေး သွင်းပြီးမှ ဂိမ်း ဖွင့်ပေးပါမယ်</span>
     <% } else { %><a class="btn ghost" href="/login">Login ဝင်ရန်</a><% } %>
   </section>

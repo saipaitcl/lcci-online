@@ -1,5 +1,7 @@
-// CodeQuest kids games (static web apps in /games/<id>). Served at /play/<id>/ to signed-in users who can open
-// that course: staff always, students after a payment for the course (same rule as paid lessons).
+// CodeQuest kids games (static web apps in /games/<id>), served at /play/<id>/.
+// FREE_GAMES = true: open to everyone, no login or payment needed (MD's choice, Dec 2026).
+// Set it to false to go back to login + paid access.
+const FREE_GAMES = true;
 const path = require('path');
 const express = require('express');
 
@@ -23,9 +25,9 @@ module.exports = function (app, { needLogin, hasPaidAccess, catalog }) {
 
   for (const id of GAMES) {
     const dir = path.join(__dirname, '..', 'games', id);
-    app.use(`/play/${id}`, needLogin, async (req, res, next) => {
+    app.use(`/play/${id}`, (req, res, next) => (FREE_GAMES ? next() : needLogin(req, res, next)), async (req, res, next) => {
       try {
-        if (!(await hasPaidAccess(req.session.user, id))) {
+        if (!FREE_GAMES && !(await hasPaidAccess(req.session.user, id))) {
           if (req.path === '/' || req.path.endsWith('.html')) return res.redirect(`/course/${id}?locked=1`);
           return res.status(402).end();
         }
@@ -39,5 +41,7 @@ module.exports = function (app, { needLogin, hasPaidAccess, catalog }) {
       }
     }));
   }
+  app.locals.freeGames = FREE_GAMES;
+  app.locals.isFreeCourse = (courseId) => FREE_GAMES && GAMES.includes(courseId);
   app.locals.gameUrl = (id) => (GAMES.includes(id) ? `/play/${id}/` : null);
 };

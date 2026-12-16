@@ -151,7 +151,9 @@ async function paidCourses(uid) {
     `SELECT DISTINCT COALESCE(b.course_id, '*') AS course_id FROM payments p LEFT JOIN batches b ON b.id = p.batch_id WHERE p.user_id = $1`, [uid]);
   return new Set(rows.map((r) => r.course_id));
 }
+const FREE_COURSES = new Set(['cq-master', 'cq-ai', 'cq-3d']);   // CodeQuest kids courses: free for everyone
 async function hasPaidAccess(user, courseId) {
+  if (FREE_COURSES.has(courseId)) return true;
   if (!user) return false;
   if (user.role !== 'student') return true;
   const paid = await paidCourses(user.id);
