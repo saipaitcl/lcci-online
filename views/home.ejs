@@ -20,6 +20,8 @@
 %>
 <%- include('partials/topbar') %>
 <% var CATTINT = { computer: ['#E8F0FF','#1F57D6'], accounting: ['#FFF4DE','#8A5A00'], design: ['#F3E8FF','#6D28D9'], marketing: ['#FFE8EC','#B4235A'], coding: ['#E3F7EC','#15703A'], codequest: ['#DDF3F1','#0F6B63'] };
+   var TINT = { 'computer-basic': ['#E8F0FF','#1F57D6'], 'excel': ['#E6F6EC','#15803D'], 'advanced-office': ['#E0F4F1','#0F766E'], 'lcci': ['#FFF4DE','#8A5A00'], 'graphic-design': ['#FFEDE3','#C2410C'], 'autocad': ['#ECEBFF','#4338CA'], 'digital-marketing': ['#F5E8FF','#7E22CE'], 'coding': ['#E8EDF3','#1E293B'], 'kids': ['#FDE7F1','#BE185D'], 'cq-master': ['#DFF5F9','#0E7490'], 'cq-ai': ['#EFE8FF','#6D28D9'], 'cq-3d': ['#E0F0FA','#0369A1'] };
+   var TOOLS = { 'computer-basic': ['Typing', 'Word', 'Excel', 'PowerPoint', 'AI'], 'excel': ['Google Sheet', 'Excel Formula'], 'advanced-office': ['Office Application'], 'lcci': ['Bookkeeping', 'Accounting'], 'graphic-design': ['Poster', 'Social Media'], 'autocad': ['2D', '3D'], 'digital-marketing': ['Photo / Video', 'CapCut', 'TikTok', 'Facebook'], 'coding': ['Logic', 'Project'], 'kids': ['Typing', 'Fun lessons'], 'cq-master': ['Block', 'Python'], 'cq-ai': ['Vision', 'Robot'], 'cq-3d': ['3D Design', '3D Print'] };
    function tint(id) { return CATTINT[id] || ['#EEF2F7', '#0F1B33']; } %>
 <section class="nhero" id="top">
   <div class="nh-in">
@@ -55,17 +57,26 @@
   </div>
 
   <div class="nc-grid">
-    <% categories.forEach(function (cat) { var t = tint(cat.id); cat.courses.forEach(function (c) { %>
-    <a class="ncard<%= c.status !== 'open' ? ' dim' : '' %>" data-cat="<%= cat.id %>" href="/login?course=<%= c.id %>">
-      <span class="ncard-top">
-        <span class="ncard-ic" style="background:<%= t[0] %>;color:<%= t[1] %>"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><%- ICON[c.id] || GEN %></svg></span>
-        <% if (c.no) { %><span class="ncard-no en"><%= c.no %></span><% } %>
+    <% categories.forEach(function (cat) { cat.courses.forEach(function (c) { var t = TINT[c.id] || ['#EEF2F7', '#0F1B33']; %>
+    <a class="ccourse<%= c.status !== 'open' ? ' dim' : '' %>" data-cat="<%= cat.id %>" href="/login?course=<%= c.id %>">
+      <span class="cc-top" style="background:<%= t[0] %>">
+        <img class="cc-logo" src="/static/img/logo/<%= c.id %>.svg?v=<%= v %>" alt="" width="60" height="60">
+        <span class="cc-meta">
+          <% if (c.no) { %><span class="cc-no en" style="color:<%= t[1] %>"><%= c.no %></span><% } %>
+          <span class="pill <%= c.status === 'open' ? 'open2' : c.status %>"><%= STATUS[c.status] %></span>
+        </span>
       </span>
-      <span class="ncard-tag" style="background:<%= t[0] %>;color:<%= t[1] %>"><%= cat.en || cat.name %></span>
-      <span class="ncard-t"><%= c.short %></span>
-      <% if (c.desc) { %><span class="ncard-d"><%= c.desc %></span><% } %>
-      <% if (c.status !== 'open') { %><span class="pill <%= c.status %>" style="align-self:flex-start"><%= STATUS[c.status] %></span><% } %>
-      <span class="ncard-go">အသေးစိတ် ကြည့်ရန် →</span>
+      <span class="cc-body">
+        <span class="cc-cat" style="color:<%= t[1] %>"><%= cat.en || cat.name %></span>
+        <span class="cc-t"><%= c.short %></span>
+        <% if (c.title && c.title !== c.short) { %><span class="cc-sub"><%= c.title %></span><% } %>
+        <% if (c.desc) { %><span class="cc-d"><%= c.desc %></span><% } %>
+        <% if (TOOLS[c.id]) { %><span class="cc-tags"><% TOOLS[c.id].forEach(function (x) { %><span><%= x %></span><% }) %></span><% } %>
+        <span class="cc-foot">
+          <span><%= c.lessonCount ? 'သင်ခန်းစာ ' + c.lessonCount + ' ခု' : (c.game ? 'Game' : '') %></span>
+          <span class="cc-go" style="color:<%= t[1] %>">အသေးစိတ် →</span>
+        </span>
+      </span>
     </a>
     <% }) }) %>
   </div>
@@ -92,7 +103,7 @@
 <script>
 (function () {
   var btns = document.querySelectorAll('.nc-filters button');
-  var cards = document.querySelectorAll('.ncard');
+  var cards = document.querySelectorAll('.ccourse');
   btns.forEach(function (b) {
     b.addEventListener('click', function () {
       var f = b.getAttribute('data-f');
