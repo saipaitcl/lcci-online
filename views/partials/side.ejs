@@ -31,7 +31,7 @@
     <% } %>
   </div>
   <div class="bottom nav">
-    <div class="who"><%= user.name %> · <%= r === 'student' ? user.code : ROLE_LABEL[r] %></div>
+    <a class="who" href="/account" style="color:inherit;text-decoration:none" title="ကျွန်ုပ်အကောင့်"><%= user.name %> · <%= r === 'student' ? user.code : ROLE_LABEL[r] %> ⚙</a>
     <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit">ထွက်မည် (Logout)</button></form>
   </div>
 </nav>

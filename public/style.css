@@ -674,3 +674,9 @@ td form input[type=time] { height: 38px; border: 1.5px solid var(--field); borde
 .pw-free { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: var(--ok-bg); }
 .pw-free a { color: var(--ink); text-decoration: none; font-weight: 600; }
 .pw-free a:hover { text-decoration: underline; }
+
+/* Google sign-in */
+.gbtn { background: #fff; color: #1f1f1f; border: 1.5px solid #DADCE0; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; font-weight: 600; }
+.gbtn:hover { background: #F7F8FA; color: #1f1f1f; }
+.orline { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+.orline::before, .orline::after { content: ''; flex: 1; height: 1px; background: var(--line); }

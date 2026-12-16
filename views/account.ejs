@@ -1,0 +1,32 @@
+<%- include('partials/head', { title: 'ကျွန်ုပ်အကောင့်' }) %>
+<div class="app">
+<%- include('partials/side') %>
+<main class="main"><div class="wrap" style="max-width:620px">
+  <h1>ကျွန်ုပ်အကောင့်</h1>
+  <% if (flash && flash.ok) { %><div class="alert ok" role="status"><%= flash.ok %></div><% } %>
+  <% if (flash && flash.error) { %><div class="alert error" role="alert"><%= flash.error %></div><% } %>
+  <div class="card" style="display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:16px">
+    <span class="muted">အမည်</span><b><%= me.name %></b>
+    <span class="muted">Login ID</span><b class="en"><%= me.student_code %></b>
+    <span class="muted">ရာထူး</span><span><%= ROLE_LABEL[me.role] %></span>
+    <% if (me.phone) { %><span class="muted">ဖုန်း</span><span class="en"><%= me.phone %></span><% } %>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <b style="font-size:18px">Google (Gmail) ဖြင့် ဝင်ခြင်း</b>
+    <% if (!googleEnabled) { %>
+      <span class="muted">Google login ကို မဖွင့်ရသေးပါ (Admin က setup လုပ်ရန် လိုပါတယ်)။</span>
+    <% } else if (me.google_sub) { %>
+      <div class="alert ok" role="status" style="margin:0">ချိတ်ထားပါတယ် — <b class="en"><%= me.email %></b>။ Login စာမျက်နှာက «Google ဖြင့် ဝင်ရန်» ကို နှိပ်ရုံပါပဲ။</div>
+      <form method="post" action="/account/google/unlink"><input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn ghost" type="submit">Google ချိတ်ဆက်မှု ဖြုတ်ရန်</button></form>
+      <span class="muted" style="font-size:13px">ဖြုတ်ရင် ID / ဖုန်း နဲ့ Password ဖြင့်သာ ဝင်လို့ရပါမယ် — Password မသိရင် Front Desk ကို ပြန်ထုတ်ခိုင်းပါ။</span>
+    <% } else { %>
+      <span>Gmail ချိတ်ထားရင် နောက်တစ်ခါ Password မရိုက်ဘဲ «Google ဖြင့် ဝင်ရန်» နဲ့ ဝင်လို့ရပါမယ်။</span>
+      <a class="btn gbtn" href="/auth/google?mode=link">Google (Gmail) ချိတ်ရန်</a>
+    <% } %>
+  </div>
+</div></main>
+</div>
+</body>
+</html>

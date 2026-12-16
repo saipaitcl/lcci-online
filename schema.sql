@@ -225,3 +225,9 @@ CREATE TABLE IF NOT EXISTS staff_checkins (
   created_by  INT REFERENCES users(id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS staff_checkins_user_in ON staff_checkins (user_id, in_at);
+
+-- Google sign-in: an account can be linked to one Google account (Gmail)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_uq ON users (lower(email)) WHERE email IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS users_google_sub_uq ON users (google_sub) WHERE google_sub IS NOT NULL;

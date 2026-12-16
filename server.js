@@ -212,7 +212,7 @@ app.post('/login', loginLimiter, async (req, res, next) => {
       if (err) return next(err);
       req.session.user = { id: u.id, name: u.name, code: u.student_code, role: u.role };
       if (req.body.remember !== 'on') req.session.cookie.expires = false; // session cookie only
-      if (back && back.startsWith('/c/')) return res.redirect(back);
+      if (back && (back.startsWith('/c/') || back.startsWith('/t/'))) return res.redirect(back);
       if (u.role === 'student' && chosen) {
         if (!u.interest) db.query('UPDATE users SET interest = $1 WHERE id = $2', [chosen.id, u.id]).catch(() => {});
         return res.redirect(`/course/${chosen.id}`);
@@ -247,7 +247,8 @@ const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standard
 
 app.get('/register', (req, res) => {
   if (req.session.user) return res.redirect('/dashboard');
-  res.render('register', { error: null, done: null, form: { interest: req.query.course || '' }, courses: catalog.courses.filter((c) => c.status === 'open') });
+  const gs = req.session.googleSignup;
+  res.render('register', { error: null, done: null, google: gs || null, form: { interest: req.query.course || '', name: gs ? gs.name : '' }, courses: catalog.courses.filter((c) => c.status === 'open') });
 });
 
 app.post('/register', registerLimiter, async (req, res, next) => {
@@ -255,20 +256,27 @@ app.post('/register', registerLimiter, async (req, res, next) => {
   const form = { name: String(req.body.name || '').trim(), phone: String(req.body.phone || '').trim(), interest: String(req.body.interest || '') };
   if (!catalog.courseById[form.interest]) form.interest = '';
   const pw = String(req.body.password || '');
-  const fail = (error) => res.status(400).render('register', { error, done: null, form, courses: openCourses });
+  const gs = req.session.googleSignup || null;
+  const fail = (error) => res.status(400).render('register', { error, done: null, google: gs, form, courses: openCourses });
   try {
     if (form.name.length < 2) return fail('အမည် ထည့်ပါ။');
     const phone = normPhone(form.phone);
     if (!/^0\d{6,11}$/.test(phone)) return fail('ဖုန်းနံပါတ် မှန်အောင် ထည့်ပါ (ဥပမာ 09xxxxxxxxx)။');
-    if (pw.length < 8) return fail('Password ကို စာလုံး ၈ လုံးအထက် ထားပါ။');
-    if (pw !== String(req.body.password2 || '')) return fail('Password နှစ်ခု မတူပါ။');
+    // With Google sign-up the password is optional (they log in with Google)
+    if (!(gs && !pw)) {
+      if (pw.length < 8) return fail('Password ကို စာလုံး ၈ လုံးအထက် ထားပါ။');
+      if (pw !== String(req.body.password2 || '')) return fail('Password နှစ်ခု မတူပါ။');
+    }
+    const hash = await bcrypt.hash(pw || crypto.randomBytes(24).toString('hex'), 10);
     const { rows } = await db.query(
-      `INSERT INTO users (student_code, phone, name, password_hash, active, pending, interest)
-       VALUES ($1, $2, $3, $4, FALSE, TRUE, NULLIF($5, '')) RETURNING id`,
-      ['TMP-' + crypto.randomBytes(6).toString('hex'), phone, form.name, await bcrypt.hash(pw, 10), form.interest]);
+      `INSERT INTO users (student_code, phone, name, password_hash, active, pending, interest, email, google_sub)
+       VALUES ($1, $2, $3, $4, FALSE, TRUE, NULLIF($5, ''), $6, $7) RETURNING id`,
+      ['TMP-' + crypto.randomBytes(6).toString('hex'), phone, form.name, hash, form.interest, gs ? gs.email : null, gs ? gs.sub : null]);
     const code = await giveCode(rows[0].id);
-    res.render('register', { error: null, done: { code, phone }, form: {}, courses: openCourses });
+    delete req.session.googleSignup;
+    res.render('register', { error: null, done: { code, phone, google: gs ? gs.email : null }, google: null, form: {}, courses: openCourses });
   } catch (e) {
+    if (e.code === '23505' && /email|google/.test(e.constraint || '')) return fail('ဒီ Gmail နဲ့ စာရင်းသွင်းပြီးသားပါ — Login ဝင်ပါ။');
     if (e.code === '23505') return fail('ဒီဖုန်းနံပါတ်နဲ့ စာရင်းသွင်းပြီးသားပါ။ Login ဝင်ပါ (သို့) ' + SCHOOL_PHONE + ' ကို ဆက်သွယ်ပါ။');
     next(e);
   }
@@ -472,6 +480,7 @@ require('./routes/staff')(app, { db, bcrypt, crypto, needLogin, needStaff, needR
 require('./routes/face')(app, { db, needLogin, needStaff, TZ });
 require('./routes/usage')(app, { db, needLogin, needStaff, TZ, catalog });
 require('./routes/vouchers')(app, { db, needLogin, TZ, catalog, STAFF_ROLES });
+require('./routes/google-auth')(app, { db, crypto, needLogin, catalog, SCHOOL_PHONE });
 require('./routes/teacher-checkin')(app, { db, crypto, needLogin, needStaff, needRole, TZ });
 require('./routes/lessons-admin')(app, { db, needLogin, needRole, catalog });
 app.get('/admin/teachers', (req, res) => res.redirect('/staff/people'));
