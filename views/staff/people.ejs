@@ -49,6 +49,7 @@
           <% if (editable) { %>
           <form method="post" action="/staff/people/<%= t.id %>/reset"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">Password အသစ်</button></form>
           <form method="post" action="/staff/people/<%= t.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit"><%= t.active ? 'ပိတ်မည်' : 'ပြန်ဖွင့်မည်' %></button></form>
+          <% if (user.role === 'admin' && t.id !== user.id) { %><a class="btn ghost small dangerlink" href="/admin/users/<%= t.id %>/delete">ဖျက်မည်</a><% } %>
           <% } %>
         </td>
       </tr>

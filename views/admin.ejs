@@ -57,6 +57,7 @@
         <td style="white-space:nowrap">
           <form method="post" action="/admin/students/<%= s.id %>/reset"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit">Password အသစ်</button></form>
           <form method="post" action="/admin/students/<%= s.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small" type="submit"><%= s.active ? 'ပိတ်မည်' : 'ပြန်ဖွင့်မည်' %></button></form>
+          <% if (user.role === 'admin' && s.id !== user.id) { %><a class="btn ghost small dangerlink" href="/admin/users/<%= s.id %>/delete">ဖျက်မည်</a><% } %>
         </td>
       </tr>
       <% }) %>

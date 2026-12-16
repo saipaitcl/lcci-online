@@ -1,0 +1,43 @@
+<%- include('../partials/head', { title: 'အကောင့် ဖျက်ရန်' }) %>
+<div class="app">
+<%- include('../partials/side') %>
+<main class="main"><div class="wrap" style="max-width:640px">
+  <h1>အကောင့် အပြီးတိုင် ဖျက်ရန်</h1>
+  <div class="card" style="display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:16px">
+    <span class="muted">အမည်</span><b><%= u.name %></b>
+    <span class="muted">Login ID</span><b class="en"><%= u.student_code %></b>
+    <span class="muted">ရာထူး</span><span><%= ROLE_LABEL[u.role] %><%= u.active ? '' : ' (ပိတ်ထား)' %></span>
+    <% if (u.phone) { %><span class="muted">ဖုန်း</span><span class="en"><%= u.phone %></span><% } %>
+    <% if (u.email) { %><span class="muted">Gmail</span><span class="en"><%= u.email %></span><% } %>
+  </div>
+
+  <% if (block) { %>
+    <div class="alert error" role="alert"><%= block %></div>
+    <a class="btn ghost" href="<%= back %>">နောက်သို့</a>
+  <% } else { %>
+  <div class="card delwarn">
+    <b>⚠️ ဖျက်ပြီးရင် ပြန်ယူလို့ မရပါ။ အောက်ပါတို့ ပါ ပျက်သွားပါမယ် —</b>
+    <ul>
+      <li>ပြီးထားတဲ့ သင်ခန်းစာ / Quiz မှတ်တမ်း: <b><%= n.lessons %></b></li>
+      <li>အတန်း တက်ရောက်မှု: <b><%= n.attended %></b> · အတန်း စာရင်း: <b><%= n.classes %></b></li>
+      <% if (n.checkins) { %><li>ရုံးတက်/ဆင်း မှတ်တမ်း: <b><%= n.checkins %></b></li><% } %>
+      <% if (n.batches) { %><li>တာဝန်ယူထားတဲ့ အတန်း <b><%= n.batches %></b> ခုမှာ ဆရာ နေရာ လွတ်သွားပါမယ်</li><% } %>
+    </ul>
+    <% if (n.payments) { %><div class="muted" style="font-size:14px">ငွေသွင်းထားမှု <b><%= n.payments %></b> ကြိမ် (<%= fmt.thb(n.paid) %>) ကတော့ ငွေစာရင်းထဲမှာ ကျန်ပါမယ် (နာမည် မပါတော့ပါ)။</div><% } %>
+    <div class="muted" style="font-size:14px">ယာယီ ရပ်ထားချင်ရုံဆိုရင် ဖျက်မယ့်အစား «ပိတ်မည်» ကို သုံးပါ။</div>
+  </div>
+  <% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/admin/users/<%= u.id %>/delete" class="card" style="display:flex;flex-direction:column;gap:12px">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label for="confirm">အတည်ပြုရန် Login ID <b class="en"><%= u.student_code %></b> ကို ရိုက်ပါ</label>
+    <input id="confirm" name="confirm" autocomplete="off" required style="height:48px;border:1.5px solid var(--field);border-radius:12px;padding:0 12px;font:inherit">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn danger" type="submit">အပြီးတိုင် ဖျက်မည်</button>
+      <a class="btn ghost" href="<%= back %>">မဖျက်တော့ပါ</a>
+    </div>
+  </form>
+  <% } %>
+</div></main>
+</div>
+</body>
+</html>
