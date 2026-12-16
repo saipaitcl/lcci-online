@@ -15,7 +15,8 @@
       <% if (!checkin.length) { %><span class="muted">မ scan ရသေးပါ — Front Desk QR ကို ဖုန်းနဲ့ scan ပါ</span>
       <% } else { checkin.forEach(function (c) { %><span class="ckpill <%= c.out_at ? '' : 'open' %>"><%= fmt.time(c.in_at) %> – <%= c.out_at ? fmt.time(c.out_at) : 'ရုံးမှာ ရှိ' %></span> <% }) } %>
     </div>
-    <a class="btn ghost" href="/staff/checkins"><%= ckOpen ? 'ပြန်ခါနီး QR ထပ် scan ပါ · မှတ်တမ်း' : 'မှတ်တမ်း ကြည့်ရန်' %></a>
+    <a class="btn gold" href="/scan">📷 QR Scan (<%= ckOpen ? 'ရုံးဆင်း' : 'ရုံးတက်' %>)</a>
+    <a class="btn ghost" href="/staff/checkins">မှတ်တမ်း ကြည့်ရန်</a>
   </div>
 
   <% var n = next[0]; %>

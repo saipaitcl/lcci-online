@@ -650,3 +650,15 @@ tr.idle td { background: #FFFBEF; }
 .cktoday { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .ckform select, .ckform input { height: 40px; border: 1.5px solid var(--field); border-radius: 10px; padding: 0 10px; font: inherit; background: #fff; min-width: 150px; }
 td form input[type=time] { height: 38px; border: 1.5px solid var(--field); border-radius: 10px; padding: 0 8px; font: inherit; }
+
+/* In-app QR scanner */
+.scanwrap { max-width: 560px; }
+.scanbox { position: relative; aspect-ratio: 1 / 1; width: 100%; background: var(--navy); border-radius: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.scanbox video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.scanbox.on video { display: block; }
+.scanbox.on .scanstart { display: none; }
+.scanframe { position: absolute; inset: 15%; border: 3px solid var(--gold); border-radius: 18px; box-shadow: 0 0 0 999px rgba(14,35,64,0.35); pointer-events: none; display: none; }
+.scanbox.on .scanframe { display: block; }
+.scanstart { position: relative; z-index: 1; font-size: 17px; padding: 14px 22px; }
+.scanmsg { font-size: 15px; padding: 10px 14px; border-radius: 12px; background: var(--ok-bg); color: #1E6B3D; }
+.scanmsg.bad { background: var(--warn-bg); color: #8A3D06; }

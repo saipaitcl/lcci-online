@@ -1,0 +1,35 @@
+<%- include('partials/head', { title: 'QR Scan' }) %>
+<div class="app">
+<%- include('partials/side') %>
+<main class="main"><div class="wrap scanwrap">
+  <div>
+    <h1>QR Scan</h1>
+    <p class="muted" style="margin:2px 0 0"><%= user.role === 'student' ? 'အတန်းထဲက screen ပေါ်က QR ကို ချိန်ပါ — တက်ရောက်မှု အလိုအလျောက် မှတ်ပေးပါမယ်။' : 'Front Desk screen ပေါ်က QR ကို ချိန်ပါ — ပထမ scan = ရုံးတက်၊ နောက် scan = ရုံးဆင်း။' %></p>
+  </div>
+
+  <% if (today.length) { %>
+  <div class="card cktoday" style="padding:12px 16px"><b>ဒီနေ့</b>
+    <% today.forEach(function (c) { %><span class="ckpill <%= c.out_at ? '' : 'open' %>"><%= fmt.time(c.in_at) %> – <%= c.out_at ? fmt.time(c.out_at) : 'ရုံးမှာ ရှိ' %></span><% }) %>
+  </div>
+  <% } %>
+
+  <div class="scanbox" id="scanbox">
+    <video id="cam" playsinline muted aria-label="Camera"></video>
+    <div class="scanframe" aria-hidden="true"></div>
+    <button class="btn gold scanstart" id="start" type="button">📷 Camera ဖွင့်ပြီး Scan မည်</button>
+  </div>
+  <canvas id="cv" hidden></canvas>
+  <div id="msg" class="scanmsg" role="status" aria-live="polite">Camera ဖွင့်ခွင့် မေးရင် «Allow» ကို နှိပ်ပါ။</div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <b>Camera မပွင့်ရင်</b>
+    <label class="btn ghost" style="cursor:pointer;text-align:center">QR ဓာတ်ပုံ ရိုက်/ရွေး၍ Scan
+      <input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
+    <span class="muted" style="font-size:13px">ဒါမှမဟုတ် ဖုန်းရဲ့ Camera app နဲ့ QR ကို တိုက်ရိုက် scan လည်း ရပါတယ်။</span>
+  </div>
+</div></main>
+</div>
+<script src="/static/vendor/jsqr/jsQR.js?v=<%= v %>"></script>
+<script src="/static/scan.js?v=<%= v %>"></script>
+</body>
+</html>

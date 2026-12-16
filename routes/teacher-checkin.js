@@ -46,6 +46,15 @@ module.exports = function (app, { db, crypto, needLogin, needStaff, needRole, TZ
     } catch (e) { next(e); }
   });
 
+  // ---------- in-app scanner (camera inside the website) ----------
+  app.get('/scan', needLogin, async (req, res, next) => {
+    try {
+      const u = req.session.user;
+      const today = u.role === 'student' ? [] : await app.locals.staffCheckinToday(u.id);
+      res.render('scan', { today, active: 'scan' });
+    } catch (e) { next(e); }
+  });
+
   // ---------- teacher scans ----------
   app.get('/t/:code', needLogin, async (req, res, next) => {
     try {

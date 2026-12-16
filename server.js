@@ -33,7 +33,7 @@ app.use(helmet({
       styleSrcAttr: ["'unsafe-inline'"], // small inline style="" attributes in the templates
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
       scriptSrc: ["'self'"],
-      imgSrc: ["'self'", 'data:', 'https://i.ytimg.com'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://i.ytimg.com'],
       mediaSrc: ["'self'", 'blob:'],
       frameSrc: ['https://www.youtube-nocookie.com', 'https://www.youtube.com']
     }
