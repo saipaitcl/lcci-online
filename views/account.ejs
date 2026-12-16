@@ -23,7 +23,7 @@
       <span class="muted" style="font-size:13px">ဖြုတ်ရင် ID / ဖုန်း နဲ့ Password ဖြင့်သာ ဝင်လို့ရပါမယ် — Password မသိရင် Front Desk ကို ပြန်ထုတ်ခိုင်းပါ။</span>
     <% } else { %>
       <span>Gmail ချိတ်ထားရင် နောက်တစ်ခါ Password မရိုက်ဘဲ «Google ဖြင့် ဝင်ရန်» နဲ့ ဝင်လို့ရပါမယ်။</span>
-      <a class="btn gbtn" href="/auth/google?mode=link">Google (Gmail) ချိတ်ရန်</a>
+      <%- include('partials/gsi', { gmode: 'link', gtext: 'continue_with' }) %>
     <% } %>
   </div>
 </div></main>

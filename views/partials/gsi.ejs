@@ -1,0 +1,8 @@
+<% var gmode = locals.gmode || 'login', gcourse = locals.gcourse || '', gtext = locals.gtext || 'signin_with'; %>
+<div class="gsi" data-client="<%= googleClientId %>" data-mode="<%= gmode %>" data-course="<%= gcourse %>" data-text="<%= gtext %>" data-csrf="<%= csrf %>">
+  <div class="gsi-btn" aria-label="Sign in with Google"></div>
+  <div class="gsi-load muted">Google ခလုတ် ဖွင့်နေပါတယ်…</div>
+  <div class="alert error gsi-err" role="alert" hidden></div>
+</div>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="/static/google-signin.js?v=<%= v %>" defer></script>

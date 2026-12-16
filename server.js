@@ -29,15 +29,18 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+      styleSrc: ["'self'", 'https://fonts.googleapis.com', 'https://accounts.google.com/gsi/style'],
       styleSrcAttr: ["'unsafe-inline'"], // small inline style="" attributes in the templates
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-      scriptSrc: ["'self'"],
+      scriptSrc: ["'self'", 'https://accounts.google.com/gsi/client'],
+      connectSrc: ["'self'", 'https://accounts.google.com/gsi/'],
       imgSrc: ["'self'", 'data:', 'blob:', 'https://i.ytimg.com'],
       mediaSrc: ["'self'", 'blob:'],
-      frameSrc: ['https://www.youtube-nocookie.com', 'https://www.youtube.com']
+      frameSrc: ['https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://accounts.google.com/gsi/']
     }
-  }
+  },
+  crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' }, // Google sign-in popup
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
 }));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
@@ -180,6 +183,8 @@ app.get('/', (req, res) => {
   if (req.session.user) return res.redirect(req.session.user.role === 'student' ? '/dashboard' : '/home');
   res.render('home', { categories: catalog.categories, STATUS: catalog.STATUS_LABEL });
 });
+app.get('/privacy', (req, res) => res.render('legal', { page: 'privacy' }));
+app.get('/terms', (req, res) => res.render('legal', { page: 'terms' }));
 app.get('/courses', (req, res) => res.render('courses', { categories: catalog.categories, STATUS: catalog.STATUS_LABEL }));
 
 app.get('/login', (req, res) => {
