@@ -1,0 +1,1 @@
+names[85]=["Speech Recognition", "အသံမှစာသား"];missions[85]=()=>playV7({"icon": "🎙️", "rounds": [["Spoken: cat", "ပြောသောစကား: cat", ["dog", "cat"], 1], ["Noisy audio", "ဆူညံသောအသံ", ["Ask again|ထပ်မေး", "Invent words|စကားလုံးတီထွင်"], 0]]});

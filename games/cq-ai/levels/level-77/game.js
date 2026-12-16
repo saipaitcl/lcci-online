@@ -1,0 +1,1 @@
+names[76]=["Energy optimizer", "စွမ်းအင်ချွေတာ"];missions[76]=()=>playV6({"icon": "⚡", "rounds": [["Empty room", "လူမရှိခန်း", ["💡 ON", "💡 OFF"], 1], ["Occupied dark room", "လူရှိ မှောင်ခန်း", ["💡 ON", "💡 OFF"], 0]]});

@@ -1,0 +1,1 @@
+names[93]=["Smart Agriculture", "စမတ်စိုက်ပျိုးရေး"];missions[93]=()=>playV7({"icon": "🌱", "rounds": [["Soil dry", "မြေခြောက်", ["💧", "🔥"], 0], ["Soil already wet", "မြေစိုနေပြီ", ["More water|ရေထပ်လောင်း", "Wait|စောင့်"], 1]]});

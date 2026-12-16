@@ -1,0 +1,1 @@
+names[75]=["Automation rules", "အလိုအလျောက်စည်းမျဉ်း"];missions[75]=()=>playV6({"icon": "⚙️", "rounds": [["IF smoke detected", "မီးခိုးတွေ့လျှင်", ["🔔", "🎵"], 0], ["IF soil dry", "မြေခြောက်လျှင်", ["💧", "💡"], 0]]});

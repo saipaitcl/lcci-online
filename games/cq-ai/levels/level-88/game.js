@@ -1,0 +1,1 @@
+names[87]=["Advanced Computer Vision", "ပုံရိပ်ခွဲခြားခြင်း"];missions[87]=()=>vision();

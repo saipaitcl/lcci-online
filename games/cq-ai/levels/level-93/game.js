@@ -1,0 +1,1 @@
+names[92]=["AI Healthcare Simulation", "ကျန်းမာရေး AI နမူနာ"];missions[92]=()=>playV7({"icon": "🏥", "rounds": [["AI flags a scan", "AI က ပုံကို သတိပေး", ["Ignore|လျစ်လျူရှု", "Doctor reviews|ဆရာဝန်စစ်"], 1], ["Patient data", "လူနာဒေတာ", ["Keep private|လျှို့ဝှက်ထား", "Post online|အွန်လိုင်းတင်"], 0]]});

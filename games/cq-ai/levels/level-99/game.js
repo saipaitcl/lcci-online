@@ -1,0 +1,1 @@
+names[98]=["AI Master Boss Challenge", "AI စိန်ခေါ်မှု"];missions[98]=()=>playV7({"icon": "👾", "rounds": [["Training labels wrong", "သင်ကြားဒေတာ မှား", ["Fix labels|ပြင်", "Ignore|လျစ်လျူရှု"], 0], ["Robot sees obstacle", "ရိုဘော့ အတားအဆီးတွေ့", ["Go|သွား", "Stop|ရပ်"], 1], ["Model fails test", "မော်ဒယ်စမ်းသပ်မှု မအောင်", ["Improve data|ဒေတာပြင်", "Hide result|ဖုံးကွယ်"], 0]]});

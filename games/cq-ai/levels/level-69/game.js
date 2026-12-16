@@ -1,0 +1,1 @@
+names[68]=["Parking detector", "ကားရပ်နေရာ"];missions[68]=()=>playV6({"icon": "🅿️", "rounds": [["Choose empty space", "လွတ်နေရာရွေး", ["🚗", "⬜", "🚙"], 1], ["Choose empty space", "လွတ်နေရာရွေး", ["⬜", "🚗", "🚙"], 0]]});

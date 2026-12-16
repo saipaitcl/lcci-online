@@ -1,0 +1,1 @@
+names[65]=["Camera detector", "ကင်မရာ"];missions[65]=()=>playV6({"icon": "📷", "rounds": [["Find the bicycle", "စက်ဘီးရှာ", ["🚗", "🚲", "🐈"], 1], ["Find the pedestrian", "လူရှာ", ["🚶", "🚲", "🚗"], 0]]});

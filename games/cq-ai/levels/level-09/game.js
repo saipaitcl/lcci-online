@@ -1,0 +1,1 @@
+missions[8]=function(){const i=8;const lesson=["Labels teach AI categories.","Label တွေက AI ကို အမျိုးအစားသင်ပေးတယ်။"];hint('Collect animal pictures only.','တိရစ္ဆာန်ပုံတွေကိုပဲ စုပါ။');sort([['🐱',0],['🚗',1],['🐶',0],['🍎',1]],[['Collect','စုပါ'],['Skip','ကျော်ပါ']],['Relevant data matters.','သက်ဆိုင်သောဒေတာ အရေးကြီးတယ်။']);};

@@ -1,0 +1,1 @@
+names[95]=["AI Security", "AI လုံခြုံရေး"];missions[95]=()=>playV7({"icon": "🛡️", "rounds": [["Unknown link", "မသိသောလင့်ခ်", ["Open|ဖွင့်", "Check first|အရင်စစ်"], 1], ["Password request", "စကားဝှက်တောင်း", ["Keep secret|လျှို့ဝှက်ထား", "Send|ပို့"], 0]]});

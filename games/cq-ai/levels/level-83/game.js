@@ -1,0 +1,1 @@
+names[82]=["Text Generator", "စာသားဖန်တီးခြင်း"];missions[82]=()=>playV7({"icon": "📝", "rounds": [["The sun is ...", "နေသည် ...", ["bright|တောက်ပ", "a shoe|ဖိနပ်"], 0], ["I drink ...", "ကျွန်ုပ် သောက်သည် ...", ["a rock|ကျောက်", "water|ရေ"], 1]]});

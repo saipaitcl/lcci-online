@@ -161,8 +161,50 @@ const categories = [
       }
     ]
   }
+  ,
+  {
+    id: 'codequest', name: 'CodeQuest — ကလေး Coding ဂိမ်း', en: 'CodeQuest Kids Coding Games',
+    desc: 'ဂိမ်းဆော့ရင်း Coding၊ AI နဲ့ 3D Design ကို အဆင့် ၁၀၀ နဲ့ သင်ယူ — Certificate ပါ',
+    courses: [
+      {
+        id: 'cq-master', no: '10', title: 'CodeQuest Master Coder', short: 'CodeQuest Coder', status: 'open', game: 'cq-master',
+        desc: 'ရိုဘော့လေးကို Code နဲ့ ခိုင်းပြီး ကြယ်တွေ စုရတဲ့ ဂိမ်း — Block မှ Python ပုံစံ စာရိုက် Code အထိ၊ Loop၊ Variable၊ If/Else၊ Function၊ Array၊ ကိုယ်ပိုင် Map — Level ၁၀၀', duration: 'Level 1–100',
+        levels: [{ n: 1, name: 'CodeQuest Master Coder', desc: 'ကမ္ဘာ ၈ ခု · Level ၁၀၀', lessons: outline('cqm', [
+          ['သစ်တော — ပထမဆုံး Command', 'Forest · Level 1–10', 'move၊ jump၊ collect — အစီအစဉ်တကျ ခိုင်းနည်း'],
+          ['ချိုင့်ဝှမ်း — Repeat Loop', 'Valley · Level 11–20', 'တူတာကို ထပ်ခါထပ်ခါ — repeat / for'],
+          ['အပျက်အစီး — သော့နဲ့ တံခါး', 'Ruins · Level 21–30', 'အဆင့်ခွဲ စဉ်းစား၊ အမှား (Bug) ရှာ'],
+          ['မှော်ကမ္ဘာ — If / Else', 'Magic · Level 31–45', 'ဒါဖြစ်ရင် ဒါလုပ် — ဆုံးဖြတ်ချက်'],
+          ['နှင်းတောင် — Variable နဲ့ စွမ်းအင်', 'Snow · Level 46–60', 'energy = energy + 1 — တန်ဖိုး သိမ်းနည်း'],
+          ['Cyber — Function နဲ့ Data', 'Cyber · Level 61–75', 'def action(): ကိုယ်ပိုင် Command ဆောက်'],
+          ['အာကာသ — Array နဲ့ Debug', 'Space · Level 76–90', 'စာရင်း (Array) နဲ့ Code ပြင်ဆင်'],
+          ['Master — ကိုယ်ပိုင် Map နဲ့ Certificate', 'Master · Level 91–100', 'အားလုံးပေါင်း သုံးပြီး ကိုယ်ပိုင် ဂိမ်း Map ဒီဇိုင်း']
+        ], 30) }]
+      },
+      {
+        id: 'cq-ai', no: '11', title: 'CodeQuest AI — Robot Adventure', short: 'CodeQuest AI', status: 'open', game: 'cq-ai',
+        desc: 'AI ဆိုတာ ဘာလဲ ကို ဂိမ်းဆော့ရင်း သိ — Label ပေးခြင်း၊ ပုံ မှတ်မိခြင်း (Vision)၊ Robot ခိုင်းခြင်း၊ Machine Learning၊ AI မြို့ — မစ်ရှင် ၁၀၀ (အင်္ဂလိပ်/မြန်မာ)', duration: 'Mission 1–100',
+        levels: [{ n: 1, name: 'CodeQuest AI', desc: 'အခန်း ၅ ခန်း · မစ်ရှင် ၁၀၀', lessons: outline('cqa', [
+          ['AI ရိုဘော့ စွန့်စားခန်း', 'AI Robot Adventure · 1–20', 'AI၊ Label၊ အမိန့် — ရိုဘော့ကို စတင်'],
+          ['ရိုဘော့ အင်ဂျင်နီယာ', 'Robot Engineering · 21–40', 'Sensor၊ Command၊ Maze ဖြေရှင်း'],
+          ['စက်သင်ယူမှု ကမ္ဘာ', 'Machine Learning World · 41–60', 'Data နဲ့ သင်ပေး၊ ခန့်မှန်းခိုင်း'],
+          ['AI နည်းပညာမြို့', 'AI Innovation City · 61–80', 'နေ့စဉ်ဘဝက AI — အသံ၊ ပုံ၊ အကြံပြု'],
+          ['AI စကြဝဠာ', 'AI Master Universe · 81–100', 'Generative AI၊ AI ကို တာဝန်ယူ သုံးနည်း၊ Certificate']
+        ], 30) }]
+      },
+      {
+        id: 'cq-3d', no: '12', title: 'CodeQuest 3D — Design & Build', short: 'CodeQuest 3D', status: 'open', game: 'cq-3d',
+        desc: '3D ပုံသဏ္ဌာန် တည်ဆောက်ခြင်း — Position၊ Rotation၊ Scale၊ အိမ်၊ မြို့၊ ရိုဘော့၊ အာကာသယာဉ် ဒီဇိုင်း နဲ့ 3D Print (STL) ထုတ်ခြင်း — Level ၁၀၀', duration: 'Level 1–100',
+        levels: [{ n: 1, name: 'CodeQuest 3D', desc: 'ကမ္ဘာ ၅ ခု · Level ၁၀၀', lessons: outline('cq3', [
+          ['Shape Island — 3D အခြေခံ', 'Shape Island · Level 1–20', 'Cube၊ Sphere၊ X·Y·Z နဲ့ Position/Rotation/Scale'],
+          ['City Builder — မြို့ ဒီဇိုင်း', 'City Builder · Level 21–40', 'အိမ်၊ အဆောက်အအုံ၊ မြို့ တည်ဆောက်'],
+          ['Robot Factory — စက်ပိုင်း ဒီဇိုင်း', 'Robot Factory · Level 41–60', 'အစိတ်အပိုင်း ပေါင်းပြီး ရိုဘော့'],
+          ['Space Adventure — အာကာသ အင်ဂျင်နီယာ', 'Space Adventure · Level 61–80', 'ဒုံးပျံ၊ ဂြိုဟ်၊ အာကာသ စခန်း'],
+          ['Master Creator — တိကျမှု နဲ့ 3D Print', 'Master Creator · Level 81–100', 'တိုင်းတာ တိကျမှု၊ STL ထုတ်ပြီး 3D Print']
+        ], 30) }]
+      }
+    ]
+  }
 ];
-
 // ---------- lookups ----------
 const written = require('./written');
 const deep = require('./deep');

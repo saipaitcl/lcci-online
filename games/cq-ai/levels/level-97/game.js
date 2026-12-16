@@ -1,0 +1,1 @@
+names[96]=["Responsible AI", "တာဝန်ရှိ AI"];missions[96]=()=>playV7({"icon": "⚖️", "rounds": [["Only one group in data", "ဒေတာတွင် အုပ်စုတစ်ခုသာ", ["Add diverse samples|နမူနာမျိုးစုံထည့်", "Ignore|လျစ်လျူရှု"], 0], ["AI uncertain", "AI မသေချာ", ["Trust blindly|မျက်စိမှိတ်ယုံ", "Human review|လူစစ်"], 1]]});

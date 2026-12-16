@@ -1,0 +1,1 @@
+names[84]=["AI Fact Checker", "အချက်အလက်စစ်ခြင်း"];missions[84]=()=>playV7({"icon": "🔍", "rounds": [["AI says 2+3=6", "AI က 2+3=6 ဟုဆို", ["5", "6"], 0], ["Unknown news", "မသေချာသောသတင်း", ["Share|မျှဝေ", "Check source|ရင်းမြစ်စစ်"], 1]]});

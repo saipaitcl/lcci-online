@@ -1,0 +1,1 @@
+names[66]=["Traffic signals", "မီးပွိုင့်"];missions[66]=()=>playV6({"icon": "🚦", "rounds": [["🚶 Crossing", "🚶 ဖြတ်နေ", ["🔴", "🟢"], 0], ["Road clear", "လမ်းရှင်း", ["🔴", "🟢"], 1]]});

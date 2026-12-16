@@ -1,0 +1,1 @@
+names[86]=["AI Translator", "ဘာသာပြန် AI"];missions[86]=()=>playV7({"icon": "🌐", "rounds": [["Apple", "Apple", ["ပန်းသီး", "ရေ"], 0], ["Thank you", "Thank you", ["မင်္ဂလာပါ", "ကျေးဇူးတင်ပါတယ်"], 1]]});

@@ -1,0 +1,1 @@
+missions[11]=function(){const i=11;const lesson=["Labels teach AI categories.","Label တွေက AI ကို အမျိုးအစားသင်ပေးတယ်။"];sort([['🐱 → 🐶',1],['🍎 → 🍎',0],['🚗 → 🚲',1]],[['Correct','မှန်'],['Fix','ပြင်ပါ']],['AI can make mistakes.','AI လည်း မှားနိုင်တယ်။']);};

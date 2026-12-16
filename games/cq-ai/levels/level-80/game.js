@@ -1,0 +1,1 @@
+names[79]=["Innovation master", "နည်းပညာစိန်ခေါ်မှု"];missions[79]=()=>playV6({"icon": "🏆", "rounds": [["🌙 + 🚶", "🌙 + 🚶", ["💡", "💧"], 0], ["🚶 Crossing", "🚶 ဖြတ်နေ", ["🛑", "➡️"], 0], ["Battery 3%", "ဘက်ထရီ 3%", ["🔌", "🚀"], 0], ["Unknown camera result", "ကင်မရာရလဒ် မသေချာ", ["Review", "Ignore"], 0]]});

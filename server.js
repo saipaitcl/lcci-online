@@ -377,7 +377,8 @@ app.get('/lesson/:id', needLogin, async (req, res, next) => {
     const { prev, next: nxt } = catalog.neighbours(lesson.id);
     const videos = await app.locals.lessonVideos(lesson.id);
     const canEdit = ['admin', 'manager', 'academic', 'teacher'].includes(req.session.user.role);
-    res.render('lesson', { lesson, crs: c, lv, prev, next: nxt, done: !!done[lesson.id], videos, canEdit, active: 'course' });
+    const canPlay = c.game ? await hasPaidAccess(req.session.user, c.id) : false;
+    res.render('lesson', { lesson, crs: c, lv, prev, next: nxt, done: !!done[lesson.id], videos, canEdit, canPlay, active: 'course' });
   } catch (e) { next(e); }
 });
 
@@ -486,6 +487,7 @@ require('./routes/face')(app, { db, needLogin, needStaff, TZ });
 require('./routes/usage')(app, { db, needLogin, needStaff, TZ, catalog });
 require('./routes/vouchers')(app, { db, needLogin, TZ, catalog, STAFF_ROLES });
 require('./routes/google-auth')(app, { db, crypto, needLogin, catalog, SCHOOL_PHONE });
+require('./routes/games')(app, { needLogin, hasPaidAccess, catalog });
 require('./routes/account-delete')(app, { db, needLogin, needRole, ROLE_LABEL });
 require('./routes/teacher-checkin')(app, { db, crypto, needLogin, needStaff, needRole, TZ });
 require('./routes/lessons-admin')(app, { db, needLogin, needRole, catalog });

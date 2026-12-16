@@ -692,3 +692,8 @@ td form input[type=time] { height: 38px; border: 1.5px solid var(--field); borde
 .btn.small.dangerlink { color: #B42318; border-color: #F1C0BA; }
 .delwarn { background: #FFF4F2; border-color: #F1C0BA; line-height: 1.9; }
 .delwarn ul { margin: 6px 0; padding-left: 20px; }
+
+/* CodeQuest game card */
+.gameplay { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: linear-gradient(135deg, #EDE9FE, #E0F2FE); border-color: #C7D2FE; }
+.gp-ic { width: 56px; height: 56px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px; flex: none; }
+.gp-btn { font-size: 17px; padding: 12px 22px; }

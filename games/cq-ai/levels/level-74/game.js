@@ -1,0 +1,1 @@
+names[73]=["Robot safety", "စက်ရုပ်လုံခြုံရေး"];missions[73]=()=>playV6({"icon": "🛡️", "rounds": [["Human in robot path", "လမ်းတွင် လူရှိ", ["🛑", "➡️"], 0], ["Path clear", "လမ်းရှင်း", ["🛑", "➡️"], 1]]});

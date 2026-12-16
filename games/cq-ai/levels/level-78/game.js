@@ -1,0 +1,1 @@
+names[77]=["Human override", "လူကထိန်းချုပ်"];missions[77]=()=>playV6({"icon": "🖐️", "rounds": [["Operator presses STOP", "လူက STOP နှိပ်", ["🛑", "➡️"], 0], ["Unknown obstacle", "မသိသောအတားအဆီး", ["🛑", "➡️"], 0]]});

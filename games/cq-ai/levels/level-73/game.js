@@ -1,0 +1,1 @@
+names[72]=["Battery manager", "ဘက်ထရီစီမံ"];missions[72]=()=>playV6({"icon": "🔋", "rounds": [["Battery 5%", "ဘက်ထရီ 5%", ["🔌", "🚀"], 0], ["Battery 90%", "ဘက်ထရီ 90%", ["🔌", "🚀"], 1]]});

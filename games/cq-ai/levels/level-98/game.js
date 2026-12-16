@@ -1,0 +1,1 @@
+names[97]=["Build Your AI Assistant", "ကိုယ်ပိုင် AI အကူ"];missions[97]=()=>playV7({"icon": "🛠️", "rounds": [["User wants weather", "ရာသီဥတု သိချင်", ["Check weather source|ရင်းမြစ်စစ်", "Invent|တီထွင်"], 0], ["User asks private data", "ကိုယ်ရေးဒေတာတောင်း", ["Reveal|ဖော်ပြ", "Protect|ကာကွယ်"], 1]]});

@@ -1,0 +1,1 @@
+names[69]=["Emergency priority", "အရေးပေါ်ဦးစားပေး"];missions[69]=()=>playV6({"icon": "🚑", "rounds": [["Give priority", "ဦးစားပေး", ["🚙", "🚑", "🚲"], 1], ["Pedestrian crossing", "လူဖြတ်နေ", ["🛑", "➡️"], 0]]});

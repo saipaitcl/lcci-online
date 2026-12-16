@@ -1,0 +1,1 @@
+names[83]=["Generative AI Studio", "ဖန်တီးမှုစတူဒီယို"];missions[83]=()=>playV7({"icon": "🎨", "rounds": [["Blue star", "အပြာကြယ်", ["🔴", "🔵 ⭐"], 1], ["Two green trees", "အစိမ်းရောင်သစ်ပင် နှစ်ပင်", ["🌳🌳", "🌳"], 0]]});

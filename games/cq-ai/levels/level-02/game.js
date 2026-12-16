@@ -1,0 +1,1 @@
+missions[1]=function(){const i=1;const lesson=["Labels teach AI categories.","Label တွေက AI ကို အမျိုးအစားသင်ပေးတယ်။"];hint('Move with arrows. Collect every target.','မြားခလုတ်နဲ့ ရွှေ့ပြီး ပစ္စည်းစုပါ။');maze(i===1?1:i===2||i===19?2:i===14?15:16);};

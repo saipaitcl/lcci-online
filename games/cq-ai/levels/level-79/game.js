@@ -1,0 +1,1 @@
+names[78]=["Privacy camera", "ကိုယ်ရေးလုံခြုံမှု"];missions[78]=()=>playV6({"icon": "🔒", "rounds": [["Share public traffic count", "ကားအရေအတွက်မျှဝေ", ["✓", "✗"], 0], ["Share private face photos", "ကိုယ်ရေးမျက်နှာပုံမျှဝေ", ["✓", "✗"], 1]]});

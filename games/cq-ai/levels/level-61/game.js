@@ -1,0 +1,1 @@
+names[60]=["Smart lights", "စမတ်မီး"];missions[60]=()=>playV6({"icon": "💡", "rounds": [["🌙", "🌙", ["💡 ON", "💡 OFF"], 0], ["☀️", "☀️", ["💡 ON", "💡 OFF"], 1]]});

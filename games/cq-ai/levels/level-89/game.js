@@ -1,0 +1,1 @@
+names[88]=["Neural Network Builder", "အာရုံကြောကွန်ရက်"];missions[88]=()=>neuronV7(false);

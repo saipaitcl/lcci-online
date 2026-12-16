@@ -1,0 +1,1 @@
+names[89]=["Neural Network Challenge", "ကွန်ရက်စိန်ခေါ်မှု"];missions[89]=()=>neuronV7(true);

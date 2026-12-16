@@ -1,0 +1,1 @@
+names[94]=["Climate AI", "ရာသီဥတု AI"];missions[94]=()=>playV7({"icon": "🌍", "rounds": [["Compare temperature", "အပူချိန်နှိုင်းယှဉ်", ["Use records|မှတ်တမ်းသုံး", "Guess|မှန်း"], 0], ["Missing readings", "တိုင်းတာချက်ပျောက်", ["Invent|တီထွင်", "Mark missing|ပျောက်ကြောင်းမှတ်"], 1]]});

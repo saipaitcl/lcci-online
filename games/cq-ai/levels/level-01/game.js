@@ -1,0 +1,1 @@
+missions[0]=function(){const i=0;const lesson=["Labels teach AI categories.","Label တွေက AI ကို အမျိုးအစားသင်ပေးတယ်။"];A.innerHTML=robot();A.append(btn('⚡ '+tr('Power on','စက်ဖွင့်ပါ'),()=>win('A robot needs instructions and energy.','ရိုဘော့မှာ အမိန့်နဲ့ စွမ်းအင်လိုတယ်။'),'tile'));};

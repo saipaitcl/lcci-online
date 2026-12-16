@@ -1,0 +1,1 @@
+names[80]=["AI Chatbot Builder", "စကားပြောရိုဘော့"];missions[80]=()=>playV7({"icon": "💬", "rounds": [["Hello!", "မင်္ဂလာပါ", ["Hi!|မင်္ဂလာပါ", "42"], 0], ["What time is it?", "အချိန်ဘယ်လောက်လဲ", ["🐱", "Check clock|နာရီကြည့်"], 1], ["Unknown question", "မသိသောမေးခွန်း", ["Guess|မှန်း", "Ask for details|ထပ်မေး"], 1]]});

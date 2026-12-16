@@ -1,0 +1,1 @@
+names[67]=["Traffic routing", "လမ်းရွေး"];missions[67]=()=>playV6({"icon": "🚗", "rounds": [["Route A: 8 min • B: 3 min", "A: ၈ မိနစ် • B: ၃ မိနစ်", ["A", "B"], 1], ["A: 2 min • B: 9 min", "A: ၂ မိနစ် • B: ၉ မိနစ်", ["A", "B"], 0]]});

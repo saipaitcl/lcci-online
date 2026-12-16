@@ -1,0 +1,1 @@
+names[81]=["Prompt Master", "ညွှန်ကြားချက်"];missions[81]=()=>playV7({"icon": "🧠", "rounds": [["Ask for a short story", "ပုံပြင်တို တောင်းပါ", ["Do it|လုပ်ပါ", "Write 3 lines about a cat|ကြောင်အကြောင်း ၃ ကြောင်း"], 1], ["Specify language", "ဘာသာစကား သတ်မှတ်ပါ", ["In Myanmar|မြန်မာလို", "Anything|ဘာမဆို"], 0]]});

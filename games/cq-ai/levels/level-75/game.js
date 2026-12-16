@@ -1,0 +1,1 @@
+names[74]=["Warehouse sorter", "ဂိုဒေါင်ခွဲ"];missions[74]=()=>playV6({"icon": "🏭", "rounds": [["Fragile glass", "ကွဲလွယ်ဖန်", ["📦", "🫧"], 1], ["Metal bolt", "သံမူလီ", ["📦", "🫧"], 0]]});

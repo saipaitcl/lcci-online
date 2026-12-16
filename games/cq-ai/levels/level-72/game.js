@@ -1,0 +1,1 @@
+names[71]=["Delivery planner", "ပို့ဆောင်ရေး"];missions[71]=()=>playV6({"icon": "📦", "rounds": [["Deliver food to house", "အိမ်သို့ အစားအစာပို့", ["🏠", "🏭", "🌳"], 0], ["Deliver parts to factory", "စက်ရုံသို့ ပစ္စည်းပို့", ["🏠", "🏭", "🌳"], 1]]});

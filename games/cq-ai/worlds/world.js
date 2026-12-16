@@ -1,0 +1,1 @@
+let worldActive=false;function showSummary(){cancelAdvance();move=null;A.innerHTML=robot()+'<h2>'+tr('100 missions complete!','အဆင့် ၁၀၀ ပြီးပါပြီ!')+'</h2>';C.replaceChildren(btn(tr('Replay level 100','အဆင့် ၁၀၀ ပြန်ကစား'),()=>load(99)));$('next').hidden=true;} $('worldHome').onclick=()=>load(Math.min(99,s.unlocked));

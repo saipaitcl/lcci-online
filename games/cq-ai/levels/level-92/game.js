@@ -1,0 +1,1 @@
+names[91]=["Mars Rover Mission", "အင်္ဂါဂြိုဟ်ခရီး"];missions[91]=()=>maze(2);

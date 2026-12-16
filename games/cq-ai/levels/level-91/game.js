@@ -1,0 +1,1 @@
+names[90]=["Autonomous Robot", "အလိုအလျောက်ရိုဘော့"];missions[90]=()=>commands();

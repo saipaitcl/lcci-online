@@ -1,0 +1,1 @@
+names[70]=["Robot sensor fusion", "အာရုံခံပေါင်းစပ်"];missions[70]=()=>playV6({"icon": "🤖", "rounds": [["Camera clear • distance 10 cm", "ကင်မရာရှင်း • အကွာ 10 cm", ["🛑", "➡️"], 0], ["Camera clear • distance 200 cm", "ကင်မရာရှင်း • အကွာ 200 cm", ["🛑", "➡️"], 1]]});
