@@ -24,7 +24,7 @@
       <<%= clickable ? 'a' : 'div' %> class="ccard <%= c.status === 'later' ? 'dim' : '' %>" <%- clickable ? 'href="/course/' + c.id + '"' : '' %>>
         <img class="cc-art" src="/static/img/c/<%= c.id %>.svg?v=<%= v %>" alt="" width="320" height="200" loading="lazy">
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
-          <div class="ct" style="display:flex;align-items:center;gap:10px"><img src="/static/img/logo/<%= c.id %>.svg?v=<%= v %>" alt="" width="40" height="40" style="flex:none"><%= c.title %></div>
+          <div class="ct" style="display:flex;align-items:center;gap:10px"><img src="<%= ({ lcci: '/static/img/brand/lcci.webp', excel: '/static/img/brand/excel.webp', 'advanced-office': '/static/img/brand/office.webp', 'graphic-design': '/static/img/brand/ps.webp', autocad: '/static/img/brand/autocad.webp' })[c.id] || ('/static/img/logo/' + c.id + '.svg') %>?v=<%= v %>" alt="" width="40" height="40" style="flex:none"><%= c.title %></div>
           <span class="pill <%= c.status === 'open' ? 'open2' : c.status %>"><%= STATUS[c.status] %></span>
         </div>
         <div class="muted" style="font-size:15px;line-height:1.7"><%= c.desc %></div>

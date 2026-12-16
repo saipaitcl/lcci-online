@@ -869,3 +869,9 @@ a.ccard:hover { border-color: #C9D2E6; box-shadow: 0 14px 30px rgba(15,27,51,.10
   .cc-foot { border: 0; padding: 0; }
   .cc-go { display: none; }
 }
+.cc-brand { display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid rgba(15,27,51,.06); }
+.cc-brand img { width: 46px; height: 46px; object-fit: contain; border-radius: 8px; }
+.cc-tags span.has-img { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; background: #fff; border: 1px solid #E3E7EF; }
+.cc-tags span.has-img img { width: 18px; height: 18px; border-radius: 4px; object-fit: contain; }
+.ch-logo { object-fit: contain; background: #fff; }
+@media (max-width: 560px) { .cc-brand img { width: 38px; height: 38px; } }

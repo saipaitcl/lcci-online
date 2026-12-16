@@ -21,7 +21,23 @@
 <%- include('partials/topbar') %>
 <% var CATTINT = { computer: ['#E8F0FF','#1F57D6'], accounting: ['#FFF4DE','#8A5A00'], design: ['#F3E8FF','#6D28D9'], marketing: ['#FFE8EC','#B4235A'], coding: ['#E3F7EC','#15703A'], codequest: ['#DDF3F1','#0F6B63'] };
    var TINT = { 'computer-basic': ['#E8F0FF','#1F57D6'], 'excel': ['#E6F6EC','#15803D'], 'advanced-office': ['#E0F4F1','#0F766E'], 'lcci': ['#FFF4DE','#8A5A00'], 'graphic-design': ['#FFEDE3','#C2410C'], 'autocad': ['#ECEBFF','#4338CA'], 'digital-marketing': ['#F5E8FF','#7E22CE'], 'coding': ['#E8EDF3','#1E293B'], 'kids': ['#FDE7F1','#BE185D'], 'cq-master': ['#DFF5F9','#0E7490'], 'cq-ai': ['#EFE8FF','#6D28D9'], 'cq-3d': ['#E0F0FA','#0369A1'] };
-   var TOOLS = { 'computer-basic': ['Typing', 'Word', 'Excel', 'PowerPoint', 'AI'], 'excel': ['Google Sheet', 'Excel Formula'], 'advanced-office': ['Office Application'], 'lcci': ['Bookkeeping', 'Accounting'], 'graphic-design': ['Poster', 'Social Media'], 'autocad': ['2D', '3D'], 'digital-marketing': ['Photo / Video', 'CapCut', 'TikTok', 'Facebook'], 'coding': ['Logic', 'Project'], 'kids': ['Typing', 'Fun lessons'], 'cq-master': ['Block', 'Python'], 'cq-ai': ['Vision', 'Robot'], 'cq-3d': ['3D Design', '3D Print'] };
+   var B = function (k, n) { return { img: '/static/img/brand/' + k + '.webp', label: n }; };
+   var T = function (n) { return { label: n }; };
+   var MAINLOGO = { 'lcci': 'lcci', 'excel': 'excel', 'advanced-office': 'office', 'graphic-design': 'ps', 'autocad': 'autocad' };
+   var TOOLS = {
+     'computer-basic': [T('Typing'), B('word', 'Word'), B('excel', 'Excel'), T('PowerPoint'), T('AI')],
+     'excel': [B('excel', 'Excel'), T('Google Sheet'), T('Formula')],
+     'advanced-office': [B('word', 'Word'), B('excel', 'Excel'), B('office', 'Office')],
+     'lcci': [B('lcci', 'LCCI'), T('Bookkeeping'), T('Accounting')],
+     'graphic-design': [B('ps', 'Photoshop'), B('ai', 'Illustrator'), B('indesign', 'InDesign'), B('canva', 'Canva'), B('figma', 'Figma'), B('coreldraw', 'CorelDRAW'), B('pixellab', 'PixelLab')],
+     'autocad': [B('autocad', 'AutoCAD'), B('sketchup', 'SketchUp'), B('revit', 'Revit'), T('2D'), T('3D')],
+     'digital-marketing': [T('Photo / Video'), T('CapCut'), T('TikTok'), T('Facebook')],
+     'coding': [T('Logic'), T('Project')],
+     'kids': [T('Typing'), T('Fun lessons')],
+     'cq-master': [T('Block'), T('Python')],
+     'cq-ai': [T('Vision'), T('Robot')],
+     'cq-3d': [T('3D Design'), T('3D Print')]
+   };
    function tint(id) { return CATTINT[id] || ['#EEF2F7', '#0F1B33']; } %>
 <section class="nhero" id="top">
   <div class="nh-in">
@@ -60,7 +76,7 @@
     <% categories.forEach(function (cat) { cat.courses.forEach(function (c) { var t = TINT[c.id] || ['#EEF2F7', '#0F1B33']; %>
     <a class="ccourse<%= c.status !== 'open' ? ' dim' : '' %>" data-cat="<%= cat.id %>" href="/login?course=<%= c.id %>">
       <span class="cc-top" style="background:<%= t[0] %>">
-        <img class="cc-logo" src="/static/img/logo/<%= c.id %>.svg?v=<%= v %>" alt="" width="60" height="60">
+        <% if (MAINLOGO[c.id]) { %><span class="cc-logo cc-brand"><img src="/static/img/brand/<%= MAINLOGO[c.id] %>.webp?v=<%= v %>" alt="" width="52" height="52"></span><% } else { %><img class="cc-logo" src="/static/img/logo/<%= c.id %>.svg?v=<%= v %>" alt="" width="60" height="60"><% } %>
         <span class="cc-meta">
           <% if (c.no) { %><span class="cc-no en" style="color:<%= t[1] %>"><%= c.no %></span><% } %>
           <span class="pill <%= c.status === 'open' ? 'open2' : c.status %>"><%= STATUS[c.status] %></span>
@@ -71,7 +87,7 @@
         <span class="cc-t"><%= c.short %></span>
         <% if (c.title && c.title !== c.short) { %><span class="cc-sub"><%= c.title %></span><% } %>
         <% if (c.desc) { %><span class="cc-d"><%= c.desc %></span><% } %>
-        <% if (TOOLS[c.id]) { %><span class="cc-tags"><% TOOLS[c.id].forEach(function (x) { %><span><%= x %></span><% }) %></span><% } %>
+        <% if (TOOLS[c.id]) { %><span class="cc-tags"><% TOOLS[c.id].forEach(function (x) { %><span class="<%= x.img ? 'has-img' : '' %>"><% if (x.img) { %><img src="<%= x.img %>?v=<%= v %>" alt="" width="18" height="18"><% } %><%= x.label %></span><% }) %></span><% } %>
         <span class="cc-foot">
           <span><%= c.lessonCount ? 'သင်ခန်းစာ ' + c.lessonCount + ' ခု' : (c.game ? 'Game' : '') %></span>
           <span class="cc-go" style="color:<%= t[1] %>">အသေးစိတ် →</span>
