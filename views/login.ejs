@@ -1,20 +1,23 @@
 <%- include('partials/head', { title: 'Login' }) %>
-<main class="simple">
-  <form class="card simplecard" method="post" action="/login">
+<main class="nlogin">
+  <aside class="nl-brand">
+    <a href="/" class="nl-logo"><span class="logochip"><img src="/static/pm-logo.png" alt="PM Computer" width="72" height="30"></span><span>Training Center</span></a>
+    <div class="nl-msg">
+      <% if (chosen) { %><span class="nh-chip"><%= chosen.title %></span><% } %>
+      <h2>ပြန်လာတာ ကြိုဆိုပါတယ်</h2>
+      <p>Login ဝင်ပြီး Lesson, Quiz နဲ့ Attendance ကို Phone ကနေပဲ ကြည့်လို့ရပါတယ်။</p>
+    </div>
+    <div class="nl-addr"><%= schoolAddress %></div>
+  </aside>
+  <div class="nl-formside">
+  <form class="nl-form" method="post" action="/login">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <% if (chosen) { %><input type="hidden" name="course" value="<%= chosen.id %>"><% } %>
 
     <a href="/" class="back">‹ သင်တန်း ပြန်ရွေးရန်</a>
 
-    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
-      <span class="logochip big"><img src="/static/pm-logo.png" alt="PM Computer" width="106" height="44"></span>
-      <% if (chosen) { %>
-        <img class="authart" src="/static/img/c/<%= chosen.id %>.svg?v=<%= v %>" alt="" width="320" height="200">
-        <div class="chosen"><%= chosen.title %></div>
-      <% } else { %>
-        <img class="authart" src="/static/img/hero.svg?v=<%= v %>" alt="" width="480" height="340">
-      <% } %>
-      <h1 style="font-size:26px">Login ဝင်ပါ</h1>
+    <div class="nl-head">
+      <h1>Login ဝင်ပါ</h1>
       <p class="muted" style="margin:0">ဖုန်းနံပါတ် (သို့) ID နဲ့ Password</p>
     </div>
 
@@ -32,7 +35,7 @@
       <label for="password">Password</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required>
     </div>
-    <label style="display:flex;gap:10px;align-items:center;color:var(--muted)"><input type="checkbox" name="remember" checked style="width:20px;height:20px;accent-color:#0E2340">ဒီစက်မှာ မှတ်ထားပါ</label>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--muted)"><input type="checkbox" name="remember" checked style="width:20px;height:20px;accent-color:#0F1B33">ဒီစက်မှာ မှတ်ထားပါ</label>
     <button class="btn" type="submit" style="min-height:56px;font-size:17px">ဝင်ရောက်မည်</button>
 
     <div style="text-align:center;border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:6px">
@@ -40,6 +43,7 @@
       <div class="muted" style="font-size:14px">Password မေ့ရင် <%= schoolPhone %></div>
     </div>
   </form>
+  </div>
 </main>
 </body>
 </html>
