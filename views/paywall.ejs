@@ -1,0 +1,23 @@
+<%- include('partials/head', { title: lesson.title }) %>
+<div class="app">
+<%- include('partials/side') %>
+<main class="main"><div class="wrap" style="max-width:620px">
+  <div class="card paywall">
+    <div class="pw-ic" aria-hidden="true">🔒</div>
+    <div class="en muted"><%= crs.short %> · Level <%= lesson.level %></div>
+    <h1 style="font-size:24px;margin:0"><%= lesson.title %></h1>
+    <p style="margin:0;line-height:1.9">ဒီသင်ခန်းစာကို <b>သင်တန်းကြေး သွင်းပြီးမှ</b> ဖွင့်ပေးပါမယ်။ Front Desk မှာ ငွေသွင်းပြီး ဘောင်ချာ ရတာနဲ့ ကျန်သင်ခန်းစာ အားလုံး အလိုအလျောက် ပွင့်သွားပါမယ်။</p>
+    <div class="pw-free">
+      <b>🎁 အခမဲ့ စမ်းလေ့လာနိုင်သော သင်ခန်းစာများ</b>
+      <% freeList.forEach(function (l, i) { %><a href="/lesson/<%= l.id %>"><span class="freetag">FREE</span> <%= i + 1 %>. <%= l.title %></a><% }) %>
+    </div>
+    <p class="muted" style="margin:0;font-size:14px">ငွေသွင်းရန် / မေးမြန်းရန် — PM Training Center Front Desk (ကိုယ့် ID <b class="en"><%= user.code %></b> ကို ပြောပါ)</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn" href="/course/<%= crs.id %>?level=<%= lesson.level %>">သင်ခန်းစာ စာရင်း</a>
+      <a class="btn ghost" href="/dashboard">ပင်မစာမျက်နှာ</a>
+    </div>
+  </div>
+</div></main>
+</div>
+</body>
+</html>

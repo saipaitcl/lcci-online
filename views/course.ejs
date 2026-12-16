@@ -34,15 +34,16 @@
     <% if (user) { %><div class="muted" style="font-weight:700"><%= lv.count %> / <%= lv.total %> ပြီးပြီ</div><% } %>
   </div>
 
+  <% if (!paid && c.levels[0] && lv.n === c.levels[0].n) { %><div class="card freenote">🎁 <b>Level <%= c.levels[0].n %> ရဲ့ Lesson 1–<%= FREE_LESSONS %></b> ကို အခမဲ့ လေ့လာနိုင်ပါတယ်။ ကျန်သင်ခန်းစာများကို သင်တန်းကြေး သွင်းပြီးတာနဲ့ အလိုအလျောက် ဖွင့်ပေးပါမယ်။</div><% } else if (!paid) { %><div class="card freenote">🔒 ဒီ Level ကို သင်တန်းကြေး သွင်းပြီးမှ ဖွင့်ပေးပါမယ် — Front Desk ကို ဆက်သွယ်ပါ။</div><% } %>
   <p class="muted" style="margin:0">သင်ခန်းစာတိုင်းကို «ဘာလဲ → ဘာကြောင့်လဲ → ဘယ်လိုလုပ်လဲ → စမ်းကြည့်» အဆင့် ၄ ဆင့်နဲ့ ရှင်းပြထားပါတယ်။</p>
 
   <ol class="lessons">
     <% lessons.forEach(function (ls) {
-         var label = { done: 'ပြီးပြီ', now: 'နောက်တစ်ခု', open: ls.content ? (user ? 'ဖွင့်ထားသည်' : 'Login ဝင်ပြီး လေ့လာ') : 'မကြာမီ', locked: 'မဖွင့်ရသေး' }[ls.state];
+         var label = { done: 'ပြီးပြီ', now: 'နောက်တစ်ခု', open: ls.content ? (user ? (ls.free && !paid ? 'အခမဲ့' : 'ဖွင့်ထားသည်') : (ls.free ? 'အခမဲ့ · Login ဝင်ပြီး လေ့လာ' : 'ငွေသွင်းမှ ဖွင့်') ) : 'မကြာမီ', locked: 'မဖွင့်ရသေး', paid: '🔒 ငွေသွင်းမှ ဖွင့်' }[ls.state];
          var link = user && ls.state !== 'locked'; %>
     <li>
       <% if (link) { %><a href="/lesson/<%= ls.id %>" class="<%= ls.state %>"><% } else { %><div class="row"><% } %>
-        <div class="num <%= ls.state %>"><%= ls.n %></div>
+        <div class="num <%= ls.state %>"><%= ls.n %></div><% if (ls.free && !paid) { %><span class="freetag">FREE</span><% } %>
         <div class="txt">
           <div class="tt"><%= ls.title %> <span class="en">· <%= ls.en %></span><% if (vcount[ls.id]) { %> <span class="vbadge">▶ ဗီဒီယို <%= vcount[ls.id] %></span><% } %></div>
           <div class="muted" style="font-size:15px"><%= ls.simple %></div>

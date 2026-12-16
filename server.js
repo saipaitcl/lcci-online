@@ -131,6 +131,34 @@ function isLessonOpen(lesson, done) {
   return !s.locked;
 }
 
+// ---------- free preview / paid access ----------
+// Level 1, lessons 1–3 of every course are free. The rest opens once the student has a payment
+// for a class of that course (a payment with no class opens every course). Staff always see everything.
+const FREE_LESSONS = 3;
+function isFreeLesson(ls) {
+  const lesson = catalog.lessonById[ls.id] || ls;
+  const c = catalog.courseById[lesson.courseId];
+  const first = c && c.levels[0];
+  if (!first || first.n !== lesson.level) return false;
+  const i = first.lessons.findIndex((l) => l.id === lesson.id);
+  return i > -1 && i < FREE_LESSONS;
+}
+async function paidCourses(uid) {
+  const { rows } = await db.query(
+    `SELECT DISTINCT COALESCE(b.course_id, '*') AS course_id FROM payments p LEFT JOIN batches b ON b.id = p.batch_id WHERE p.user_id = $1`, [uid]);
+  return new Set(rows.map((r) => r.course_id));
+}
+async function hasPaidAccess(user, courseId) {
+  if (!user) return false;
+  if (user.role !== 'student') return true;
+  const paid = await paidCourses(user.id);
+  return paid.has('*') || paid.has(courseId);
+}
+async function canOpenLesson(user, lesson) {
+  return isFreeLesson(lesson) || hasPaidAccess(user, lesson.courseId);
+}
+app.locals.FREE_LESSONS = FREE_LESSONS;
+
 // Courses a student takes: from their class (batch), their progress or the course they signed up for
 async function studentCourses(uid, done) {
   const ids = new Set();
@@ -304,11 +332,14 @@ app.get('/course/:id', async (req, res, next) => {
     const n = parseInt(req.query.level, 10) || (levels[0] ? levels[0].n : 1);
     const lv = levels.find((l) => l.n === n) || levels[0] || null;
     const firstOpen = lv && lv.lessons.find((l) => !done[l.id]);
-    const lessons = lv ? lv.lessons.map((l, i) => ({
-      ...l, n: i + 1,
-      state: lv.locked ? 'locked' : done[l.id] ? 'done' : (firstOpen && firstOpen.id === l.id && req.session.user ? 'now' : 'open')
-    })) : [];
-    res.render('course', { c, levels, lv, lessons, vcount: await app.locals.videoCounts(), STATUS: catalog.STATUS_LABEL, active: 'course' });
+    const paid = await hasPaidAccess(req.session.user, c.id);
+    const lessons = lv ? lv.lessons.map((l, i) => {
+      const free = isFreeLesson(l);
+      let state = lv.locked ? 'locked' : done[l.id] ? 'done' : (firstOpen && firstOpen.id === l.id && req.session.user ? 'now' : 'open');
+      if (!free && !paid && state !== 'locked' && l.content) state = 'paid';
+      return { ...l, n: i + 1, free, state };
+    }) : [];
+    res.render('course', { c, levels, lv, lessons, paid, vcount: await app.locals.videoCounts(), STATUS: catalog.STATUS_LABEL, active: 'course' });
   } catch (e) { next(e); }
 });
 
@@ -318,6 +349,11 @@ app.get('/lesson/:id', needLogin, async (req, res, next) => {
     if (!lesson) return res.status(404).render('error', { message: 'ဒီသင်ခန်းစာ မရှိပါ။', active: '' });
     const uid = req.session.user.id;
     const done = await getProgress(uid);
+    if (!(await canOpenLesson(req.session.user, lesson))) {
+      const crs = catalog.courseById[lesson.courseId];
+      const freeList = crs.levels[0].lessons.slice(0, FREE_LESSONS);
+      return res.status(402).render('paywall', { lesson, crs, freeList, active: 'course' });
+    }
     if (!isLessonOpen(lesson, done)) return res.status(403).render('error', { message: 'ဒီ Level ကို အရင် Level ပြီးမှ ဖွင့်ပေးပါမယ်။', active: '' });
     await db.query(`INSERT INTO activity (user_id, day, views) VALUES ($1, CURRENT_DATE, 1)
                     ON CONFLICT (user_id, day) DO UPDATE SET views = activity.views + 1`, [uid]);
@@ -333,8 +369,9 @@ app.get('/lesson/:id', needLogin, async (req, res, next) => {
 });
 
 // Check one quiz answer (answers stay on the server so students can't read them from the page)
-app.post('/lesson/:id/check', needLogin, (req, res) => {
+app.post('/lesson/:id/check', needLogin, async (req, res) => {
   const lesson = catalog.lessonById[req.params.id];
+  if (lesson && !(await canOpenLesson(req.session.user, lesson).catch(() => false))) return res.status(402).json({ error: 'locked' });
   const q = lesson?.content?.quiz?.[Number(req.body.q)];
   const a = Number(req.body.a);
   if (!q || !Number.isInteger(a) || a < 0 || a >= q.opts.length) return res.status(400).json({ error: 'bad request' });
@@ -349,6 +386,7 @@ app.post('/lesson/:id/complete', needLogin, async (req, res, next) => {
   try {
     const lesson = catalog.lessonById[req.params.id];
     if (!lesson || !lesson.content) return res.redirect('/courses');
+    if (!(await canOpenLesson(req.session.user, lesson))) return res.redirect(`/lesson/${lesson.id}`);
     const total = lesson.content.quiz.length;
     const tried = (req.session.answers || {})[lesson.id] || {};
     const score = Object.values(tried).filter(Boolean).length;

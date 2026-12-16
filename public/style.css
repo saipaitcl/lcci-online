@@ -662,3 +662,15 @@ td form input[type=time] { height: 38px; border: 1.5px solid var(--field); borde
 .scanstart { position: relative; z-index: 1; font-size: 17px; padding: 14px 22px; }
 .scanmsg { font-size: 15px; padding: 10px 14px; border-radius: 12px; background: var(--ok-bg); color: #1E6B3D; }
 .scanmsg.bad { background: var(--warn-bg); color: #8A3D06; }
+
+/* Free preview / paid lessons */
+.freetag { display: inline-block; font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 2px 7px; border-radius: 6px; background: #1E6B3D; color: #fff; vertical-align: middle; }
+.lessons .freetag { margin-left: -6px; align-self: center; }
+.pill.paid { background: #FFF1CC; color: #7A5200; }
+.num.paid { background: #F3E7C4; color: #7A5200; }
+.freenote { background: #FFF8E6; border-color: #F3D98F; font-size: 15px; line-height: 1.8; }
+.paywall { display: flex; flex-direction: column; gap: 14px; }
+.pw-ic { width: 64px; height: 64px; border-radius: 50%; background: #FFF1CC; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.pw-free { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: var(--ok-bg); }
+.pw-free a { color: var(--ink); text-decoration: none; font-weight: 600; }
+.pw-free a:hover { text-decoration: underline; }
