@@ -697,3 +697,8 @@ td form input[type=time] { height: 38px; border: 1.5px solid var(--field); borde
 .gameplay { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: linear-gradient(135deg, #EDE9FE, #E0F2FE); border-color: #C7D2FE; }
 .gp-ic { width: 56px; height: 56px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px; flex: none; }
 .gp-btn { font-size: 17px; padding: 12px 22px; }
+
+/* Lesson practice files */
+.pfiles { display: flex; flex-direction: column; gap: 12px; }
+.pfile { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #F6FBF7; }
+.pf-ic { width: 52px; height: 52px; border-radius: 12px; background: #1E6B3D; color: #fff; font: 700 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex: none; }

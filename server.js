@@ -379,12 +379,25 @@ app.get('/lesson/:id', needLogin, async (req, res, next) => {
     const { prev, next: nxt } = catalog.neighbours(lesson.id);
     const videos = await app.locals.lessonVideos(lesson.id);
     const canEdit = ['admin', 'manager', 'academic', 'teacher'].includes(req.session.user.role);
+    const practiceFiles = lessonFiles[lesson.id] || [];
     const canPlay = c.game ? await hasPaidAccess(req.session.user, c.id) : false;
-    res.render('lesson', { lesson, crs: c, lv, prev, next: nxt, done: !!done[lesson.id], videos, canEdit, canPlay, active: 'course' });
+    res.render('lesson', { lesson, crs: c, lv, prev, next: nxt, done: !!done[lesson.id], videos, canEdit, canPlay, practiceFiles, active: 'course' });
   } catch (e) { next(e); }
 });
 
 // Check one quiz answer (answers stay on the server so students can't read them from the page)
+// Practice files (Excel etc.) for a lesson — same access rule as the lesson itself
+const lessonFiles = require('./content/files');
+app.get('/lesson/:id/file/:name', needLogin, async (req, res, next) => {
+  try {
+    const lesson = catalog.lessonById[req.params.id];
+    const f = lesson && (lessonFiles[lesson.id] || []).find((x) => x.name === req.params.name);
+    if (!f) return res.status(404).render('error', { message: 'ဖိုင် မတွေ့ပါ။', active: '' });
+    if (!(await canOpenLesson(req.session.user, lesson))) return res.redirect(`/lesson/${lesson.id}`);
+    res.download(path.join(__dirname, 'files', 'lessons', f.name), f.name);
+  } catch (e) { next(e); }
+});
+
 app.post('/lesson/:id/check', needLogin, async (req, res) => {
   const lesson = catalog.lessonById[req.params.id];
   if (lesson && !(await canOpenLesson(req.session.user, lesson).catch(() => false))) return res.status(402).json({ error: 'locked' });

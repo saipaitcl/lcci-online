@@ -41,7 +41,8 @@ const categories = [
           ['ကုမ္ပဏီ စာရင်းဇယား ပြင်ဆင်ခြင်း', 'Business Worksheets', 'အရောင်း၊ စတော့၊ ဝင်ငွေ/ထွက်ငွေ ဇယား'],
           ['အရှုံးအမြတ် ခန့်မှန်းခြင်း', 'Profit & Loss Forecast', 'လာမယ့်လ အမြတ်ကို ကိန်းဂဏန်းနဲ့ ကြိုတွက်'],
           ['Worksheet များ ချိတ်ဆက်တွက်ချက်ခြင်း', 'Linking Worksheets', 'Sheet များကြား အချက်အလက် ချိတ်ပြီး စုစုပေါင်းတွက်'],
-          ['Advanced Excel', 'PivotTable & Dashboard', 'Report နဲ့ Chart ကို စက္ကန့်ပိုင်းအတွင်း']
+          ['Advanced Excel', 'PivotTable & Dashboard', 'Report နဲ့ Chart ကို စက္ကန့်ပိုင်းအတွင်း'],
+          ['Data Validation', 'Data Validation', 'Dropdown List၊ ဂဏန်း/ရက်စွဲ ကန့်သတ်၊ အမှား မဝင်အောင် စည်းမျဉ်းချ']
         ]) }]
       },
       {

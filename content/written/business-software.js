@@ -192,5 +192,29 @@ module.exports = {
       ['ဇယားအတိုင်း ၃ လပေါင်း အရောင်းအကောင်းဆုံး ဆိုင်?', ['TCL', 'TGI', 'YGN'], 2, 'YGN 33.5M က အများဆုံး။', 'Total ကော်လံကို နှိုင်းယှဉ်ကြည့်ပါ။']
     ],
     take: ['Insert → PivotTable → Field ဆွဲထည့်', 'Rows / Columns / Values / Filters', 'PivotChart + Slicer = Dashboard၊ Refresh မမေ့']
+  }),
+  'xl-09': L({
+    wh: 'Data Validation — အမှား မဝင်အောင် Cell ကို စည်းမျဉ်းချ',
+    w: '<b>Data Validation</b> ဆိုတာ Cell ထဲ ဘာထည့်လို့ရမလဲ ဆိုတဲ့ <b>စည်းမျဉ်း</b> ချထားတာပါ။ Dropdown List ထဲကပဲ ရွေးခိုင်းတာ၊ ဂဏန်း 1–100 ပဲ လက်ခံတာ၊ ရက်စွဲ အပိုင်းအခြား ကန့်သတ်တာ၊ ထပ်နေတာ မလက်ခံတာ၊ စုစုပေါင်း Budget မကျော်အောင် တားတာ — စည်းမျဉ်းနဲ့ မကိုက်ရင် Excel က <b>Error ပြပြီး မလက်ခံ</b>ပါဘူး။ <b>Data → Data Validation</b> ကနေ ချရတယ်။',
+    wx: 'ဆိုင် ၄ ဆိုင်က အရောင်းစာရင်း ဖြည့်ရင် တစ်ဆိုင်က "Yangon"၊ တစ်ဆိုင်က "YGN"၊ တစ်ဆိုင်က "ရန်ကုန်" လို့ ရေးရင် SUMIF/Pivot က မှားတွက်တယ်။ ဆိုင်နာမည်ကို Dropdown ထဲကပဲ ရွေးခိုင်းရင် ပြဿနာ မရှိတော့ဘူး။',
+    yh: 'ဖြည့်တဲ့အချိန်မှာ တားတာက နောက်မှ ပြင်တာထက် လွယ်တယ်',
+    y: 'ဝန်ထမ်း အများကြီး ဖြည့်တဲ့ ဇယားမှာ စာလုံးပေါင်း မှားတာ၊ ဂဏန်းနေရာ စာသား ထည့်တာ၊ ရက်စွဲ မှားတာ ဖြစ်တတ်တယ်။ Data Validation ချထားရင် Report၊ Formula၊ PivotTable တွေ အမြဲ မှန်ပြီး စစ်ဆေးချိန် အများကြီး သက်သာတယ်။',
+    hh: 'Validation အမျိုးအစားများ (Data → Data Validation → Allow)',
+    rules: [
+      ['ရွေးခိုင်း / ဂဏန်း', ['<b>List</b> — Dropdown (Source: January,February,… သို့ =$G$3:$G$14)', '<b>Whole number</b> — between 1 and 100', '<b>Decimal</b> — between 1 and 10', '<b>Date</b> — between 1/1/2016 and 12/31/2016']],
+      ['စာသား / Custom', ['<b>Text length</b> — between 1 and 5', '<b>Custom</b> =ISTEXT(B3) — စာသားသာ', '<b>Custom</b> =COUNTIF($A$3:$A$20,A3)=1 — မထပ်ရ', '<b>Custom</b> =SUM($C$7:$C$11)<=$E$7 — Limit မကျော်ရ']],
+      ['မက်ဆေ့ချ်', ['<b>Input Message</b> — Cell ကို နှိပ်ရင် လမ်းညွှန် ပြ', '<b>Error Alert</b> — Stop (လုံးဝ မလက်ခံ) / Warning / Information', 'Error စာကို မြန်မာလို ရှင်းရှင်း ရေးပါ'], 1]
+    ],
+    et: 'Budget Cap — စုစုပေါင်း Limit မကျော်အောင် တားခြင်း',
+    steps: ['C7:C11 (Budget ကော်လံ) ကို Select', 'Data → Data Validation → Allow: <b>Custom</b>', 'Formula: <b>=SUM($C$7:$C$11)<=$E$7</b> ($ နဲ့ Range ကို သော့ခတ်)', 'Error Alert: "စုစုပေါင်းက Limit (E7) ကို မကျော်ရပါ"', 'Advertising ကို 1000 → 1500 ပြောင်းကြည့် — 100+200+500+200+1500 = 2500 > 2000 မို့ Error တက်ရမယ်'],
+    table: [['Item', 'Budget', 'Limit'], ['Rent', '100', '2000'], ['Travel', '200', ''], ['Postage', '500', ''], ['Supply', '200', ''], ['Advertising', '1000', ''], ['Total', '2000', '✓ မကျော်']],
+    check: 'စည်းမျဉ်း ချပြီးရင် မှားတဲ့ တန်ဖိုး တစ်ခု ထည့်စမ်းပြီး Error တက်မတက် အမြဲ စစ်ပါ',
+    gl: [['Data Validation', 'ဒေတာ စစ်ဆေးစည်းမျဉ်း'], ['List / Dropdown', 'ရွေးချယ်စာရင်း'], ['Whole number / Decimal', 'ကိန်းပြည့် / ဒဿမ'], ['Text length', 'စာလုံးအရေအတွက်'], ['Custom', 'Formula ဖြင့် စည်းမျဉ်း'], ['Input Message / Error Alert', 'လမ်းညွှန်စာ / အမှားသတိပေးစာ']],
+    quiz: [
+      ['Cell ထဲမှာ လ (January–December) ကိုပဲ ရွေးခိုင်းချင်ရင် Allow က?', ['Whole number', 'List', 'Text length'], 1, 'List က Dropdown ဖြစ်စေတယ်။', 'ရွေးစရာ စာရင်း ပေါ်စေတာ ဘာလဲ။'],
+      ['A3:A20 မှာ ထပ်နေတဲ့ တန်ဖိုး မလက်ခံအောင် Custom formula က?', ['=COUNTIF($A$3:$A$20,A3)=1', '=ISTEXT(A3)', '=SUM(A3:A20)<=100'], 0, 'ကော်လံထဲမှာ တစ်ခါပဲ ပေါ်ရမယ် = 1။', 'အကြိမ်ရေ ရေတွက်တဲ့ Function။'],
+      ['Budget ဇယား (Limit 2000) မှာ 100+200+500+200 ရှိပြီး Advertising ကို 1500 ထည့်ရင်?', ['လက်ခံတယ်', 'Error တက်တယ် (2500 > 2000)', 'Advertising က 0 ဖြစ်သွား'], 1, '100+200+500+200+1500 = 2500 က Limit ကျော်လို့ Error။', 'စုစုပေါင်းကို တွက်ကြည့်ပါ။']
+    ],
+    take: ['Data → Data Validation', 'List / Number / Date / Text / Custom', 'Error Alert နဲ့ အမှား မဝင်အောင် တား']
   })
 };

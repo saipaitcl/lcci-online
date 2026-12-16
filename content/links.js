@@ -65,6 +65,7 @@ module.exports = {
   'xl-06': L(['Excel profit and loss', 'break even analysis Excel'], ['msTraining', 'gsFunctions']),
   'xl-07': L(['Excel sheet ချိတ်ဆက်', 'Excel reference another sheet 3D sum'], ['msTraining', 'gsFormulas']),
   'xl-08': L(['Excel Pivot Table မြန်မာ', 'Pivot Table tutorial for beginners'], ['msTraining', 'w3Sheets']),
+  'xl-09': L(['Excel Data Validation မြန်မာ', 'Excel data validation drop down list custom formula'], ['msTraining']),
   // 03 Advanced Office
   'ao-01': L(['Word table of contents', 'Word styles and table of contents tutorial'], ['msTraining', 'msTemplates']),
   'ao-02': L(['Word Mail Merge မြန်မာ', 'Mail Merge Word Excel tutorial'], ['msTraining']),
