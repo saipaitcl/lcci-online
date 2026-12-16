@@ -23,10 +23,8 @@
       <% cat.courses.forEach(function (c) { var clickable = c.levels.length > 0; %>
       <<%= clickable ? 'a' : 'div' %> class="ccard <%= c.status === 'later' ? 'dim' : '' %>" <%- clickable ? 'href="/course/' + c.id + '"' : '' %>>
         <img class="cc-art" src="/static/img/c/<%= c.id %>.svg?v=<%= v %>" alt="" width="320" height="200" loading="lazy">
-        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
-          <div class="ct" style="display:flex;align-items:center;gap:10px"><img src="<%= ({ lcci: '/static/img/brand/lcci.webp', excel: '/static/img/brand/excel.webp', 'advanced-office': '/static/img/brand/office.webp', 'graphic-design': '/static/img/brand/ps.webp', autocad: '/static/img/brand/autocad.webp' })[c.id] || ('/static/img/logo/' + c.id + '.svg') %>?v=<%= v %>" alt="" width="40" height="40" style="flex:none"><%= c.title %></div>
-          <span class="pill <%= c.status === 'open' ? 'open2' : c.status %>"><%= STATUS[c.status] %></span>
-        </div>
+        <span class="pill <%= c.status === 'open' ? 'open2' : c.status %>" style="align-self:flex-start"><%= STATUS[c.status] %></span>
+        <div class="ct ct-row"><img src="<%= ({ lcci: '/static/img/brand/lcci.webp', excel: '/static/img/brand/excel.webp', 'advanced-office': '/static/img/brand/office.webp', 'graphic-design': '/static/img/brand/ps.webp', autocad: '/static/img/brand/autocad.webp' })[c.id] || ('/static/img/logo/' + c.id + '.svg') %>?v=<%= v %>" alt="" width="40" height="40"><span><%= c.title %></span></div>
         <div class="muted" style="font-size:15px;line-height:1.7"><%= c.desc %></div>
         <% if (c.lessonCount) { %><div style="font-size:14px;font-weight:600">သင်ခန်းစာ <%= c.lessonCount %> ခု<%= c.duration ? ' · ' + c.duration : '' %></div><% } %>
       </<%= clickable ? 'a' : 'div' %>>
