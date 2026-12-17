@@ -1,6 +1,13 @@
 // Practice files attached to lessons. Files live in /files/lessons and are downloaded through
 // /lesson/<id>/file/<name> (same access rule as the lesson). Add a file: copy it in, then list it here.
 module.exports = {
+  'l1-08': [
+    {
+      name: 'SOPL_SOFP_Questions.xlsx',
+      title: 'SOPL နဲ့ SOFP မေးခွန်းများ (Black & White)',
+      desc: 'Sheet ၂ ခု — SOPL: Net Sales၊ Net Purchases၊ Cost of Goods Sold၊ Gross Profit၊ Total Expenses နဲ့ Net Profit တွက်ရန်။ SOFP: Total Current / Non-current Assets၊ Total Assets၊ Equity၊ Liabilities တွက်ပြီး Assets = Liabilities + Equity ညီ/မညီ စစ်ရန်။ အဖြေကို ဘေးက Cell မှာ Formula နဲ့ ရေးပါ။'
+    }
+  ],
   'xl-07': [
     {
       name: 'Advanced_Excel_References_Lesson.xlsx',
