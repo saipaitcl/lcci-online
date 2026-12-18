@@ -1,0 +1,118 @@
+<%# Public course landing page (visitors not logged in) — design: claude.ai artifact "PM Training Center course page" %>
+<%
+  var logo = ({ lcci: '/static/img/brand/lcci.webp', excel: '/static/img/brand/excel.webp', 'advanced-office': '/static/img/brand/office.webp', 'graphic-design': '/static/img/brand/ps.webp', autocad: '/static/img/brand/autocad.webp' })[c.id] || ('/static/img/logo/' + c.id + '.svg');
+  var nLevels = (c.levels || []).length;
+  var others = [];
+  (categories || []).forEach(function (g) { (g.courses || []).forEach(function (k) { if (k.id !== c.id) others.push(k); }); });
+  var regUrl = '/register?course=' + encodeURIComponent(c.id);
+  var open = c.status === 'open';
+%>
+<div class="cl">
+  <section class="cl-hero">
+    <div class="cl-wrap cl-hero-in">
+      <div class="cl-hero-text">
+        <div class="crumb cl-crumb"><a href="/courses">သင်တန်းများ</a> › <%= c.categoryName %></div>
+        <span class="cl-badge"><span class="cl-dot" aria-hidden="true"></span><%= open ? 'သင်တန်းသစ် ဖွင့်ပါပြီ' : (STATUS[c.status] || 'မကြာမီ') %></span>
+        <h1 class="cl-title"><img class="cl-logo" src="<%= logo %>?v=<%= v %>" alt="" width="56" height="56"><%= c.title %></h1>
+        <p class="cl-lead"><%= c.desc %></p>
+        <div class="cl-chips">
+          <% if (nLevels > 1) { %><span><%= (c.levels || []).map(function (l) { return 'Level ' + l.n; }).join(' → ') %></span><% } %>
+          <span>သင်ခန်းစာ <%= c.lessonCount %> ခု</span>
+          <span>Quiz ပါ</span>
+          <span>ဖုန်းနဲ့ လေ့လာ</span>
+        </div>
+        <div class="cl-facts">
+          <div><small><%= nLevels > 1 ? 'Level' : 'သင်ခန်းစာ' %></small><b><%= nLevels > 1 ? nLevels + ' ဆင့်' : c.lessonCount + ' ခု' %></b></div>
+          <div><small>အခမဲ့</small><b>Lesson 1–<%= FREE_LESSONS %></b></div>
+          <div><small>စုံစမ်းရန်</small><b class="cl-phone"><%= schoolPhone %></b></div>
+        </div>
+        <div class="cl-ctas">
+          <% if (open) { %><a class="cl-btn" href="<%= regUrl %>">အခုပဲ စာရင်းသွင်းပါ</a><% } %>
+          <% if (lv) { %><a class="cl-btn ghost" href="#syllabus">အခမဲ့ သင်ခန်းစာ ကြည့်ရန်</a><% } %>
+        </div>
+      </div>
+      <div class="cl-hero-art">
+        <img src="/static/img/c/<%= c.id %>.svg?v=<%= v %>" alt="" width="560" height="350">
+        <% if (lv) { %>
+        <div class="cl-float">
+          <span class="cl-float-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F1B33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5zM8 7h7"/></svg></span>
+          <div><b>Level <%= lv.n %></b><div>သင်ခန်းစာ <%= lv.total %> ခု · Quiz ပါ</div></div>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <section class="cl-wrap cl-sec">
+    <div class="cl-eyebrow">စာရင်းသွင်းပုံ</div>
+    <h2 class="cl-h2">၃ ဆင့်နဲ့ စတက်လို့ရပါပြီ</h2>
+    <div class="cl-grid3">
+      <div class="cl-card"><span class="cl-num">1</span><h3>Online စာရင်းသွင်း</h3><p>အမည်နဲ့ ဖုန်းနံပါတ် ဖြည့်ပြီး သင်တန်း ရွေးပါ</p></div>
+      <div class="cl-card"><span class="cl-num">2</span><h3>ဆရာ/ဆရာမ အတည်ပြု</h3><p>Front Desk က ဖုန်းဆက်ပြီး အတန်းချိန် ချိန်းပေးပါမယ်</p></div>
+      <div class="cl-card"><span class="cl-num">3</span><h3>Login ဝင်ပြီး လေ့လာ</h3><p>အတန်းတက်ရင်း သင်ခန်းစာ၊ Quiz တွေကို ဖုန်းကနေ ပြန်ကြည့်</p></div>
+    </div>
+  </section>
+
+  <% if (lv) { %>
+  <section id="syllabus" class="cl-light">
+    <div class="cl-wrap cl-sec">
+      <div class="cl-syl-head">
+        <div><div class="cl-eyebrow dark">သင်ရိုး</div><h2 class="cl-h2">ဘာတွေ သင်ရမလဲ</h2></div>
+        <% if (levels.length > 1) { %>
+        <nav class="cl-tabs" aria-label="Level">
+          <% levels.forEach(function (l) { %><a href="/course/<%= c.id %>?level=<%= l.n %>#syllabus" class="<%= l.n === lv.n ? 'on' : '' %>" <%- l.n === lv.n ? 'aria-current="page"' : '' %>>Level <%= l.n %></a><% }) %>
+        </nav>
+        <% } %>
+      </div>
+      <p class="cl-note"><span class="en"><%= lv.name %></span> — <%= lv.desc %>။ သင်ခန်းစာတိုင်းကို «ဘာလဲ → ဘာကြောင့်လဲ → ဘယ်လိုလုပ်လဲ → စမ်းကြည့်» အဆင့် ၄ ဆင့်နဲ့ ရှင်းပြထားပါတယ်။</p>
+      <ol class="cl-lessons">
+        <% lessons.forEach(function (ls) { %>
+        <li><span class="n"><%= ls.n %></span><span class="t"><%= ls.title %><% if (vcount[ls.id]) { %> <span class="cl-v">▶ <%= vcount[ls.id] %></span><% } %></span><% if (ls.free) { %><span class="cl-free">FREE</span><% } else if (!ls.content) { %><span class="cl-soon">မကြာမီ</span><% } %></li>
+        <% }) %>
+      </ol>
+      <p class="cl-note" style="margin-top:18px">🎁 Lesson 1–<%= FREE_LESSONS %> ကို <a href="/login">Login ဝင်ပြီး</a> အခမဲ့ လေ့လာနိုင်ပါတယ်။</p>
+    </div>
+  </section>
+  <% } else { %>
+  <section class="cl-light"><div class="cl-wrap cl-sec"><h2 class="cl-h2">မကြာမီ ဖွင့်ပါမယ်</h2><p class="cl-note">သင်ရိုးကို ပြင်ဆင်နေပါတယ်။ စုံစမ်းရန် <%= schoolPhone %></p></div></section>
+  <% } %>
+
+  <section class="cl-wrap cl-sec">
+    <div class="cl-eyebrow">ဘာကြောင့် PM လဲ</div>
+    <h2 class="cl-h2">PM မှာ ဘာကြောင့် တက်သင့်လဲ</h2>
+    <div class="cl-grid4">
+      <div class="cl-card"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><h3>ဖုန်းနဲ့ ပြန်ကြည့်လို့ရ</h3><p>Student Login နဲ့ သင်ခန်းစာ၊ Quiz တွေ အချိန်မရွေး</p></div>
+      <div class="cl-card"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><h3>Quiz နဲ့ စစ်ဆေး</h3><p>သင်ခန်းစာ တစ်ခုပြီးတိုင်း ကိုယ့်အဆင့် ကိုယ်သိ</p></div>
+      <div class="cl-card"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 20h1"/></svg><h3>QR နဲ့ ရုံးတက်</h3><p>အတန်းတက်တိုင်း ဖုန်းနဲ့ Scan လုပ်ရုံပဲ</p></div>
+      <div class="cl-card"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><h3><%= nLevels > 1 ? (c.levels || []).map(function (l) { return 'Level ' + l.n; }).join(' → ') : 'အခြေခံမှ လက်တွေ့အထိ' %></h3><p>အဆင့်လိုက် ဆက်တက်လို့ရတဲ့ သင်ရိုး</p></div>
+    </div>
+  </section>
+
+  <% if (others.length) { %>
+  <section class="cl-light">
+    <div class="cl-wrap cl-sec">
+      <h2 class="cl-h2">တခြား သင်တန်းများ</h2>
+      <div class="cl-others">
+        <% others.forEach(function (k) { %><a href="/course/<%= k.id %>"><span><%= k.title %></span><span aria-hidden="true">→</span></a><% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <section class="cl-wrap cl-sec cl-faq">
+    <h2 class="cl-h2">မေးလေ့ရှိတဲ့ မေးခွန်းများ</h2>
+    <details><summary>အခမဲ့ စမ်းကြည့်လို့ရလား<span class="plus" aria-hidden="true">+</span></summary><p>ရပါတယ်။ Lesson 1–<%= FREE_LESSONS %> ကို Login ဝင်ပြီး အခမဲ့ လေ့လာနိုင်ပါတယ်။</p></details>
+    <details><summary>လုံးဝ မသိသေးရင် တက်လို့ရလား<span class="plus" aria-hidden="true">+</span></summary><p>ရပါတယ်။ ပထမ သင်ခန်းစာတွေက အခြေခံကနေ စသင်ပါတယ်။</p></details>
+    <details><summary>အတန်း မတက်နိုင်တဲ့နေ့ ဘယ်လိုလုပ်ရမလဲ<span class="plus" aria-hidden="true">+</span></summary><p>အဲ့ဒီနေ့ သင်ခန်းစာကို Student Login ကနေ ဖုန်းနဲ့ ပြန်ကြည့်လို့ရပါတယ်။</p></details>
+    <details><summary>သင်တန်းကြေး ဘယ်လို ပေးရမလဲ<span class="plus" aria-hidden="true">+</span></summary><p>Front Desk မှာ ပေးသွင်းပြီးတာနဲ့ ကျန်သင်ခန်းစာများကို အလိုအလျောက် ဖွင့်ပေးပါမယ်။ စုံစမ်းရန် <%= schoolPhone %></p></details>
+  </section>
+
+  <% if (open) { %>
+  <section class="cl-wrap cl-sec cl-last">
+    <div class="cl-band">
+      <div><h2 class="cl-h2">အခုပဲ စာရင်းသွင်းထားပါ</h2><p>နေရာ အကန့်အသတ်ရှိပါတယ်။ စုံစမ်းရန် <%= schoolPhone %></p></div>
+      <a class="cl-btn dark" href="<%= regUrl %>">စာရင်းသွင်းရန်</a>
+    </div>
+  </section>
+  <% } %>
+</div>

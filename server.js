@@ -354,7 +354,7 @@ app.get('/course/:id', async (req, res, next) => {
       if (!free && !paid && state !== 'locked' && l.content) state = 'paid';
       return { ...l, n: i + 1, free, state };
     }) : [];
-    res.render('course', { c, levels, lv, lessons, paid, vcount: await app.locals.videoCounts(), STATUS: catalog.STATUS_LABEL, active: 'course' });
+    res.render('course', { c, levels, lv, lessons, paid, vcount: await app.locals.videoCounts(), STATUS: catalog.STATUS_LABEL, categories: catalog.categories, active: 'course' });
   } catch (e) { next(e); }
 });
 
