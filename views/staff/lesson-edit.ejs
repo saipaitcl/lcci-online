@@ -54,6 +54,32 @@
     </div>
   </section>
 
+  <!-- ===== Files ===== -->
+  <section id="files" class="card ledit">
+    <h2 style="font-size:20px;margin:0">📎 လေ့ကျင့်ရန် ဖိုင်များ</h2>
+    <p class="muted" style="margin:0;font-size:14px">Excel / PDF / Word / PowerPoint ဖိုင် တင်ပါ — သင်ခန်းစာ စာမျက်နှာမှာ Download ခလုတ်နဲ့ ပေါ်ပါမယ်။ «ဆရာ/ဝန်ထမ်းသာ» ကို အမှန်ခြစ်ရင် (Answer Key လို) ကျောင်းသားများ မမြင်ရ၊ Download မရပါ။</p>
+    <% if (!files.length) { %><div class="muted">ဖိုင် မရှိသေးပါ။</div><% } %>
+    <% files.forEach(function (f) { %>
+    <div class="pfile<%= f.staff_only ? ' staff' : '' %>">
+      <div class="pf-ic" aria-hidden="true"><%= f.staff_only ? 'KEY' : String(f.orig_name).split('.').pop().toUpperCase().slice(0, 4) %></div>
+      <div style="flex:1 1 240px"><b><%= f.title %></b><% if (f.staff_only) { %> <span class="ckpill late">🔒 ဆရာ/ဝန်ထမ်းသာ</span><% } %>
+        <div class="muted" style="font-size:13px"><%= f.orig_name %> · <%= Math.max(1, Math.round(f.size_bytes / 1024)) %> KB · <%= f.uploader || '' %></div></div>
+      <a class="btn ghost" href="/media/file/<%= f.id %>">Download</a>
+      <form method="post" action="/staff/files/<%= f.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost" type="submit">ဖျက်</button></form>
+    </div>
+    <% }) %>
+    <form id="fileform" class="vbox" action="/staff/lessons/<%= ls.id %>/files/upload" data-csrf="<%= csrf %>">
+      <h3>ဖိုင် တင်ရန်</h3>
+      <div class="field"><label for="ffile">ဖိုင် (.xlsx .pdf .docx .pptx .csv .zip · အများဆုံး 50 MB)</label><input id="ffile" name="file" type="file" accept=".xlsx,.xls,.csv,.pdf,.docx,.doc,.pptx,.zip" required></div>
+      <div class="field"><label for="ftitle">ခေါင်းစဉ်</label><input id="ftitle" name="title" maxlength="150" placeholder="ဥပမာ — Answer Key"></div>
+      <div class="field"><label for="fdescr">ရှင်းလင်းချက် (မထည့်လည်း ရ)</label><input id="fdescr" name="descr" maxlength="600"></div>
+      <label class="chk"><input type="checkbox" name="staff_only" value="1"><span>🔒 ဆရာ/ဝန်ထမ်းသာ (ကျောင်းသား မမြင်ရ)</span></label>
+      <div id="filemsg" class="muted" role="status" style="font-size:14px"></div>
+      <button class="btn gold" type="submit">⬆ တင်မည်</button>
+    </form>
+  </section>
+  <script src="/static/lesson-files.js?v=<%= v %>" defer></script>
+
   <!-- ===== Text ===== -->
   <form id="text" class="card ledit" method="post" action="/staff/lessons/<%= ls.id %>/text">
     <input type="hidden" name="_csrf" value="<%= csrf %>">

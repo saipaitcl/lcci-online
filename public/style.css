@@ -955,3 +955,7 @@ a.ccard:hover { border-color: #C9D2E6; box-shadow: 0 14px 30px rgba(15,27,51,.10
   .cl-lessons { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .cl-faq .plus { transition: none; } }
+.pfile.staff { background: #FFF8E6; border-color: #F3D98F; }
+.pfile.staff .pf-ic { background: #8A5A00; }
+.vbox label.chk { display: flex; flex-direction: row; align-items: center; gap: 10px; justify-content: flex-start; font-weight: 600; cursor: pointer; }
+.vbox label.chk input { width: 20px; height: 20px; flex: none; margin: 0; }

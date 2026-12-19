@@ -24,6 +24,22 @@ module.exports = function (app, { db, needLogin, needRole, catalog }) {
     fileFilter: (req, file, cb) => cb(null, !!OK_TYPES[file.mimetype])
   });
 
+  // ---------- lesson files (practice sheets, answer keys) ----------
+  const FILE_DIR = path.join(UPLOAD_DIR, 'files');
+  fs.mkdirSync(FILE_DIR, { recursive: true });
+  const FILE_EXT = ['.xlsx', '.xls', '.csv', '.pdf', '.docx', '.doc', '.pptx', '.zip'];
+  const fileUpload = multer({
+    storage: multer.diskStorage({
+      destination: FILE_DIR,
+      filename: (req, file, cb) => cb(null, crypto.randomBytes(12).toString('hex') + path.extname(file.originalname).toLowerCase())
+    }),
+    limits: { fileSize: 50 * 1024 * 1024, files: 1 },
+    fileFilter: (req, file, cb) => cb(null, FILE_EXT.includes(path.extname(file.originalname).toLowerCase()))
+  });
+  app.locals.fileDir = FILE_DIR;
+  app.locals.lessonUploads = async (lessonId) =>
+    (await db.query('SELECT id, title, descr, orig_name, size_bytes, staff_only FROM lesson_files WHERE lesson_id = $1 ORDER BY id', [lessonId])).rows;
+
   const flash = (req, type, msg) => { req.session.flash = { [type]: msg }; };
   const takeFlash = (req) => { const f = req.session.flash; delete req.session.flash; return f; };
 
@@ -139,7 +155,9 @@ module.exports = function (app, { db, needLogin, needRole, catalog }) {
         quiz: (c.quiz || []).map((q) => ({ text: q.text, opts: q.opts.slice(), right: q.right, ok: String(q.ok || '').replace(/^မှန်ပါတယ်!\s*/, ''), no: q.no || '' }))
       };
       const crs = catalog.courseById[ls.courseId];
-      res.render('staff/lesson-edit', { ls, crs, videos, form, edited: !!edit, maxMb: MAX_MB, flash: takeFlash(req), active: 'lessons' });
+      const files = (await db.query(
+        `SELECT f.*, u.name AS uploader FROM lesson_files f LEFT JOIN users u ON u.id = f.uploaded_by WHERE f.lesson_id = $1 ORDER BY f.id`, [ls.id])).rows;
+      res.render('staff/lesson-edit', { ls, crs, videos, files, form, edited: !!edit, maxMb: MAX_MB, flash: takeFlash(req), active: 'lessons' });
     } catch (e) { next(e); }
   });
 
@@ -210,6 +228,37 @@ module.exports = function (app, { db, needLogin, needRole, catalog }) {
         res.json({ ok: true });
       } catch (e) { next(e); }
     });
+  });
+
+  // ---------- lesson files: upload / delete ----------
+  app.post('/staff/lessons/:id/files/upload', needLogin, needRole(...EDITORS), (req, res, next) => {
+    const ls = catalog.lessonById[req.params.id];
+    if (!ls) return res.status(404).json({ error: 'သင်ခန်းစာ မတွေ့ပါ။' });
+    fileUpload.single('file')(req, res, async (err) => {
+      try {
+        if (err) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'ဖိုင် 50 MB ထက် ကြီးနေပါတယ်။' : 'Upload မအောင်မြင်ပါ — ပြန်ကြိုးစားပါ။' });
+        if (!req.file) return res.status(400).json({ error: 'Excel / PDF / Word / PowerPoint / ZIP ဖိုင် ရွေးပါ။' });
+        const orig = path.basename(String(req.file.originalname)).slice(0, 200);
+        const title = String(req.body.title || '').trim().slice(0, 150) || orig;
+        const staffOnly = req.body.staff_only === '1' || req.body.staff_only === 'on';
+        await db.query(
+          `INSERT INTO lesson_files (lesson_id, title, descr, file_name, orig_name, size_bytes, staff_only, uploaded_by)
+           VALUES ($1, $2, NULLIF($3, ''), $4, $5, $6, $7, $8)`,
+          [ls.id, title, String(req.body.descr || '').trim().slice(0, 600), req.file.filename, orig, req.file.size, staffOnly, req.session.user.id]);
+        flash(req, 'ok', `ဖိုင် "${title}" တင်ပြီးပါပြီ${staffOnly ? ' (ဆရာ/ဝန်ထမ်းသာ မြင်ရ)' : ''}။`);
+        res.json({ ok: true });
+      } catch (e) { next(e); }
+    });
+  });
+  app.post('/staff/files/:fid/delete', needLogin, needRole(...EDITORS), async (req, res, next) => {
+    try {
+      const f = (await db.query('SELECT * FROM lesson_files WHERE id = $1', [req.params.fid])).rows[0];
+      if (!f) return res.redirect('/staff/lessons');
+      await db.query('DELETE FROM lesson_files WHERE id = $1', [f.id]);
+      fs.unlink(path.join(FILE_DIR, path.basename(f.file_name)), () => {});
+      flash(req, 'ok', `ဖိုင် "${f.title}" ဖျက်ပြီးပါပြီ။`);
+      res.redirect(`/staff/lessons/${f.lesson_id}#files`);
+    } catch (e) { next(e); }
   });
 
   // ---------- videos: YouTube link ----------

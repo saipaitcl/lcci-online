@@ -22,10 +22,10 @@
   <section class="card pfiles" aria-labelledby="pf-h">
     <h2 id="pf-h" style="font-size:19px;margin:0">📥 လေ့ကျင့်ရန် ဖိုင်</h2>
     <% practiceFiles.forEach(function (f) { %>
-    <div class="pfile">
-      <div class="pf-ic" aria-hidden="true">XLSX</div>
-      <div style="flex:1 1 260px"><b><%= f.title %></b><div class="muted" style="font-size:14px;line-height:1.8;margin-top:2px"><%= f.desc %></div></div>
-      <a class="btn gold" href="/lesson/<%= lesson.id %>/file/<%= encodeURIComponent(f.name) %>" download>Download</a>
+    <div class="pfile<%= f.staffOnly ? ' staff' : '' %>">
+      <div class="pf-ic" aria-hidden="true"><%= f.staffOnly ? 'KEY' : (String(f.name).split('.').pop() || 'FILE').toUpperCase().slice(0, 4) %></div>
+      <div style="flex:1 1 260px"><b><%= f.title %></b><% if (f.staffOnly) { %> <span class="ckpill late">🔒 ဆရာ/ဝန်ထမ်းသာ</span><% } %><div class="muted" style="font-size:14px;line-height:1.8;margin-top:2px"><%= f.desc %></div></div>
+      <a class="btn gold" href="<%= f.url %>" download>Download</a>
     </div>
     <% }) %>
     <div class="muted" style="font-size:13px">ဖိုင်ကို Excel (သို့) Google Sheet မှာ ဖွင့်ပြီး လေ့ကျင့်ပါ — Google Drive ထဲ Upload လုပ်ပြီး «Open with Google Sheets»။</div>

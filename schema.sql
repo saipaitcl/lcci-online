@@ -231,3 +231,18 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS users_email_uq ON users (lower(email)) WHERE email IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS users_google_sub_uq ON users (google_sub) WHERE google_sub IS NOT NULL;
+
+-- Files attached to a lesson by staff (practice sheets, answer keys). Stored in UPLOAD_DIR/files, not in git.
+CREATE TABLE IF NOT EXISTS lesson_files (
+  id          SERIAL PRIMARY KEY,
+  lesson_id   TEXT NOT NULL,
+  title       TEXT NOT NULL,
+  descr       TEXT,
+  file_name   TEXT NOT NULL,
+  orig_name   TEXT NOT NULL,
+  size_bytes  BIGINT,
+  staff_only  BOOLEAN NOT NULL DEFAULT FALSE,
+  uploaded_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS lesson_files_lesson ON lesson_files (lesson_id, id);

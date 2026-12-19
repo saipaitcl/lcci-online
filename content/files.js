@@ -1,5 +1,6 @@
 // Practice files attached to lessons. Files live in /files/lessons and are downloaded through
 // /lesson/<id>/file/<name> (same access rule as the lesson). Add a file: copy it in, then list it here.
+// staffOnly: true — shown to and downloadable by teachers/staff only (answer keys); students never see it.
 module.exports = {
   'l1-08': [
     {

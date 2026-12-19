@@ -379,7 +379,11 @@ app.get('/lesson/:id', needLogin, async (req, res, next) => {
     const { prev, next: nxt } = catalog.neighbours(lesson.id);
     const videos = await app.locals.lessonVideos(lesson.id);
     const canEdit = ['admin', 'manager', 'academic', 'teacher'].includes(req.session.user.role);
-    const practiceFiles = lessonFiles[lesson.id] || [];
+    const isStaffUser = req.session.user && req.session.user.role !== 'student';
+    const practiceFiles = (lessonFiles[lesson.id] || []).filter((f) => !f.staffOnly || isStaffUser)
+      .map((f) => ({ ...f, url: `/lesson/${lesson.id}/file/${encodeURIComponent(f.name)}` }))
+      .concat((await app.locals.lessonUploads(lesson.id)).filter((f) => !f.staff_only || isStaffUser)
+        .map((f) => ({ title: f.title, desc: f.descr || '', staffOnly: f.staff_only, name: f.orig_name, url: `/media/file/${f.id}` })));
     const canPlay = c.game ? await hasPaidAccess(req.session.user, c.id) : false;
     res.render('lesson', { lesson, crs: c, lv, prev, next: nxt, done: !!done[lesson.id], videos, canEdit, canPlay, practiceFiles, active: 'course' });
   } catch (e) { next(e); }
@@ -392,9 +396,24 @@ app.get('/lesson/:id/file/:name', needLogin, async (req, res, next) => {
   try {
     const lesson = catalog.lessonById[req.params.id];
     const f = lesson && (lessonFiles[lesson.id] || []).find((x) => x.name === req.params.name);
+    if (f && f.staffOnly && req.session.user.role === 'student') return res.status(404).render('error', { message: 'ဖိုင် မတွေ့ပါ။', active: '' });
     if (!f) return res.status(404).render('error', { message: 'ဖိုင် မတွေ့ပါ။', active: '' });
     if (!(await canOpenLesson(req.session.user, lesson))) return res.redirect(`/lesson/${lesson.id}`);
     res.download(path.join(__dirname, 'files', 'lessons', f.name), f.name);
+  } catch (e) { next(e); }
+});
+
+// Files staff uploaded to a lesson (stored on the server, not in git)
+app.get('/media/file/:id', needLogin, async (req, res, next) => {
+  try {
+    const f = (await db.query('SELECT * FROM lesson_files WHERE id = $1', [req.params.id])).rows[0];
+    const lesson = f && catalog.lessonById[f.lesson_id];
+    const notFound = () => res.status(404).render('error', { message: 'ဖိုင် မတွေ့ပါ။', active: '' });
+    if (!f || !lesson) return notFound();
+    if (f.staff_only && req.session.user.role === 'student') return notFound();
+    if (!(await canOpenLesson(req.session.user, lesson))) return res.redirect(`/lesson/${lesson.id}`);
+    res.set('Cache-Control', 'private, no-store');
+    res.download(path.join(app.locals.fileDir, path.basename(f.file_name)), f.orig_name);
   } catch (e) { next(e); }
 });
 
